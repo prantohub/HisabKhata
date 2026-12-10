@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-11.1">
+<meta name="hk-build" content="2026-12-11.2">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <meta name="hk-google-client-id" content="1035027153778-2ej7ps37velrdtg7mg2bmql326q39348.apps.googleusercontent.com">
 <style>
@@ -1427,7 +1427,7 @@ html{scroll-behavior:smooth}
       <div class="g-box">
         <button type="button" class="g-btn" id="gBtn"><span class="g-mark" aria-hidden="true">G</span><span id="gBtnTxt">Sign in with Google</span></button>
         <p class="g-acct" id="gAcct" hidden>Connected: <b id="gEmail"></b><br><button type="button" class="g-link" id="gSwitch">Use another account</button> · <button type="button" class="g-link" id="gOut">Disconnect</button></p>
-        <p class="g-note">Your books are saved in a <b>Hisab Khata</b> folder in your own Google Drive.</p>
+        <p class="g-note">Your books are saved in a <b>Hisab Khata</b> folder in your own Google Drive. <a href="privacy.html">Privacy Policy</a></p>
         <div class="g-or"><span>Staff login (after the owner has signed in on this device)</span></div>
       </div>
       <form id="loginForm" autocomplete="off">
@@ -9857,7 +9857,7 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-11.1';
+  var HK_BUILD='2026-12-11.2';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
