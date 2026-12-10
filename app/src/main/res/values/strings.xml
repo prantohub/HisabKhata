@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hisab Khata</string>
+    <string name="shortcut_change_site">Change server address</string>
+    <string name="setup_title">Server address</string>
+    <string name="setup_msg">Enter the web address where Hisab Khata is installed (the folder that has index.html and api.php).</string>
+    <string name="setup_hint">https://example.com/hisabkhata/</string>
+    <string name="ok">Open</string>
+    <string name="cancel">Cancel</string>
+    <string name="retry">Try again</string>
+    <string name="change_site">Change address</string>
+    <string name="offline_title">Cannot reach the server</string>
+    <string name="offline_msg">Check the internet connection, then try again.</string>
+    <string name="saved_to">Saved to Downloads: %1$s</string>
+    <string name="open">Open</string>
+    <string name="save_failed">Could not save the file.</string>
+    <string name="no_app">No app on this phone can open this.</string>
+    <string name="perm_needed">Permission is needed for this feature. You can allow it in Settings.</string>
+</resources>
