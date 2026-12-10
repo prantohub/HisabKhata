@@ -79,10 +79,6 @@ import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.common.api.Scope;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
-import com.google.mlkit.vision.barcode.common.Barcode;
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanner;
-import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
 
 import org.json.JSONObject;
 import androidx.webkit.WebViewFeature;
@@ -126,6 +122,8 @@ public class MainActivity extends AppCompatActivity {
     private CredentialManager credentials;
     private ActivityResultLauncher<IntentSenderRequest> authLauncher;
     private String pendingAuthId;
+    private String pendingScanId;
+    private ActivityResultLauncher<Intent> scanLauncher;
     private volatile String siteOrigin = "";
     private volatile boolean pageTrusted = false;
     private boolean mainError = false;
@@ -180,6 +178,18 @@ public class MainActivity extends AppCompatActivity {
                 finishAuth(id, Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(r.getData()));
             } catch (ApiException e) {
                 sendToken(id, null, "android:" + e.getStatusCode());
+            }
+        });
+        scanLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
+            String id = pendingScanId;
+            pendingScanId = null;
+            if (id == null) return;
+            Intent d = r.getData();
+            String v = d == null ? null : d.getStringExtra(ScannerActivity.EXTRA_VALUE);
+            if (r.getResultCode() == Activity.RESULT_OK && v != null) sendScan(id, v, null);
+            else {
+                String err = d == null ? null : d.getStringExtra(ScannerActivity.EXTRA_ERROR);
+                sendScan(id, null, err == null ? "cancel" : err);
             }
         });
         credentials = CredentialManager.create(this);
@@ -702,26 +712,16 @@ public class MainActivity extends AppCompatActivity {
 
     // ------------------------------------------------------------------ barcode scanning
 
-    /** Google's code scanner: its own camera screen, so the app needs no camera permission for it. */
+    /** Opens the app's own scanner (aiming line, picks one barcode out of several on a box label). */
     private void scanBarcodeNow(String id) {
-        GmsBarcodeScannerOptions options = new GmsBarcodeScannerOptions.Builder()
-                .setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS)
-                .enableAutoZoom()
-                .build();
-        GmsBarcodeScanner scanner = GmsBarcodeScanning.getClient(this, options);
-        scanner.startScan()
-                .addOnSuccessListener(code -> {
-                    String v = code.getRawValue();
-                    if (v == null || v.trim().isEmpty()) v = code.getDisplayValue();
-                    sendScan(id, v, v == null || v.trim().isEmpty() ? "The code could not be read. Try again." : null);
-                })
-                .addOnCanceledListener(() -> sendScan(id, null, "cancel"))
-                .addOnFailureListener(e -> {
-                    String m = e.getMessage() == null ? "" : e.getMessage();
-                    sendScan(id, null, m.toLowerCase(Locale.ROOT).contains("download")
-                            ? "The scanner is being set up by Google Play services. Try again in a minute."
-                            : "Scanner could not start: " + m);
-                });
+        if (pendingScanId != null) sendScan(pendingScanId, null, "cancel");
+        pendingScanId = id;
+        try {
+            scanLauncher.launch(new Intent(this, ScannerActivity.class));
+        } catch (Exception e) {
+            pendingScanId = null;
+            sendScan(id, null, "Scanner could not start.");
+        }
     }
 
     private void sendScan(String id, String value, String error) {
