@@ -118,6 +118,7 @@ public class MainActivity extends AppCompatActivity {
     private final List<WebView> popupWebs = new ArrayList<>();
 
     private WebViewAssetLoader assetLoader;
+    private Updater updater;
     private CredentialManager credentials;
     private ActivityResultLauncher<IntentSenderRequest> authLauncher;
     private String pendingAuthId;
@@ -185,6 +186,7 @@ public class MainActivity extends AppCompatActivity {
 
         bridgeJs = readAsset("hk_bridge.js");
         buildUi();
+        updater = new Updater(this);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { goBack(); }
@@ -197,10 +199,11 @@ public class MainActivity extends AppCompatActivity {
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
     @Override protected void onPause() { super.onPause(); CookieManager.getInstance().flush(); web.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); updater.onResume(); }
 
     @Override
     protected void onDestroy() {
+        if (updater != null) updater.onDestroy();
         for (WebView w : popupWebs) w.destroy();
         if (web != null) web.destroy();
         super.onDestroy();
@@ -585,6 +588,12 @@ public class MainActivity extends AppCompatActivity {
                 if (pick) pickAccount(id);
                 else authorize(id, interactive);
             });
+        }
+
+        @JavascriptInterface
+        public void checkUpdate() {
+            if (!pageTrusted) return;
+            runOnUiThread(() -> updater.check(true));
         }
 
         @JavascriptInterface

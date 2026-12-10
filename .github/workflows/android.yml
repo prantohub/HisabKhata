@@ -53,15 +53,22 @@ jobs:
           ./gradlew --no-daemon assembleRelease
           mkdir -p out
           cp app/build/outputs/apk/release/app-release.apk "out/HisabKhata-1.0.${GITHUB_RUN_NUMBER}.apk"
+          cp app/build/outputs/apk/release/app-release.apk out/HisabKhata.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: HisabKhata-APK
-          path: out/*.apk
+          path: out/HisabKhata-1.0.*.apk
 
-      - name: Publish release (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
+      # Every signed build of main is published as a Release. The app checks
+      # releases/latest and offers the update when its tag number (v1.0.N, N = versionCode) is newer.
+      - name: Publish release
+        if: github.ref == 'refs/heads/main' && env.HK_KEYSTORE_FILE != ''
         uses: softprops/action-gh-release@v2
         with:
-          files: out/*.apk
+          tag_name: v1.0.${{ github.run_number }}
+          name: Hisab Khata 1.0.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          files: out/HisabKhata.apk
+          make_latest: true
           generate_release_notes: true

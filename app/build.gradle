@@ -29,6 +29,8 @@ android {
         targetSdk 35
         versionCode runNumber
         versionName "1.0.${runNumber}"
+        // where the app looks for updates (GitHub Releases of this repository)
+        buildConfigField 'String', 'UPDATE_REPO', "\"${(System.getenv('GITHUB_REPOSITORY') ?: 'prantohub/HisabKhata').replaceAll('[^A-Za-z0-9._/-]', '')}\""
         buildConfigField 'String', 'GOOGLE_WEB_CLIENT_ID', "\"${googleClientId.replaceAll('[^A-Za-z0-9._-]', '')}\""
     }
 
