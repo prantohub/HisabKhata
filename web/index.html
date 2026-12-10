@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-10.1">
+<meta name="hk-build" content="2026-12-11.1">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <meta name="hk-google-client-id" content="1035027153778-2ej7ps37velrdtg7mg2bmql326q39348.apps.googleusercontent.com">
 <style>
@@ -9857,7 +9857,7 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-10.1';
+  var HK_BUILD='2026-12-11.1';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -9979,8 +9979,14 @@ html{scroll-behavior:smooth}
   function gdJson(r){
     if(!r)return Promise.resolve(null);
     if(!r.ok){
-      if(!api.why)api.why=r.status===401?'gauth':((r.status===403||r.status===429)?'gquota':'drive'+r.status);
-      return r.text().then(function(t){api.snip=String(t).slice(0,200);return null},function(){return null});
+      return r.text().then(function(t){
+        var j=null,rs='',ms='';try{j=JSON.parse(t)}catch(e){}
+        if(j&&j.error){ms=String(j.error.message||'');rs=String((j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason)||(j.error.details&&j.error.details[0]&&j.error.details[0].reason)||j.error.status||'')}
+        api.snip=(ms||String(t).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()).slice(0,240);GD.reason=rs;
+        if(!api.why)api.why=r.status===401?'gauth':((r.status===429||/rateLimit|userRateLimit|backendError/i.test(rs))?'gquota':'drive'+r.status);
+        try{console.warn('[Hisab Khata] Google Drive',r.status,rs,api.snip)}catch(e){}
+        return null;
+      },function(){if(!api.why)api.why='drive'+r.status;return null});
     }
     return r.json().then(null,function(){api.why='badreply';return null});
   }
@@ -10073,7 +10079,7 @@ html{scroll-behavior:smooth}
     if(w==='gwrong')return 'this device is signed in to a different Google account (tap here)';
     if(w==='gquota')return 'Google Drive is busy or full, trying again';
     if(w==='net')return navigator.onLine===false?'no internet connection':'Google Drive could not be reached';
-    if(/^drive/.test(w))return 'Google Drive error '+w.slice(5);
+    if(/^drive/.test(w))return 'Google Drive error '+w.slice(5)+(GD.reason?' ('+GD.reason+')':'')+(api.snip?': '+api.snip:'');
     if(w==='badreply')return 'unexpected reply from Google Drive';
     return '';
   }
