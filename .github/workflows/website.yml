@@ -36,7 +36,7 @@ jobs:
           fi
           grep -o '<meta name="hk-google-client-id"[^>]*>' web/index.html
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: web
       - id: deploy
