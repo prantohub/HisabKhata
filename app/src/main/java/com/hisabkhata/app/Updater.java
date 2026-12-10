@@ -36,7 +36,7 @@ import java.util.concurrent.Executors;
  */
 final class Updater {
     private static final String APK_NAME = "HisabKhata.apk";
-    private static final long CHECK_EVERY_MS = 30L * 60 * 1000;   // when the app comes back to the front: at most every 30 minutes
+    private static final long CHECK_EVERY_MS = 2L * 60 * 1000;   // when the app comes back to the front: at most every 2 minutes
 
     private final Activity activity;
     private final Handler main = new Handler(Looper.getMainLooper());

@@ -60,6 +60,25 @@
 
   patch(window);
 
+  /* ----- app version + "Check for update" under the login card (app only) ----- */
+  if (B.appVersion && B.checkUpdate) {
+    var addVersion = function () {
+      var foot = document.querySelector('.login-foot');
+      if (!foot || foot.querySelector('.hk-ver')) return;
+      var p = document.createElement('span');
+      p.className = 'hk-ver';
+      p.style.cssText = 'display:block;margin-top:6px;font-size:12px;opacity:.85';
+      p.appendChild(document.createTextNode('App version ' + B.appVersion() + ' · '));
+      var a = document.createElement('a');
+      a.href = '#'; a.textContent = 'Check for update';
+      a.style.cssText = 'color:inherit;text-decoration:underline';
+      a.addEventListener('click', function (e) { e.preventDefault(); B.checkUpdate(); });
+      p.appendChild(a);
+      foot.appendChild(p);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addVersion); else addVersion();
+  }
+
   /* ----- camera barcode scanning (app only) -----
      A camera button next to the Serial/IMEI No. fields of every invoice, the Stock Transfer serial
      field and the Serial History search. The scanned code is typed in and Enter is pressed, the

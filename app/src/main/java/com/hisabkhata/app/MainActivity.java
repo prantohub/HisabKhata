@@ -618,6 +618,9 @@ public class MainActivity extends AppCompatActivity {
         }
 
         @JavascriptInterface
+        public String appVersion() { return BuildConfig.VERSION_NAME; }
+
+        @JavascriptInterface
         public void checkUpdate() {
             if (!pageTrusted) return;
             runOnUiThread(() -> updater.check(true));
