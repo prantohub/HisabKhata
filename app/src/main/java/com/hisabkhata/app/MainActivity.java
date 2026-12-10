@@ -79,6 +79,10 @@ import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.common.api.Scope;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import com.google.mlkit.vision.barcode.common.Barcode;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanner;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
 
 import org.json.JSONObject;
 import androidx.webkit.WebViewFeature;
@@ -596,6 +600,13 @@ public class MainActivity extends AppCompatActivity {
             });
         }
 
+        /** Opens the camera barcode scanner; the result goes to window.__hkScanned(id, value, error). */
+        @JavascriptInterface
+        public void scanBarcode(String id) {
+            if (!pageTrusted || id == null) return;
+            runOnUiThread(() -> scanBarcodeNow(id));
+        }
+
         @JavascriptInterface
         public void checkUpdate() {
             if (!pageTrusted) return;
@@ -687,6 +698,36 @@ public class MainActivity extends AppCompatActivity {
         String js = "window.__hkGTok&&window.__hkGTok(" + JSONObject.quote(id) + "," + (token == null ? "null" : JSONObject.quote(token))
                 + "," + (error == null ? "null" : JSONObject.quote(error)) + ",3000)";
         web.evaluateJavascript(js, null);
+    }
+
+    // ------------------------------------------------------------------ barcode scanning
+
+    /** Google's code scanner: its own camera screen, so the app needs no camera permission for it. */
+    private void scanBarcodeNow(String id) {
+        GmsBarcodeScannerOptions options = new GmsBarcodeScannerOptions.Builder()
+                .setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS)
+                .enableAutoZoom()
+                .build();
+        GmsBarcodeScanner scanner = GmsBarcodeScanning.getClient(this, options);
+        scanner.startScan()
+                .addOnSuccessListener(code -> {
+                    String v = code.getRawValue();
+                    if (v == null || v.trim().isEmpty()) v = code.getDisplayValue();
+                    sendScan(id, v, v == null || v.trim().isEmpty() ? "The code could not be read. Try again." : null);
+                })
+                .addOnCanceledListener(() -> sendScan(id, null, "cancel"))
+                .addOnFailureListener(e -> {
+                    String m = e.getMessage() == null ? "" : e.getMessage();
+                    sendScan(id, null, m.toLowerCase(Locale.ROOT).contains("download")
+                            ? "The scanner is being set up by Google Play services. Try again in a minute."
+                            : "Scanner could not start: " + m);
+                });
+    }
+
+    private void sendScan(String id, String value, String error) {
+        web.evaluateJavascript("window.__hkScanned&&window.__hkScanned(" + JSONObject.quote(id) + ","
+                + (value == null ? "null" : JSONObject.quote(value)) + ","
+                + (error == null ? "null" : JSONObject.quote(error)) + ")", null);
     }
 
     // ------------------------------------------------------------------ downloads

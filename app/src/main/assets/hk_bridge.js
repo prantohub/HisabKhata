@@ -60,6 +60,54 @@
 
   patch(window);
 
+  /* ----- camera barcode scanning (app only) -----
+     A camera button next to the Serial/IMEI No. fields of every invoice, the Stock Transfer serial
+     field and the Serial History search. The scanned code is typed in and Enter is pressed, the
+     same as a USB/Bluetooth barcode scanner would do. */
+  if (B.scanBarcode) {
+    var SCAN_IDS = ['x_serial', 'stSerial', 'shSerial'], waiting = {}, sn = 0, queued = false;
+    var css = document.createElement('style');
+    css.textContent = '.hk-scan{display:inline-flex;align-items:center;justify-content:center;width:34px;height:30px;margin-left:4px;padding:0;' +
+      'border:1px solid #8c0e24;border-radius:4px;background:#b3122e;color:#fff;cursor:pointer;vertical-align:middle;flex:0 0 auto}' +
+      '.hk-scan:active{background:#8c0e24}.hk-scan svg{width:19px;height:19px;fill:currentColor}';
+    (document.head || document.documentElement).appendChild(css);
+    var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>';
+    var addScan = function (inp) {
+      if (inp.__hkScan) return;
+      inp.__hkScan = 1;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'hk-scan'; b.title = 'Scan barcode'; b.innerHTML = ICON;
+      b.setAttribute('aria-label', 'Scan barcode or serial with the camera');
+      b.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        if (inp.disabled || inp.readOnly) return;
+        var id = 's' + (++sn); waiting[id] = inp;
+        B.scanBarcode(id);
+      });
+      inp.insertAdjacentElement('afterend', b);
+    };
+    var findInputs = function () {
+      queued = false;
+      for (var i = 0; i < SCAN_IDS.length; i++) {
+        var el = document.getElementById(SCAN_IDS[i]);
+        if (el && el.tagName === 'INPUT') addScan(el);
+      }
+    };
+    window.__hkScanned = function (id, value, err) {
+      var inp = waiting[id]; delete waiting[id];
+      if (!inp || !document.contains(inp)) return;
+      if (err) { if (err !== 'cancel') B.toast(err); return; }
+      inp.focus();
+      inp.value = String(value || '').trim();
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+    };
+    new MutationObserver(function () {
+      if (!queued) { queued = true; setTimeout(findInputs, 50); }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+    findInputs();
+  }
+
   // Reports, vouchers and invoices are written into window.open('') pop-ups.
   var origOpen = window.open;
   window.open = function () {
