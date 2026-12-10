@@ -187,6 +187,7 @@ public class MainActivity extends AppCompatActivity {
         bridgeJs = readAsset("hk_bridge.js");
         buildUi();
         updater = new Updater(this);
+        updater.onStart();
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { goBack(); }

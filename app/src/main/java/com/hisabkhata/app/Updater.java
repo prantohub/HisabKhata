@@ -36,7 +36,7 @@ import java.util.concurrent.Executors;
  */
 final class Updater {
     private static final String APK_NAME = "HisabKhata.apk";
-    private static final long CHECK_EVERY_MS = 6L * 60 * 60 * 1000;   // at most every 6 hours
+    private static final long CHECK_EVERY_MS = 30L * 60 * 1000;   // when the app comes back to the front: at most every 30 minutes
 
     private final Activity activity;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -50,6 +50,9 @@ final class Updater {
         this.activity = activity;
         this.prefs = activity.getSharedPreferences("hk_update", Context.MODE_PRIVATE);
     }
+
+    /** Call once when the app starts: always checks. */
+    void onStart() { check(false); }
 
     /** Call from onResume. */
     void onResume() {
