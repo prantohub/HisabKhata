@@ -9,7 +9,6 @@ import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -21,7 +20,6 @@ import android.os.Message;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.provider.MediaStore;
-import android.text.InputType;
 import android.util.Base64;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -36,11 +34,11 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -48,6 +46,19 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.IntentSenderRequest;
+import androidx.annotation.NonNull;
+import androidx.credentials.ClearCredentialStateRequest;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.ClearCredentialException;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.NoCredentialException;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
@@ -58,7 +69,18 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewCompat;
+
+import com.google.android.gms.auth.api.identity.AuthorizationRequest;
+import com.google.android.gms.auth.api.identity.AuthorizationResult;
+import com.google.android.gms.auth.api.identity.Identity;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.common.api.Scope;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+
+import org.json.JSONObject;
 import androidx.webkit.WebViewFeature;
 
 import java.io.ByteArrayOutputStream;
@@ -69,20 +91,24 @@ import java.io.OutputStream;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Hisab Khata for Android: opens the Hisab Khata website (index.html + api.php on your server)
- * in a full-screen WebView, and adds what a plain WebView is missing: report/invoice pop-ups,
- * printing and Save as PDF, file downloads, file uploads, camera and location for attendance.
+ * Hisab Khata for Android. The web app (web/index.html) is packed inside the APK and shown full-screen.
+ * The owner signs in with Google on the phone; the page then keeps the books in that person's own
+ * Google Drive. This class adds what a plain WebView is missing: Google sign-in and Drive access
+ * tokens, report/invoice pop-ups, printing and Save as PDF, downloads, file uploads, camera and location.
  */
 public class MainActivity extends AppCompatActivity {
 
-    static final String ACTION_CHANGE_SITE = "com.hisabkhata.app.CHANGE_SITE";
-    private static final String PREFS = "hk";
-    private static final String KEY_SITE = "site_url";
+    /** The bundled web files are served from this (virtual, on-device) https address. */
+    private static final String ASSET_HOST = "appassets.androidplatform.net";
+    private static final String START_URL = "https://" + ASSET_HOST + "/assets/index.html";
+    private static final String DRIVE_FILE = "https://www.googleapis.com/auth/drive.file";
+    private static final String USER_EMAIL = "https://www.googleapis.com/auth/userinfo.email";
 
     private FrameLayout root;
     private WebView web;
@@ -91,7 +117,10 @@ public class MainActivity extends AppCompatActivity {
     private final List<View> popups = new ArrayList<>();      // pop-up containers, top one last
     private final List<WebView> popupWebs = new ArrayList<>();
 
-    private String siteUrl;
+    private WebViewAssetLoader assetLoader;
+    private CredentialManager credentials;
+    private ActivityResultLauncher<IntentSenderRequest> authLauncher;
+    private String pendingAuthId;
     private volatile String siteOrigin = "";
     private volatile boolean pageTrusted = false;
     private boolean mainError = false;
@@ -137,6 +166,23 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        authLauncher = registerForActivityResult(new ActivityResultContracts.StartIntentSenderForResult(), r -> {
+            String id = pendingAuthId;
+            pendingAuthId = null;
+            if (id == null) return;
+            if (r.getResultCode() != Activity.RESULT_OK || r.getData() == null) { sendToken(id, null, "cancel"); return; }
+            try {
+                finishAuth(id, Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(r.getData()));
+            } catch (ApiException e) {
+                sendToken(id, null, "android:" + e.getStatusCode());
+            }
+        });
+        credentials = CredentialManager.create(this);
+        assetLoader = new WebViewAssetLoader.Builder()
+                .setDomain(ASSET_HOST)
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+
         bridgeJs = readAsset("hk_bridge.js");
         buildUi();
 
@@ -144,23 +190,9 @@ public class MainActivity extends AppCompatActivity {
             @Override public void handleOnBackPressed() { goBack(); }
         });
 
-        siteUrl = getSharedPreferences(PREFS, MODE_PRIVATE).getString(KEY_SITE, "");
-        if (siteUrl.isEmpty() && !BuildConfig.DEFAULT_SITE_URL.isEmpty()) siteUrl = normalize(BuildConfig.DEFAULT_SITE_URL);
-
-        if (savedInstanceState != null && web.restoreState(savedInstanceState) != null && !siteUrl.isEmpty()) {
-            setOrigin(siteUrl);
-            installStartScript();
-        } else if (siteUrl.isEmpty() || ACTION_CHANGE_SITE.equals(getIntent().getAction())) {
-            askSite(siteUrl.isEmpty());
-        } else {
-            openSite(siteUrl);
-        }
-    }
-
-    @Override
-    protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        if (ACTION_CHANGE_SITE.equals(intent.getAction())) askSite(false);
+        siteOrigin = "https://" + ASSET_HOST;
+        installStartScript();
+        if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(START_URL);
     }
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
@@ -240,70 +272,7 @@ public class MainActivity extends AppCompatActivity {
         retry.setOnClickListener(v -> { errorView.setVisibility(View.GONE); web.reload(); });
         box.addView(retry);
 
-        Button change = new Button(this);
-        change.setText(R.string.change_site);
-        change.setOnClickListener(v -> askSite(false));
-        box.addView(change);
         return box;
-    }
-
-    // ------------------------------------------------------------------ site address
-
-    static String normalize(String s) {
-        s = s == null ? "" : s.trim();
-        if (s.isEmpty()) return "";
-        if (!s.matches("(?i)^https?://.*")) s = "https://" + s;
-        Uri u = Uri.parse(s);
-        if (u.getHost() == null || u.getHost().isEmpty()) return "";
-        String path = u.getPath() == null ? "" : u.getPath();
-        if (path.isEmpty()) path = "/";
-        String last = u.getLastPathSegment();
-        // api.php is found next to index.html, so a folder address needs its trailing slash
-        if (!path.endsWith("/") && (last == null || !last.contains("."))) path = path + "/";
-        return u.buildUpon().path(path).fragment(null).build().toString();
-    }
-
-    private void askSite(boolean firstRun) {
-        EditText in = new EditText(this);
-        in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        in.setHint(R.string.setup_hint);
-        in.setSingleLine(true);
-        in.setText(siteUrl);
-        FrameLayout pad = new FrameLayout(this);
-        pad.setPadding(dp(20), dp(8), dp(20), 0);
-        pad.addView(in);
-
-        AlertDialog d = new AlertDialog.Builder(this)
-                .setTitle(R.string.setup_title)
-                .setMessage(R.string.setup_msg)
-                .setView(pad)
-                .setCancelable(!firstRun)
-                .setPositiveButton(R.string.ok, null)
-                .setNegativeButton(R.string.cancel, (x, y) -> { if (siteUrl.isEmpty()) finish(); })
-                .create();
-        d.setOnShowListener(x -> d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String u = normalize(in.getText().toString());
-            if (u.isEmpty()) { in.setError("Enter a web address"); return; }
-            siteUrl = u;
-            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(KEY_SITE, u).apply();
-            d.dismiss();
-            closeAllPopups();
-            openSite(u);
-        }));
-        d.show();
-    }
-
-    private void setOrigin(String url) {
-        Uri u = Uri.parse(url);
-        siteOrigin = u.getScheme() + "://" + u.getHost() + (u.getPort() > 0 ? ":" + u.getPort() : "");
-    }
-
-    private void openSite(String url) {
-        setOrigin(url);
-        installStartScript();
-        errorView.setVisibility(View.GONE);
-        web.clearHistory();
-        web.loadUrl(url);
     }
 
     private boolean startScriptInstalled = false;
@@ -362,6 +331,11 @@ public class MainActivity extends AppCompatActivity {
     private class Client extends WebViewClient {
         final boolean popup;
         Client(boolean popup) { this.popup = popup; }
+
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+            return assetLoader.shouldInterceptRequest(req.getUrl());
+        }
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
@@ -603,10 +577,101 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
+        /** Gets a Google Drive access token for the page; the answer goes to window.__hkGTok(id, token, error, seconds). */
+        @JavascriptInterface
+        public void googleToken(String id, boolean interactive, boolean pick) {
+            if (!pageTrusted || id == null) return;
+            runOnUiThread(() -> {
+                if (pick) pickAccount(id);
+                else authorize(id, interactive);
+            });
+        }
+
+        @JavascriptInterface
+        public void googleSignOut() {
+            if (!pageTrusted) return;
+            runOnUiThread(() -> credentials.clearCredentialStateAsync(new ClearCredentialStateRequest(), null,
+                    ContextCompat.getMainExecutor(MainActivity.this),
+                    new CredentialManagerCallback<Void, ClearCredentialException>() {
+                        @Override public void onResult(Void unused) { }
+                        @Override public void onError(@NonNull ClearCredentialException e) { }
+                    }));
+        }
+
         @JavascriptInterface
         public void toast(String msg) {
             runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show());
         }
+    }
+
+    // ------------------------------------------------------------------ Google sign-in and Drive access
+
+    /** Lets the user choose a Google account (Credential Manager), then asks for Drive access for it. */
+    private void pickAccount(String id) {
+        String clientId = BuildConfig.GOOGLE_WEB_CLIENT_ID;
+        if (clientId.isEmpty()) { sendToken(id, null, "noclient"); return; }
+        GetSignInWithGoogleOption option = new GetSignInWithGoogleOption.Builder(clientId).build();
+        GetCredentialRequest request = new GetCredentialRequest.Builder().addCredentialOption(option).build();
+        Runnable ask = () -> credentials.getCredentialAsync(this, request, null, ContextCompat.getMainExecutor(this),
+                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                    @Override
+                    public void onResult(GetCredentialResponse res) {
+                        Credential c = res.getCredential();
+                        if (c instanceof CustomCredential && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) {
+                            // the chosen account is now the app's default account for authorize()
+                            authorize(id, true);
+                        } else {
+                            sendToken(id, null, "android:unexpected credential");
+                        }
+                    }
+
+                    @Override
+                    public void onError(@NonNull GetCredentialException e) {
+                        if (e instanceof GetCredentialCancellationException) sendToken(id, null, "cancel");
+                        else if (e instanceof NoCredentialException) sendToken(id, null, "android:no Google account on this phone. Add one in Settings > Accounts.");
+                        else sendToken(id, null, "android:" + (e.getMessage() == null ? e.getType() : e.getMessage()));
+                    }
+                });
+        // forget the previous choice so the account list is shown
+        credentials.clearCredentialStateAsync(new ClearCredentialStateRequest(), null, ContextCompat.getMainExecutor(this),
+                new CredentialManagerCallback<Void, ClearCredentialException>() {
+                    @Override public void onResult(Void unused) { ask.run(); }
+                    @Override public void onError(@NonNull ClearCredentialException e) { ask.run(); }
+                });
+    }
+
+    /** Drive access token for the app's default Google account. interactive=false never shows a screen. */
+    private void authorize(String id, boolean interactive) {
+        AuthorizationRequest request = AuthorizationRequest.builder()
+                .setRequestedScopes(Arrays.asList(new Scope(DRIVE_FILE), new Scope(USER_EMAIL)))
+                .build();
+        Identity.getAuthorizationClient(this).authorize(request)
+                .addOnSuccessListener(result -> {
+                    if (result.hasResolution()) {
+                        if (!interactive || result.getPendingIntent() == null) { sendToken(id, null, "gauth"); return; }
+                        if (pendingAuthId != null) sendToken(pendingAuthId, null, "cancel");
+                        pendingAuthId = id;
+                        authLauncher.launch(new IntentSenderRequest.Builder(result.getPendingIntent().getIntentSender()).build());
+                    } else {
+                        finishAuth(id, result);
+                    }
+                })
+                .addOnFailureListener(e -> sendToken(id, null,
+                        e instanceof ApiException && ((ApiException) e).getStatusCode() == 7 ? "net" : "android:" + e.getMessage()));
+    }
+
+    private void finishAuth(String id, AuthorizationResult result) {
+        List<String> granted = result.getGrantedScopes();
+        if (granted == null || !granted.contains(DRIVE_FILE)) { sendToken(id, null, "scope"); return; }
+        String token = result.getAccessToken();
+        if (token == null || token.isEmpty()) { sendToken(id, null, "gauth"); return; }
+        sendToken(id, token, null);
+    }
+
+    private void sendToken(String id, String token, String error) {
+        String js = "window.__hkGTok&&window.__hkGTok(" + JSONObject.quote(id) + "," + (token == null ? "null" : JSONObject.quote(token))
+                + "," + (error == null ? "null" : JSONObject.quote(error)) + ",3000)";
+        web.evaluateJavascript(js, null);
     }
 
     // ------------------------------------------------------------------ downloads

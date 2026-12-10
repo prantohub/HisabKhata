@@ -1,0 +1,43 @@
+name: Publish website (GitHub Pages)
+
+# Publishes the web/ folder so Hisab Khata also works in a normal browser:
+# https://<your-user>.github.io/<repo>/
+# One-time: GitHub -> Settings -> Pages -> Source: "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', '.github/workflows/website.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put the Google Client ID into the page
+        env:
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+        run: |
+          if [ -n "$GOOGLE_CLIENT_ID" ]; then
+            sed -i "s#<meta name=\"hk-google-client-id\" content=\"[^\"]*\">#<meta name=\"hk-google-client-id\" content=\"${GOOGLE_CLIENT_ID//[^A-Za-z0-9._-]/}\">#" web/index.html
+          fi
+          grep -o '<meta name="hk-google-client-id"[^>]*>' web/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deploy
+        uses: actions/deploy-pages@v4

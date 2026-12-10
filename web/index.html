@@ -13,7 +13,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-07.11">
+<meta name="hk-build" content="2026-12-10.1">
+<!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
+<meta name="hk-google-client-id" content="">
 <style>
 /* Layout: classic desktop ERP. Login card on white; dashboard = olive header + nav strip + 3-column summary grid. */
 :root{
@@ -1354,6 +1356,14 @@ html{scroll-behavior:smooth}
 @media (hover:none){#grid>.panel:hover{transform:none}.work button:not(:disabled):hover,.fs button:not(:disabled):hover{transform:none;filter:none}.menu .row:hover{padding-left:revert}}
 @media (prefers-reduced-motion:reduce){.pg-enter,.crumb.pg-enter,.top>.menu,#pgBar.go{animation:none!important}.rv{opacity:1!important;transform:none!important;transition:none!important}#grid>.panel:hover{transform:none}.ripple{display:none}html{scroll-behavior:auto}}
 @media print{.rv{opacity:1!important;transform:none!important}.pg-enter{animation:none!important}#pgBar{display:none}}
+.g-box{display:grid;gap:10px;margin-bottom:16px}
+.g-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;padding:0 16px;border:1px solid #747775;border-radius:22px;background:#fff;color:#1f1f1f;font:600 15px/1 Manrope,Arial,sans-serif;cursor:pointer}
+.g-btn:hover{background:#f6f8fc}.g-btn:disabled{opacity:.6;cursor:wait}
+.g-mark{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1a73e8;color:#fff;font:800 13px/1 Arial,sans-serif}
+.g-acct{margin:0;text-align:center;font-size:13px;color:#333;line-height:1.7}
+.g-link{background:none;border:0;padding:0;color:#1a56c4;text-decoration:underline;font:inherit;cursor:pointer}
+.g-note{margin:0;text-align:center;font-size:12px;color:#555}
+.g-or{display:flex;align-items:center;gap:8px;color:#777;font-size:12px;margin-top:4px}.g-or:before,.g-or:after{content:"";flex:1;border-top:1px solid #ddd}
 </style>
 </head>
 <body>
@@ -1366,7 +1376,7 @@ html{scroll-behavior:smooth}
     <aside class="login-hero" aria-label="About Hisab Khata">
       <span class="lh-tag"><i></i>Business ledger for shops and companies</span>
       <h1>Every taka in one <span>khata</span>.</h1>
-      <p>Sales, purchase, stock, accounts and HR for every branch, kept in one book and synced to your own server.</p>
+      <p>Sales, purchase, stock, accounts and HR for every branch, kept in one book and saved in your own Google Drive.</p>
       <div class="lh-art">
         <svg viewBox="0 0 480 300" aria-hidden="true">
           <defs>
@@ -1414,8 +1424,14 @@ html{scroll-behavior:smooth}
     </aside>
     <div class="login-brand"><img class="logo-img" src="data:image/png;base64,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" alt=""><span>Hisab <b>Khata</b></span></div>
     <div class="login-card">
+      <div class="g-box">
+        <button type="button" class="g-btn" id="gBtn"><span class="g-mark" aria-hidden="true">G</span><span id="gBtnTxt">Sign in with Google</span></button>
+        <p class="g-acct" id="gAcct" hidden>Connected: <b id="gEmail"></b><br><button type="button" class="g-link" id="gSwitch">Use another account</button> · <button type="button" class="g-link" id="gOut">Disconnect</button></p>
+        <p class="g-note">Your books are saved in a <b>Hisab Khata</b> folder in your own Google Drive.</p>
+        <div class="g-or"><span>Staff login (after the owner has signed in on this device)</span></div>
+      </div>
       <form id="loginForm" autocomplete="off">
-        <div class="frow ldd" id="lTypeRow"><label class="ldd-l" for="lTypeBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6h5a1 1 0 0 1 1 1v10zm4-14v2h2V7zm0 4v2h2v-2zm0 4v2h2v-2zm4-8v2h2V7zm0 4v2h2v-2zm0 4v2h2v-2zm6-1v2h2v-2zm0 4v2h2v-2z"/></svg><span>Login Type</span></label><div class="ldd-box"><button type="button" id="lTypeBtn" aria-haspopup="listbox" aria-expanded="false"><span id="lTypeTxt">Admin / User</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul class="ldd-list" role="listbox" id="lTypeList" hidden><li><button type="button" role="option" id="lModeAdm" class="on" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM9 13c-3.3 0-7 1.7-7 4v3h14v-3c0-2.3-3.7-4-7-4zm8 0c-.5 0-1 0-1.5.1 1.5 1 2.5 2.400 2.500 3.900v3H22v-3c0-2-3.100-4-5-4z"/></svg><span>Admin / User</span><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400z"/></svg></button></li><li><button type="button" role="option" id="lModeEmp" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.400 0-8 2.200-8 5v3h16v-3c0-2.800-3.600-5-8-5z"/></svg><span>Employee</span><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400z"/></svg></button></li></ul></div></div>
+        <div class="frow ldd" id="lTypeRow" hidden><label class="ldd-l" for="lTypeBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6h5a1 1 0 0 1 1 1v10zm4-14v2h2V7zm0 4v2h2v-2zm0 4v2h2v-2zm4-8v2h2V7zm0 4v2h2v-2zm0 4v2h2v-2zm6-1v2h2v-2zm0 4v2h2v-2z"/></svg><span>Login Type</span></label><div class="ldd-box"><button type="button" id="lTypeBtn" aria-haspopup="listbox" aria-expanded="false"><span id="lTypeTxt">Admin / User</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul class="ldd-list" role="listbox" id="lTypeList" hidden><li><button type="button" role="option" id="lModeAdm" class="on" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM9 13c-3.3 0-7 1.7-7 4v3h14v-3c0-2.3-3.7-4-7-4zm8 0c-.5 0-1 0-1.5.1 1.5 1 2.5 2.400 2.500 3.900v3H22v-3c0-2-3.100-4-5-4z"/></svg><span>Admin / User</span><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400z"/></svg></button></li><li><button type="button" role="option" id="lModeEmp" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.400 0-8 2.200-8 5v3h16v-3c0-2.800-3.600-5-8-5z"/></svg><span>Employee</span><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.200 4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400z"/></svg></button></li></ul></div></div>
         <div class="frow" id="lCompanyRow">
           <label for="lCompany">Company Name</label>
           <select id="lCompany"><option>HISAB KHATA</option></select>
@@ -1711,7 +1727,7 @@ html{scroll-behavior:smooth}
     {t:'Control Panel',c:['Change Password','Database Backup',{t:'User Management',c:['Add New User','Manage User Access']}]},
     {t:'Reports',c:['Purchase Register','Sales Register','Stock Register','Accounts Register','Transfer Register']},
     {t:'Transfer',c:['Store Wise Stock Transfer','Stock Transfer Br. To Br.']},
-    {t:'HR',c:['HR Dashboard','Employee General Info.','Employee List','Add Employee','Department Setup','Designation Setup','Employee Portal','Attendance Entry','Attendance Report','Leave Application','Leave Approval','Leave Report','Salary Setup','Monthly Payroll','Salary Payment','Salary Slip','Employee Advance','Employee Loan','Employee Expense','HR Reports']},
+    {t:'HR',c:['HR Dashboard','Employee General Info.','Employee List','Add Employee','Department Setup','Designation Setup','Attendance Entry','Attendance Report','Leave Application','Leave Approval','Leave Report','Salary Setup','Monthly Payroll','Salary Payment','Salary Slip','Employee Advance','Employee Loan','Employee Expense','HR Reports']},
     {t:'Log Out',logout:true}
   ];
 
@@ -1881,7 +1897,7 @@ html{scroll-behavior:smooth}
     var SECS=null;
     if(path.length===1){
       if(path[0]==='HR'){
-        SECS=[['Employee Management',['HR Dashboard','Employee General Info.','Employee List','Add Employee','Department Setup','Designation Setup','Employee Portal']],
+        SECS=[['Employee Management',['HR Dashboard','Employee General Info.','Employee List','Add Employee','Department Setup','Designation Setup']],
           ['Attendance & Leave',['Attendance Entry','Attendance Report','Leave Application','Leave Approval','Leave Report']],
           ['Payroll & Salary',['Salary Setup','Monthly Payroll','Salary Payment','Salary Slip']],
           ['Employee Finance & Reports',['Employee Advance','Employee Loan','Employee Expense','HR Reports']]].map(function(x){return {t:x[0],sub:null,names:x[1].filter(function(n){return items.indexOf(n)>=0})}});
@@ -6218,15 +6234,15 @@ html{scroll-behavior:smooth}
     }
     gLegend.textContent='DataBase BackUp';gPage.style.cssText='max-width:600px;margin:0 auto';
     var bar2=el('div','st-r');bar2.style.justifyContent='center';
-    var bs=el('button','sbtn','Backup For Server'),bc=el('button','sbtn','Backup For Client');
+    var bs=el('button','sbtn','Save to Google Drive now'),bc=el('button','sbtn','Download Backup (.zip)');
     bs.type='button';bc.type='button';bar2.appendChild(bs);bar2.appendChild(bc);
     gBody.appendChild(bar2);gBody.appendChild(msg);
     var box=el('div','ctl-box');box.hidden=true;gBody.appendChild(box);
     bs.onclick=function(){
-      if(!SYNC.key){gmsg('No server connection. Upload api.php next to index.html, then log in again.','bad');return}
-      gmsg('Saving to the server...','');
+      if(!SYNC.key){gmsg('Not connected to Google Drive. Log out and use Sign in with Google.','bad');return}
+      gmsg('Saving to Google Drive...','');
       SYNC.busy=false;pushNow(false).then(function(r){
-        if(r&&r.ok)gmsg('Backup saved on the server.','ok');else gmsg('Could not reach the server. Use Backup For Client.','bad');
+        if(r&&r.ok)gmsg('Saved to Google Drive.','ok');else gmsg('Could not reach Google Drive ('+(syncReason(r)||'unknown error')+'). Use Download Backup.','bad');
       });
     };
     /* Backup For Client: download the whole hk_data folder from the server as one .zip file */
@@ -6239,6 +6255,7 @@ html{scroll-behavior:smooth}
       }catch(e){return false}
     }
     function bkZip(){
+      if(GD.on)return gdZip();
       var first=lsGet('hisabkhata.dirty')==='1'?(SYNC.busy=false,pushNow(false)):Promise.resolve(null);
       var tries=0;
       function go(){return fetch(SYNC.url,{method:'POST',body:JSON.stringify({action:'zip',key:SYNC.key}),headers:{'Content-Type':'text/plain'},cache:'no-store'})}
@@ -6256,14 +6273,14 @@ html{scroll-behavior:smooth}
       },function(){return {err:'Could not reach the server. Check the internet connection and try again.'}});
     }
     bc.onclick=function(){
-      if(!SYNC.key){gmsg('No server connection. Upload api.php next to index.html, then log in again.','bad');return}
-      bc.disabled=true;gmsg('Making the HK data zip file on the server...','');
+      if(!SYNC.key&&!GD.on){gmsg('No server connection. Upload api.php next to index.html, then log in again.','bad');return}
+      bc.disabled=true;gmsg('Making the backup file...','');
       bkZip().then(function(z){
         bc.disabled=false;
         if(!z||!z.blob){gmsg(z&&z.err?z.err:'The server could not make the backup file.','bad');return}
         var dl=bkSave(z.blob,z.name);
         box.hidden=false;box.textContent='';
-        box.appendChild(el('p','note ok','HK data folder from the server: '+z.files+' file(s), '+bkSize(z.blob.size)+'.'));
+        box.appendChild(el('p','note ok','Backup file: '+bkSize(z.blob.size)+'.'));
         var again=el('button','sbtn','Download '+z.name);again.type='button';
         again.onclick=function(){if(!bkSave(z.blob,z.name))gmsg('Download is blocked in this window.','bad')};
         box.appendChild(again);
@@ -6292,7 +6309,7 @@ html{scroll-behavior:smooth}
       return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
     }
     var rbox=el('div','ctl-box');gBody.appendChild(rbox);
-    rbox.appendChild(el('p','note','Restore: choose an HK data zip file. It replaces the data saved in this browser. Afterwards click Backup For Server to save it on the server too.'));
+    rbox.appendChild(el('p','note','Restore: choose an HK data zip file. It replaces the data on this device, and is then saved to your Google Drive.'));
     var fi=document.createElement('input');fi.type='file';fi.accept='.zip,application/zip';fi.id='bk_file';fi.setAttribute('aria-label','Restore from HK data zip file');
     var fl=el('label','lbl','Restore from HK data zip ');fl.appendChild(fi);rbox.appendChild(fl);
     var rs=el('button','sbtn','Restore');rs.type='button';rs.disabled=true;rbox.appendChild(rs);
@@ -9840,7 +9857,7 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-07.11';
+  var HK_BUILD='2026-12-10.1';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -9861,12 +9878,261 @@ html{scroll-behavior:smooth}
   var rawSet=Storage.prototype.setItem;
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function lsRaw(k,v){try{rawSet.call(localStorage,k,v)}catch(e){}}
+  /* ===== Google sign-in + Google Drive storage (replaces api.php) =====
+     Each Google account keeps its books in "Hisab Khata/HisabKhata-Data.json" in its own Drive.
+     The file holds {app, ts, data}; "ts" is also kept in the file's appProperties so other devices
+     can check for changes cheaply. In the Android app the token comes from the phone's Google
+     account (window.HKAndroid); in a browser it comes from Google Identity Services. */
+  var GD={on:true,cid:(function(){var m=document.querySelector('meta[name="hk-google-client-id"]');return m?String(m.content||'').trim():''})(),
+    SCOPE:'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email',
+    FOLDER:'Hisab Khata',FILE:'HisabKhata-Data.json',tok:null,exp:0,cbs:{},n:0,okTok:null};
+  SYNC.noZ=true;SYNC.noParts=true;
+  var GD_DAPI='https://www.googleapis.com/drive/v3/files',GD_UAPI='https://www.googleapis.com/upload/drive/v3/files';
+  function gdEmail(){return lsGet('hk.gd.email')||''}
+  function gdIsAndroid(){return !!(window.HKAndroid&&window.HKAndroid.googleToken)}
+  (function(){try{var t=JSON.parse(sessionStorage.getItem('hk.gd.tok')||'null');if(t&&t.t&&t.exp>Date.now()&&t.em===gdEmail()){GD.tok=t.t;GD.exp=t.exp;GD.okTok=t.t}}catch(e){}})();
+  function gdKeep(t,sec){GD.tok=t;GD.exp=Date.now()+Math.max(120,(Number(sec)||3600)-120)*1000;try{sessionStorage.setItem('hk.gd.tok',JSON.stringify({t:t,exp:GD.exp,em:gdEmail()}))}catch(e){}}
+  function gdDrop(){GD.tok=null;GD.exp=0;GD.okTok=null;try{sessionStorage.removeItem('hk.gd.tok')}catch(e){}}
+  /* the Android app answers HKAndroid.googleToken() here */
+  window.__hkGTok=function(id,tok,err,sec){var cb=GD.cbs[id];delete GD.cbs[id];if(cb)cb(tok?{t:tok,sec:sec||3000}:{err:err||'cancel'})};
+  function gdLoadGis(){
+    if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();
+    if(GD.gisP)return GD.gisP;
+    GD.gisP=new Promise(function(ok,no){var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=function(){ok()};s.onerror=function(){GD.gisP=null;no('net')};document.head.appendChild(s)});
+    return GD.gisP;
+  }
+  if(!gdIsAndroid()&&GD.cid)setTimeout(function(){gdLoadGis().catch(function(){})},1200);
+  /* ask for a token. interactive: may show Google screens. pick: let the user choose the account. */
+  function gdAsk(interactive,pick){
+    if(gdIsAndroid())return new Promise(function(done){
+      var id='g'+(++GD.n);GD.cbs[id]=done;
+      try{window.HKAndroid.googleToken(id,!!interactive,!!pick)}catch(e){delete GD.cbs[id];done({err:'android'})}
+    });
+    if(!interactive)return Promise.resolve({err:'gauth'});
+    if(!GD.cid)return Promise.resolve({err:'noclient'});
+    return gdLoadGis().then(function(){return new Promise(function(done){
+      var tc=google.accounts.oauth2.initTokenClient({client_id:GD.cid,scope:GD.SCOPE,
+        callback:function(r){
+          if(!r||!r.access_token){done({err:(r&&r.error)||'cancel'});return}
+          if(google.accounts.oauth2.hasGrantedAllScopes&&!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.file')){done({err:'scope'});return}
+          done({t:r.access_token,sec:Number(r.expires_in)||3600});
+        },
+        error_callback:function(e){done({err:(e&&e.type)||'cancel'})}});
+      var em=pick?'':gdEmail(),o={prompt:pick||!em?'select_account':''};
+      if(em){o.login_hint=em;o.hint=em}
+      tc.requestAccessToken(o);
+    })},function(){return {err:'net'}});
+  }
+  function gdUserEmail(tok){
+    return fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tok},cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null}).then(function(j){return j&&j.email?String(j.email).toLowerCase():''},function(){return null});
+  }
+  /* a working token for the connected account, or null (api.why says why) */
+  function gdToken(interactive){
+    if(GD.tok&&Date.now()<GD.exp)return Promise.resolve(GD.tok);
+    return gdAsk(interactive,false).then(function(r){
+      if(!r||!r.t){api.why=r&&r.err==='net'?'net':'gauth';GD.lastErr=r&&r.err;return null}
+      return gdUserEmail(r.t).then(function(em){
+        if(em===null){api.why='net';return null}
+        if(!em||em!==gdEmail()){api.why='gwrong';return null}
+        gdKeep(r.t,r.sec);GD.okTok=r.t;return r.t;
+      });
+    });
+  }
+  /* full sign-in from the login screen: resolves {email} or {err} */
+  function gdSignIn(pick){
+    return gdAsk(true,pick).then(function(r){
+      if(!r||!r.t)return {err:(r&&r.err)||'cancel'};
+      return gdUserEmail(r.t).then(function(em){
+        if(em===null)return {err:'net'};
+        if(!em)return {err:'email'};
+        lsRaw('hk.gd.email.pending',em);
+        return {email:em,t:r.t,sec:r.sec};
+      });
+    });
+  }
+  function gdErrText(e){
+    e=String(e||'');
+    if(e==='noclient')return 'Google sign-in is not set up yet. Add your Google Client ID to index.html (see README).';
+    if(e==='popup_failed_to_open')return 'The Google window was blocked. Allow pop-ups for this site, then try again.';
+    if(e==='scope')return 'Please tick "See, edit, create and delete the Google Drive files you use with this app" so your books can be saved.';
+    if(e==='net')return 'No internet connection. Check the connection and try again.';
+    if(e==='email')return 'Could not read your Google account email. Try again.';
+    if(e==='gwrong')return 'Please sign in with '+gdEmail()+'.';
+    if(e==='cancel'||e==='popup_closed'||e==='access_denied')return 'Google sign-in was cancelled.';
+    if(/^android:/.test(e))return 'Google sign-in failed: '+e.slice(8);
+    return 'Google sign-in failed ('+e+'). Try again.';
+  }
+  function gdFetch(url,opt,again){
+    opt=opt||{};
+    return gdToken(false).then(function(tok){
+      if(!tok)return null;
+      var h={Authorization:'Bearer '+tok},k;for(k in (opt.headers||{}))h[k]=opt.headers[k];
+      var o={method:opt.method||'GET',headers:h,cache:'no-store'};if(opt.body!=null)o.body=opt.body;
+      return fetch(url,o).then(function(r){
+        api.status=r.status;
+        if(r.status===401&&!again){gdDrop();return gdFetch(url,opt,true)}
+        return r;
+      },function(){api.why='net';return null});
+    });
+  }
+  function gdJson(r){
+    if(!r)return Promise.resolve(null);
+    if(!r.ok){
+      if(!api.why)api.why=r.status===401?'gauth':((r.status===403||r.status===429)?'gquota':'drive'+r.status);
+      return r.text().then(function(t){api.snip=String(t).slice(0,200);return null},function(){return null});
+    }
+    return r.json().then(null,function(){api.why='badreply';return null});
+  }
+  function gdQ(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+  function gdIds(){try{return JSON.parse(lsGet('hk.gd.ids.'+gdEmail())||'{}')||{}}catch(e){return {}}}
+  function gdSetIds(o){lsRaw('hk.gd.ids.'+gdEmail(),JSON.stringify(o))}
+  function gdList(q,fields){return gdFetch(GD_DAPI+'?spaces=drive&pageSize=10&orderBy=modifiedTime%20desc&fields='+encodeURIComponent('files('+fields+')')+'&q='+encodeURIComponent(q)).then(gdJson)}
+  function gdFolder(){
+    var ids=gdIds();if(ids.dir)return Promise.resolve(ids.dir);
+    return gdList("name='"+gdQ(GD.FOLDER)+"' and mimeType='application/vnd.google-apps.folder' and trashed=false",'id').then(function(j){
+      if(!j)return null;
+      if(j.files&&j.files.length){ids.dir=j.files[0].id;gdSetIds(ids);return ids.dir}
+      return gdFetch(GD_DAPI+'?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name:GD.FOLDER,mimeType:'application/vnd.google-apps.folder',description:'Hisab Khata keeps your books here.'})}).then(gdJson).then(function(f){
+        if(!f||!f.id)return null;ids.dir=f.id;gdSetIds(ids);return f.id;
+      });
+    });
+  }
+  /* the data file: {id,dir,ts}; id is null when nothing is saved yet; null on error */
+  function gdFile(again){
+    var ids=gdIds();
+    function reset(){delete ids.file;delete ids.dir;gdSetIds(ids);return again?null:gdFile(true)}
+    if(ids.file)return gdFetch(GD_DAPI+'/'+ids.file+'?fields=id,trashed,appProperties').then(function(r){
+      if(r&&r.status===404)return reset();
+      return gdJson(r).then(function(f){
+        if(!f)return null;
+        if(f.trashed)return reset();
+        return {id:f.id,dir:ids.dir,ts:Number(f.appProperties&&f.appProperties.ts)||0};
+      });
+    });
+    return gdFolder().then(function(dir){
+      if(!dir)return null;
+      return gdList("name='"+gdQ(GD.FILE)+"' and '"+gdQ(dir)+"' in parents and trashed=false",'id,appProperties').then(function(j){
+        if(!j)return null;
+        var f=j.files&&j.files[0];
+        if(!f)return {id:null,dir:dir,ts:0};
+        ids.file=f.id;ids.dir=dir;gdSetIds(ids);
+        return {id:f.id,dir:dir,ts:Number(f.appProperties&&f.appProperties.ts)||0};
+      });
+    });
+  }
+  function gdGet(){
+    return gdFile().then(function(f){
+      if(!f)return null;
+      if(!f.id)return {ok:true,empty:true,ts:0};
+      return gdFetch(GD_DAPI+'/'+f.id+'?alt=media').then(gdJson).then(function(j){
+        if(!j)return null;
+        if(!j.data||typeof j.data!=='object')return {ok:true,empty:true,ts:0};
+        return {ok:true,empty:false,ts:f.ts||Number(j.ts)||0,data:j.data};
+      });
+    });
+  }
+  function gdPut(b){
+    var data=b.data;
+    if(!data||typeof data!=='object')return Promise.resolve({ok:false,err:'bad'});
+    return gdFile().then(function(f){
+      if(!f)return null;
+      /* another device saved after this one last synced: let the app merge first */
+      if(f.id&&b.base!=null&&Number(b.base)!==f.ts)return {ok:false,err:'conflict',ts:f.ts};
+      var ts=Math.max(Date.now(),(f.ts||0)+1);
+      var meta={mimeType:'application/json',appProperties:{ts:String(ts),app:'hisabkhata'}};
+      if(!f.id){meta.name=GD.FILE;meta.parents=[f.dir];meta.description='Hisab Khata data. Do not edit, rename or move this file.'}
+      var bnd='hk'+Math.random().toString(36).slice(2)+Date.now().toString(36);
+      var body='--'+bnd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+
+        '\r\n--'+bnd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({app:'Hisab Khata',ts:ts,data:data})+'\r\n--'+bnd+'--\r\n';
+      SYNC.lastSize=body.length;
+      return gdFetch(GD_UAPI+(f.id?'/'+f.id:'')+'?uploadType=multipart&fields=id',{method:f.id?'PATCH':'POST',
+        headers:{'Content-Type':'multipart/related; boundary='+bnd},body:body}).then(gdJson).then(function(x){
+        if(!x||!x.id)return null;
+        var ids=gdIds();ids.file=x.id;ids.dir=f.dir||ids.dir;gdSetIds(ids);
+        return {ok:true,ts:ts};
+      });
+    });
+  }
+  /* stands in for api.php: same actions and replies */
+  function gdApi(b){
+    api.why='';api.status=0;api.snip='';
+    var a=(b&&b.action)||'get';
+    if(a==='ulogin')return Promise.resolve({ok:false,err:'user'});
+    if(a==='rekey'||a==='uadd'||a==='udel')return Promise.resolve({ok:true});
+    if(a!=='get'&&a!=='ts'&&a!=='put')return Promise.resolve({ok:false,err:'off',msg:'Not available with Google Drive storage.'});
+    if(!gdEmail()){api.why='gauth';return Promise.resolve(null)}
+    if(a==='get')return gdGet();
+    if(a==='ts')return gdFile().then(function(f){return f?{ok:true,ts:f.id?f.ts:0}:null});
+    return gdPut(b);
+  }
+  function gdReason(){
+    var w=api.why||'';
+    if(w==='gauth')return gdIsAndroid()?'Google sign-in is needed (tap here)':'Google sign-in has expired (click here to sign in again)';
+    if(w==='gwrong')return 'this device is signed in to a different Google account (tap here)';
+    if(w==='gquota')return 'Google Drive is busy or full, trying again';
+    if(w==='net')return navigator.onLine===false?'no internet connection':'Google Drive could not be reached';
+    if(/^drive/.test(w))return 'Google Drive error '+w.slice(5);
+    if(w==='badreply')return 'unexpected reply from Google Drive';
+    return '';
+  }
+  /* the sync status line was clicked */
+  function gdSyncClick(){
+    if(!gdEmail()){syncSay('Not connected to Google Drive. Log out, then use "Sign in with Google".',true);return}
+    var need=!(GD.tok&&Date.now()<GD.exp)||api.why==='gauth'||api.why==='gwrong';
+    var p=need?gdSignIn(api.why==='gwrong').then(function(r){
+      if(r.err)return r;
+      if(r.email!==gdEmail())return {err:'gwrong'};
+      gdKeep(r.t,r.sec);GD.okTok=r.t;return r;
+    }):Promise.resolve({});
+    syncSay('Connecting to Google Drive…');
+    p.then(function(r){
+      if(r.err){syncSay(gdErrText(r.err),true);return}
+      if(!SYNC.key){SYNC.key='gdrive';try{sessionStorage.setItem('hk.key','gdrive')}catch(e){}}
+      syncSay('Syncing…');SYNC.rl=false;SYNC.busy=false;SYNC.fails=0;clearTimeout(SYNC.rt);
+      pushNow(false).then(function(){syncPoll()});
+    });
+  }
+  /* staff and password logins on a device that is connected to Google Drive sync too */
+  function gdAttach(){
+    if(!GD.on||!gdEmail()||SYNC.key)return;
+    SYNC.key='gdrive';try{sessionStorage.setItem('hk.key','gdrive')}catch(e){}
+    setTimeout(function(){if(lsGet('hisabkhata.dirty')==='1')pushNow(false);else syncPoll()},900);
+  }
+  /* Download Backup: a zip with hk_data/d.json, the same layout the old server backup used, so Restore reads both */
+  var GD_CRC=null;
+  function gdCrc(b){
+    if(!GD_CRC){GD_CRC=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;GD_CRC[n]=c>>>0}}
+    var x=0xFFFFFFFF;for(var i=0;i<b.length;i++)x=GD_CRC[(x^b[i])&255]^(x>>>8);return (x^0xFFFFFFFF)>>>0;
+  }
+  function gdZipOne(path,text){
+    var enc=new TextEncoder(),nm=enc.encode(path),data=enc.encode(text),crc=gdCrc(data),d=new Date();
+    var dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+    function hdr(sig,len){var a=new DataView(new ArrayBuffer(len));a.setUint32(0,sig,true);return a}
+    var lh=hdr(0x04034b50,30);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,dt,true);lh.setUint16(12,dd,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,nm.length,true);lh.setUint16(28,0,true);
+    var ch=hdr(0x02014b50,46);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,dt,true);ch.setUint16(14,dd,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,0,true);
+    var off=30+nm.length+data.length,cdl=46+nm.length;
+    var eo=hdr(0x06054b50,22);eo.setUint16(8,1,true);eo.setUint16(10,1,true);eo.setUint32(12,cdl,true);eo.setUint32(16,off,true);
+    return new Blob([lh.buffer,nm,data,ch.buffer,nm,eo.buffer],{type:'application/zip'});
+  }
+  function gdZip(){
+    var first=SYNC.key&&lsGet('hisabkhata.dirty')==='1'?(SYNC.busy=false,pushNow(false)):Promise.resolve(null);
+    return first.then(null,function(){return null}).then(function(){
+      var d=new Date(),name='HK-Data_'+d.getFullYear()+'-'+pad(d.getMonth()+1,2)+'-'+pad(d.getDate(),2)+'_'+pad(d.getHours(),2)+pad(d.getMinutes(),2)+'.zip';
+      var data=snapshot();
+      return {blob:gdZipOne('hk_data/d.json',JSON.stringify({ts:Number(lsGet('hisabkhata.syncTs'))||Date.now(),data:data})),name:name,files:1};
+    });
+  }
   var syncEl=document.createElement('div');
   syncEl.setAttribute('role','status');
   syncEl.style.cssText='position:fixed;left:8px;bottom:6px;z-index:900;font:12px Arial,sans-serif;padding:2px 8px;background:rgba(255,255,255,.9);border:1px solid #bbb;border-radius:2px;color:#333';
   syncEl.hidden=true;document.body.appendChild(syncEl);
-  syncEl.style.cursor='pointer';syncEl.title='Click to sync now · Build '+HK_BUILD;
+  syncEl.style.cursor='pointer';syncEl.title='Click to sync with Google Drive now · Build '+HK_BUILD;
   syncEl.addEventListener('click',function(){
+    if(GD.on){gdSyncClick();return}
     if(!SYNC.key){syncSay('Not connected to the server. Upload api.php next to index.html, log in again. Build '+HK_BUILD,true);return}
     if(SYNC.fails&&SYNC.lastErr){syncDiag();return}
     syncSay('Syncing…');SYNC.rl=false;pushNow(false).then(function(){syncPoll()});
@@ -9936,6 +10202,7 @@ html{scroll-behavior:smooth}
     return hostCheck.p;
   }
   function api(body,keep){
+    if(GD.on)return gdApi(body);
     return apiRaw(body,keep).then(function(r){
       var w=api.why||'';
       if(r||keep||!(w==='challenge'||w==='badreply'||/^block/.test(w))||Date.now()-hostCheck.last<15000)return r;
@@ -9986,6 +10253,7 @@ html{scroll-behavior:smooth}
   }
   SYNC.fails=0;SYNC.rt=null;
   function syncReason(r){
+    if(GD.on&&gdReason())return gdReason();
     if(r&&r.err==='big')return 'the data is larger than the server accepts';
     if(r&&r.err==='write')return 'the server could not write the data file (check the hk_data folder permissions)';
     if(r&&r.err==='php')return 'PHP error on the server: '+(r.msg||'');
@@ -10003,10 +10271,11 @@ html{scroll-behavior:smooth}
   }
   function syncRetryLater(r){
     SYNC.fails++;
+    if(GD.on&&(api.why==='gauth'||api.why==='gwrong')){SYNC.lastErr={r:r,why:api.why};syncSay('Not saved to Google Drive: '+syncReason(r)+'. Your data is safe on this device.',true);return}
     var wait=[5,10,20,40,60,120][Math.min(SYNC.fails-1,5)];
     clearTimeout(SYNC.rt);SYNC.rt=setTimeout(function(){if(lsGet('hisabkhata.dirty')==='1'||SYNC.fails)pushNow(false)},wait*1000);
     SYNC.lastErr={r:r,why:api.why,status:api.status,snip:api.snip,at:new Date()};
-    syncSay('Not saved to server: '+syncReason(r)+'. Retrying in '+wait+' s. Your data is safe in this browser. Click for details.',true);
+    syncSay('Not saved to Google Drive: '+syncReason(r)+'. Retrying in '+wait+' s. Your data is safe on this device.',true);
     try{console.warn('[Hisab Khata] save failed',api.status,api.why,r,api.snip)}catch(e){}
   }
   window.addEventListener('online',function(){if(SYNC.key&&SYNC.fails){clearTimeout(SYNC.rt);pushNow(false)}});
@@ -10056,7 +10325,7 @@ html{scroll-behavior:smooth}
       }
       SYNC.busy=false;
       if(r&&r.ok){lsRaw('hisabkhata.syncTs',String(r.ts));lsRaw('hisabkhata.dirty','0');SYNC.base=snapshot();SYNC.fails=0;clearTimeout(SYNC.rt);
-        var d=new Date();syncSay('Saved to server '+pad(d.getHours(),2)+':'+pad(d.getMinutes(),2));}
+        var d=new Date();syncSay('Saved to Google Drive '+pad(d.getHours(),2)+':'+pad(d.getMinutes(),2));}
       else if(r&&r.err==='key')syncSay('Server has a different password. Data is not saved to the server.',true);
       else if(r&&r.err==='conflict'){syncSay('Another device saved at the same time. Retrying…');schedulePush()}
       else if(keep){/* page is closing: it is sent again on the next visit */}
@@ -10296,12 +10565,13 @@ html{scroll-behavior:smooth}
     location.reload();
   }
   var loginUser='admin';
-  function syncLogin(p){return sha(p).then(syncLoginKey)}
+  function syncLogin(p){if(GD.on)return gdEmail()?syncLoginKey('gdrive'):Promise.resolve({st:'off'});return sha(p).then(syncLoginKey)}
   function syncLoginKey(h){
     return Promise.resolve(h).then(function(h){
       SYNC.key=h;
       try{sessionStorage.setItem('hk.key',h)}catch(e){}
       return api({action:'get',key:h}).then(function(r){
+        if(!r&&GD.on){syncRetryLater(null);return {st:'ok'}}
         if(!r){SYNC.key=null;syncSay(({notfound:'Server file api.php not found. ',nophp:'PHP is not running on this host. '}[api.why]||'Server not reachable. ')+'Data is saved in this browser only.',true);return {st:'off'}}
         if(!r.ok){SYNC.key=null;try{sessionStorage.removeItem('hk.key')}catch(e){}return {st:'badkey'}}
         var local=Number(lsGet('hisabkhata.syncTs'))||0;
@@ -10319,6 +10589,7 @@ html{scroll-behavior:smooth}
 
   /* Screen switching */
   function showApp(){
+    gdAttach();
     if(!branchOk(curUser,CURBR)){var bn=CURBR;CURBR=DEFBR;try{sessionStorage.removeItem('hk.branch')}catch(e){}showLogin();showErr('You do not have access to the “'+bn+'” branch. Choose a branch you are allowed to use.',lUser);return}
     idleLast=Date.now();idleSave();TXD={};loadTransfers();buildNav();setSess();bellCount();$('login').hidden=true;$('app').hidden=false;try{sessionStorage.setItem('hk.auto','1');sessionStorage.setItem('hk.user',curUser)}catch(e){}showDashboard();window.scrollTo(0,0);setTimeout(epAuto,4000)}
   function showLogin(){fillSel($('lBranch'),branchList(),CURBR);SYNC.key=null;try{sessionStorage.removeItem('hk.key');sessionStorage.removeItem('hk.path');sessionStorage.removeItem('hk.auto');sessionStorage.removeItem('hk.user')}catch(e){}syncSay('');$('app').hidden=true;$('login').hidden=false;$('lPass').value='';$('lUser').value='';$('errRow').hidden=true;window.scrollTo(0,0);$('lUser').focus()}
@@ -10422,8 +10693,68 @@ html{scroll-behavior:smooth}
       });
     });
   });
+  /* ----- "Sign in with Google" on the login screen ----- */
+  function gdHasLocal(){
+    for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('hisabkhata.')===0&&k!=='hisabkhata.lang'&&k!=='hisabkhata.syncTs'&&k!=='hisabkhata.dirty')return true}
+    return false;
+  }
+  function gdClearLocal(){
+    var rm=[],i,k;
+    for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(k&&k.indexOf('hisabkhata.')===0&&k!=='hisabkhata.lang')rm.push(k)}
+    rm.forEach(function(x){try{localStorage.removeItem(x)}catch(e){}});
+    SYNC.base={};
+  }
+  function gdRenderAcct(){
+    var em=gdEmail(),a=$('gAcct'),t=$('gBtnTxt');
+    if(a)a.hidden=!em;
+    if($('gEmail'))$('gEmail').textContent=em;
+    if(t)t.textContent=em?'Continue with Google':'Sign in with Google';
+  }
+  function gdEnter(){
+    clearErr();curUser='admin';loginUser='admin';
+    $('tCompany').value=$('lCompany').value;
+    CURBR=$('lBranch').value||DEFBR;try{sessionStorage.setItem('hk.branch',CURBR)}catch(e){}
+    showApp();
+  }
+  function gdLogin(pick){
+    var btn=$('gBtn');if(btn.disabled)return;
+    btn.disabled=true;clearErr();
+    gdSignIn(pick||!gdEmail()).then(function(r){
+      btn.disabled=false;
+      if(r.err){showErr(gdErrText(r.err),btn);return}
+      var prev=gdEmail();
+      if(prev&&prev!==r.email&&gdHasLocal()){
+        if(!confirm('This device has the books of '+prev+'.\n\nSigning in as '+r.email+' removes them from this device (they stay safe in '+prev+'\'s Google Drive).\n\nContinue?')){gdDrop();return}
+        gdClearLocal();
+      }
+      if(prev!==r.email){try{localStorage.removeItem('hk.gd.ids.'+r.email)}catch(e){}}
+      lsRaw('hk.gd.email',r.email);
+      gdKeep(r.t,r.sec);GD.okTok=r.t;
+      gdRenderAcct();
+      SYNC.key='gdrive';loginUser='admin';SYNC.fails=0;
+      try{sessionStorage.setItem('hk.key','gdrive')}catch(e){}
+      syncSay('Opening your books from Google Drive…');
+      syncLoginKey('gdrive').then(function(st){if(st&&st.st==='reload')return;gdEnter()});
+    });
+  }
+  function gdDisconnect(){
+    var em=gdEmail();if(!em)return;
+    if(!confirm('Disconnect '+em+' from this device?\n\nYour books stay safe in that Google Drive.'))return;
+    var wipe=confirm('Also remove the books from this device?\n\nChoose OK on a shared or office computer. Choose Cancel to keep a copy here (it will not sync until you sign in again).');
+    try{if(gdIsAndroid()&&window.HKAndroid.googleSignOut)window.HKAndroid.googleSignOut()}catch(e){}
+    try{if(!gdIsAndroid()&&GD.tok&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(GD.tok,function(){})}catch(e){}
+    gdDrop();
+    try{localStorage.removeItem('hk.gd.email');localStorage.removeItem('hk.gd.ids.'+em)}catch(e){}
+    if(wipe)gdClearLocal();
+    SYNC.key=null;try{sessionStorage.removeItem('hk.key')}catch(e){}
+    syncSay('');gdRenderAcct();
+  }
+  $('gBtn').addEventListener('click',function(){gdLogin(false)});
+  $('gSwitch').addEventListener('click',function(){gdLogin(true)});
+  $('gOut').addEventListener('click',gdDisconnect);
+  gdRenderAcct();
   /* ===================== Employee Portal (admin side) ===================== */
-  var EPS={busy:false,off:false,last:0,accts:{},resets:[],hash:'',pubAt:0,msg:''};
+  var EPS={busy:false,off:!!GD.on,last:0,accts:{},resets:[],hash:'',pubAt:0,msg:''};
   function epApi(action,extra){var b=extra||{};b.action=action;b.key=SYNC.key;return api(b)}
   function epLetters(s){var h1=5381,h2=52711,i,c,o='';s=String(s);for(i=0;i<s.length;i++){c=s.charCodeAt(i);h1=((h1<<5)+h1+c)>>>0;h2=((h2<<5)+h2^c)>>>0}
     for(i=0;i<5;i++){o+=String.fromCharCode(97+h1%26);h1=Math.floor(h1/26)}for(i=0;i<5;i++){o+=String.fromCharCode(97+h2%26);h2=Math.floor(h2/26)}return o}
@@ -11067,7 +11398,7 @@ html{scroll-behavior:smooth}
   var X={
     'To':'পর্যন্ত','From':'থেকে','No':'না','Yes':'হ্যাঁ','All':'সব','Add':'যোগ করুন','Edit':'সম্পাদনা','Delete':'মুছুন','Close':'বন্ধ করুন','New':'নতুন','Save':'সংরক্ষণ','Search':'খুঁজুন','Show':'দেখান','Hide':'লুকান','View':'দেখুন','Print':'প্রিন্ট','Clear':'মুছে ফেলুন','Load':'লোড','Send':'পাঠান','Update':'আপডেট','Refresh':'রিফ্রেশ','Import':'ইমপোর্ট','Generate':'তৈরি করুন','Select':'নির্বাচন','Login':'লগইন','Log Out':'লগ আউট','Logout':'লগ আউট','Menu':'মেনু','Main menu':'প্রধান মেনু','Next':'পরবর্তী','Previous':'পূর্ববর্তী','Latest':'সর্বশেষ','‹ Prev':'‹ আগের','Next ›':'পরের ›','Search…':'খুঁজুন…',
     'Every taka in one':'প্রতিটি টাকা এক','Business ledger for shops and companies':'দোকান ও প্রতিষ্ঠানের ব্যবসায়িক খাতা',
-    'Sales, purchase, stock, accounts and HR for every branch, kept in one book and synced to your own server.':'প্রতিটি শাখার বিক্রয়, ক্রয়, স্টক, হিসাব ও এইচআর — এক খাতায়, আপনার নিজের সার্ভারে সিঙ্ক করা।',
+    'Sales, purchase, stock, accounts and HR for every branch, kept in one book and saved in your own Google Drive.':'প্রতিটি শাখার বিক্রয়, ক্রয়, স্টক, হিসাব ও এইচআর — এক খাতায়, আপনার নিজের সার্ভারে সিঙ্ক করা।',
     'Developed By Pranto Rahman':'ডেভেলপ করেছেন প্রান্ত রহমান','Hotline - +880 1996-688001':'হটলাইন - +880 1996-688001',
     'Admin / User':'অ্যাডমিন / ইউজার','Login Type':'লগইন ধরন','Forgot password?':'পাসওয়ার্ড ভুলে গেছেন?','About Hisab Khata':'হিসাব খাতা সম্পর্কে',
     'Server not reachable. Data is saved in this browser only.':'সার্ভারে সংযোগ নেই। ডেটা শুধু এই ব্রাউজারে সংরক্ষিত হচ্ছে।',
@@ -11097,7 +11428,7 @@ html{scroll-behavior:smooth}
     'Early-departure grace (min)':'আগে চলে যাওয়ার ছাড় (মিনিট)','Standard working hours / day':'দৈনিক স্বাভাবিক কর্মঘণ্টা','■ Gross  ■ Net  ■ Paid':'■ মোট  ■ নিট  ■ পরিশোধিত',
     'Date of Birth':'জন্ম তারিখ','Father Name':'পিতার নাম','Mother Name':'মাতার নাম','Owner/Proprietor':'মালিক/স্বত্বাধিকারী','Paticulars Name':'বিবরণের নাম','sub ledger Name':'সাব লেজারের নাম',
     'dd/mm/yyyy':'দিন/মাস/বছর','-- Select user --':'-- ইউজার বাছাই করুন --','(any department)':'(যেকোনো বিভাগ)','Today\'s Present':'আজ উপস্থিত','Today\'s Absent':'আজ অনুপস্থিত','Today\'s Late':'আজ দেরিতে',
-    'khata':'খাতায়','Invoice print':'ইনভয়েস প্রিন্ট','Print this page':'এই পৃষ্ঠা প্রিন্ট','Received into':'যেখানে জমা','Paid from':'যেখান থেকে প্রদান','Entry by':'এন্ট্রিকারী','Not approved':'অনুমোদিত নয়','Not posted':'পোস্ট হয়নি','Posted':'পোস্ট হয়েছে','Approved':'অনুমোদিত','Paid':'পরিশোধিত','In words':'কথায়','Items':'আইটেম','Supplier group':'সরবরাহকারী গ্রুপ','Customer group':'কাস্টমার গ্রুপ','Customer / supplier group':'কাস্টমার / সরবরাহকারী গ্রুপ','Income group':'আয়ের গ্রুপ','Expense group':'খরচের গ্রুপ','Product Wise Profit & Loss':'পণ্যভিত্তিক লাভ-ক্ষতি','Avg Sale Price':'গড় বিক্রয় মূল্য','Avg Cost':'গড় খরচ','Qty Sold':'বিক্রীত পরিমাণ','GRAND TOTAL':'সর্বমোট','Opening Balance':'প্রারম্ভিক ব্যালেন্স','Bank account':'ব্যাংক অ্যাকাউন্ট','Cash in hand':'হাতে নগদ','Bank Group':'ব্যাংক গ্রুপ','Account Name':'অ্যাকাউন্টের নাম','Account Kind':'অ্যাকাউন্টের ধরন','Routing No':'রাউটিং নং','Opening Date':'শুরুর তারিখ','Details':'বিস্তারিত','Opening cash':'প্রারম্ভিক নগদ','Opening bank':'প্রারম্ভিক ব্যাংক','Total opening cash & bank':'মোট প্রারম্ভিক নগদ ও ব্যাংক','Used In':'ব্যবহার','Account Type':'অ্যাকাউন্টের ধরন','Account No':'অ্যাকাউন্ট নং','Kind':'ধরন','Bank group':'ব্যাংক গ্রুপ','All cash accounts':'সব নগদ অ্যাকাউন্ট','All bank accounts':'সব ব্যাংক অ্যাকাউন্ট','Invoice Style':'ইনভয়েস স্টাইল','Use this style':'এই স্টাইল ব্যবহার করুন','In use':'ব্যবহৃত হচ্ছে','Running':'চলমান','Classic Standard':'ক্লাসিক স্ট্যান্ডার্ড','Modern Blue':'মডার্ন নীল','Elegant Minimal':'মার্জিত মিনিমাল','Lal Khata':'লাল খাতা','Fresh Green':'ফ্রেশ সবুজ','Corporate Gray':'কর্পোরেট ধূসর','Cash Memo':'ক্যাশ মেমো','Bangla + English':'বাংলা + ইংরেজি','Compact A5':'কমপ্যাক্ট A5','POS Receipt 80 mm':'পিওএস রসিদ ৮০ মিমি','POS Receipt 58 mm':'পিওএস রসিদ ৫৮ মিমি','Choose the supplier, then pick the purchase invoice':'সরবরাহকারী বাছাই করে ক্রয় ইনভয়েস বাছুন','Choose the customer, then pick the sales invoice':'কাস্টমার বাছাই করে বিক্রয় ইনভয়েস বাছুন','Pieces':'পিস','Liter':'লিটার','Kilogram':'কিলোগ্রাম','Carton':'কার্টন','Box':'বক্স','Pack':'প্যাক','Used before':'আগে ব্যবহৃত','PCS, KG, BOX...':'PCS, KG, BOX...','This customer still has a balance:':'এই কাস্টমারের এখনো ব্যালেন্স আছে:','The balance stays in their account. Collect or settle it before selling to them as cash customers.':'ব্যালেন্স তাদের হিসাবে থেকে যাবে। নগদ কাস্টমার হিসেবে বিক্রির আগে তা আদায় বা নিষ্পত্তি করুন।','Credit Customer':'বাকির কাস্টমার','Cash Customer':'নগদ কাস্টমার','Customer Convert':'কাস্টমার রূপান্তর','Convert Selected to Cash':'নির্বাচিতদের নগদে রূপান্তর','Convert Selected to Credit':'নির্বাচিতদের বাকিতে রূপান্তর','Make Cash':'নগদ করুন','Make Credit':'বাকি করুন','Credit customers':'বাকির কাস্টমার','Cash customers':'নগদ কাস্টমার','All customers':'সব কাস্টমার','Selected':'নির্বাচিত','Last Converted':'সর্বশেষ রূপান্তর','Yes, convert':'হ্যাঁ, রূপান্তর করুন','Search name, mobile or group':'নাম, মোবাইল বা গ্রুপ খুঁজুন','Cash':'নগদ','Credit':'বাকি','Tick one or more customers in the list first.':'আগে তালিকা থেকে এক বা একাধিক কাস্টমার টিক দিন।','Total Receivable':'মোট প্রাপ্য','Total Payable':'মোট প্রদেয়','Receivable':'প্রাপ্য','Payable':'প্রদেয়','Sales Wise Profit & Loss':'বিক্রয়ভিত্তিক লাভ-ক্ষতি','Invoice Wise Profit & Loss':'ইনভয়েসভিত্তিক লাভ-ক্ষতি','Sale at a loss':'লোকসানে বিক্রয়','This product is being sold below its purchase cost. Do you want to add it to the invoice?':'এই পণ্যটি ক্রয়মূল্যের কম দামে বিক্রি হচ্ছে। আপনি কি এটি ইনভয়েসে যোগ করতে চান?','Yes, add it':'হ্যাঁ, যোগ করুন','No cost':'খরচ নেই','Profit/Loss':'লাভ/ক্ষতি','Margin':'মার্জিন','Sales Value':'বিক্রয় মূল্য','Unit Cost':'একক খরচ','Total Cost':'মোট খরচ','Items in Loss':'লোকসানের আইটেম','Stay logged in':'লগইন রাখুন','You were logged out after 30 minutes with no activity. Please log in again.':'৩০ মিনিট কোনো কার্যক্রম না থাকায় আপনাকে লগ আউট করা হয়েছে। আবার লগইন করুন।','Making the HK data zip file on the server...':'সার্ভারে HK ডেটা জিপ ফাইল তৈরি হচ্ছে...','Restore from HK data zip':'HK ডেটা জিপ থেকে রিস্টোর','Restore: choose an HK data zip file. It replaces the data saved in this browser. Afterwards click Backup For Server to save it on the server too.':'রিস্টোর: একটি HK ডেটা জিপ ফাইল বাছুন। এটি এই ব্রাউজারের ডেটা প্রতিস্থাপন করবে। পরে সার্ভারেও রাখতে "সার্ভারের জন্য ব্যাকআপ" চাপুন।','Click again to replace data':'ডেটা প্রতিস্থাপনে আবার ক্লিক করুন','Getting the HK data file from the server...':'সার্ভার থেকে HK ডেটা ফাইল আনা হচ্ছে...','If the file did not download, copy the text below and keep it in a safe file.':'ফাইল ডাউনলোড না হলে নিচের লেখাটি কপি করে নিরাপদ ফাইলে রাখুন।','Restore from HK data file':'HK ডেটা ফাইল থেকে রিস্টোর','Backup ready (this browser only).':'ব্যাকআপ প্রস্তুত (শুধু এই ব্রাউজারের)।','Backup ready. Use the Download button.':'ব্যাকআপ প্রস্তুত। ডাউনলোড বোতাম ব্যবহার করুন।','The server has no saved data yet. Click Backup For Server first.':'সার্ভারে এখনো কোনো ডেটা নেই। আগে "সার্ভারের জন্য ব্যাকআপ" চাপুন।','Restore':'রিস্টোর','Copy':'কপি','Balance Sheet in T Ledger':'টি-লেজার আকারে ব্যালেন্স শিট','Check-in':'চেক-ইন','Check-out':'চেক-আউট',
+    'khata':'খাতায়','Invoice print':'ইনভয়েস প্রিন্ট','Print this page':'এই পৃষ্ঠা প্রিন্ট','Received into':'যেখানে জমা','Paid from':'যেখান থেকে প্রদান','Entry by':'এন্ট্রিকারী','Not approved':'অনুমোদিত নয়','Not posted':'পোস্ট হয়নি','Posted':'পোস্ট হয়েছে','Approved':'অনুমোদিত','Paid':'পরিশোধিত','In words':'কথায়','Items':'আইটেম','Supplier group':'সরবরাহকারী গ্রুপ','Customer group':'কাস্টমার গ্রুপ','Customer / supplier group':'কাস্টমার / সরবরাহকারী গ্রুপ','Income group':'আয়ের গ্রুপ','Expense group':'খরচের গ্রুপ','Product Wise Profit & Loss':'পণ্যভিত্তিক লাভ-ক্ষতি','Avg Sale Price':'গড় বিক্রয় মূল্য','Avg Cost':'গড় খরচ','Qty Sold':'বিক্রীত পরিমাণ','GRAND TOTAL':'সর্বমোট','Opening Balance':'প্রারম্ভিক ব্যালেন্স','Bank account':'ব্যাংক অ্যাকাউন্ট','Cash in hand':'হাতে নগদ','Bank Group':'ব্যাংক গ্রুপ','Account Name':'অ্যাকাউন্টের নাম','Account Kind':'অ্যাকাউন্টের ধরন','Routing No':'রাউটিং নং','Opening Date':'শুরুর তারিখ','Details':'বিস্তারিত','Opening cash':'প্রারম্ভিক নগদ','Opening bank':'প্রারম্ভিক ব্যাংক','Total opening cash & bank':'মোট প্রারম্ভিক নগদ ও ব্যাংক','Used In':'ব্যবহার','Account Type':'অ্যাকাউন্টের ধরন','Account No':'অ্যাকাউন্ট নং','Kind':'ধরন','Bank group':'ব্যাংক গ্রুপ','All cash accounts':'সব নগদ অ্যাকাউন্ট','All bank accounts':'সব ব্যাংক অ্যাকাউন্ট','Invoice Style':'ইনভয়েস স্টাইল','Use this style':'এই স্টাইল ব্যবহার করুন','In use':'ব্যবহৃত হচ্ছে','Running':'চলমান','Classic Standard':'ক্লাসিক স্ট্যান্ডার্ড','Modern Blue':'মডার্ন নীল','Elegant Minimal':'মার্জিত মিনিমাল','Lal Khata':'লাল খাতা','Fresh Green':'ফ্রেশ সবুজ','Corporate Gray':'কর্পোরেট ধূসর','Cash Memo':'ক্যাশ মেমো','Bangla + English':'বাংলা + ইংরেজি','Compact A5':'কমপ্যাক্ট A5','POS Receipt 80 mm':'পিওএস রসিদ ৮০ মিমি','POS Receipt 58 mm':'পিওএস রসিদ ৫৮ মিমি','Choose the supplier, then pick the purchase invoice':'সরবরাহকারী বাছাই করে ক্রয় ইনভয়েস বাছুন','Choose the customer, then pick the sales invoice':'কাস্টমার বাছাই করে বিক্রয় ইনভয়েস বাছুন','Pieces':'পিস','Liter':'লিটার','Kilogram':'কিলোগ্রাম','Carton':'কার্টন','Box':'বক্স','Pack':'প্যাক','Used before':'আগে ব্যবহৃত','PCS, KG, BOX...':'PCS, KG, BOX...','This customer still has a balance:':'এই কাস্টমারের এখনো ব্যালেন্স আছে:','The balance stays in their account. Collect or settle it before selling to them as cash customers.':'ব্যালেন্স তাদের হিসাবে থেকে যাবে। নগদ কাস্টমার হিসেবে বিক্রির আগে তা আদায় বা নিষ্পত্তি করুন।','Credit Customer':'বাকির কাস্টমার','Cash Customer':'নগদ কাস্টমার','Customer Convert':'কাস্টমার রূপান্তর','Convert Selected to Cash':'নির্বাচিতদের নগদে রূপান্তর','Convert Selected to Credit':'নির্বাচিতদের বাকিতে রূপান্তর','Make Cash':'নগদ করুন','Make Credit':'বাকি করুন','Credit customers':'বাকির কাস্টমার','Cash customers':'নগদ কাস্টমার','All customers':'সব কাস্টমার','Selected':'নির্বাচিত','Last Converted':'সর্বশেষ রূপান্তর','Yes, convert':'হ্যাঁ, রূপান্তর করুন','Search name, mobile or group':'নাম, মোবাইল বা গ্রুপ খুঁজুন','Cash':'নগদ','Credit':'বাকি','Tick one or more customers in the list first.':'আগে তালিকা থেকে এক বা একাধিক কাস্টমার টিক দিন।','Total Receivable':'মোট প্রাপ্য','Total Payable':'মোট প্রদেয়','Receivable':'প্রাপ্য','Payable':'প্রদেয়','Sales Wise Profit & Loss':'বিক্রয়ভিত্তিক লাভ-ক্ষতি','Invoice Wise Profit & Loss':'ইনভয়েসভিত্তিক লাভ-ক্ষতি','Sale at a loss':'লোকসানে বিক্রয়','This product is being sold below its purchase cost. Do you want to add it to the invoice?':'এই পণ্যটি ক্রয়মূল্যের কম দামে বিক্রি হচ্ছে। আপনি কি এটি ইনভয়েসে যোগ করতে চান?','Yes, add it':'হ্যাঁ, যোগ করুন','No cost':'খরচ নেই','Profit/Loss':'লাভ/ক্ষতি','Margin':'মার্জিন','Sales Value':'বিক্রয় মূল্য','Unit Cost':'একক খরচ','Total Cost':'মোট খরচ','Items in Loss':'লোকসানের আইটেম','Stay logged in':'লগইন রাখুন','You were logged out after 30 minutes with no activity. Please log in again.':'৩০ মিনিট কোনো কার্যক্রম না থাকায় আপনাকে লগ আউট করা হয়েছে। আবার লগইন করুন।','Making the HK data zip file on the server...':'সার্ভারে HK ডেটা জিপ ফাইল তৈরি হচ্ছে...','Restore from HK data zip':'HK ডেটা জিপ থেকে রিস্টোর','Restore: choose an HK data zip file. It replaces the data on this device, and is then saved to your Google Drive.':'রিস্টোর: একটি HK ডেটা জিপ ফাইল বাছুন। এটি এই ব্রাউজারের ডেটা প্রতিস্থাপন করবে। পরে সার্ভারেও রাখতে "সার্ভারের জন্য ব্যাকআপ" চাপুন।','Click again to replace data':'ডেটা প্রতিস্থাপনে আবার ক্লিক করুন','Getting the HK data file from the server...':'সার্ভার থেকে HK ডেটা ফাইল আনা হচ্ছে...','If the file did not download, copy the text below and keep it in a safe file.':'ফাইল ডাউনলোড না হলে নিচের লেখাটি কপি করে নিরাপদ ফাইলে রাখুন।','Restore from HK data file':'HK ডেটা ফাইল থেকে রিস্টোর','Backup ready (this browser only).':'ব্যাকআপ প্রস্তুত (শুধু এই ব্রাউজারের)।','Backup ready. Use the Download button.':'ব্যাকআপ প্রস্তুত। ডাউনলোড বোতাম ব্যবহার করুন।','The server has no saved data yet. Click Backup For Server first.':'সার্ভারে এখনো কোনো ডেটা নেই। আগে "সার্ভারের জন্য ব্যাকআপ" চাপুন।','Restore':'রিস্টোর','Copy':'কপি','Balance Sheet in T Ledger':'টি-লেজার আকারে ব্যালেন্স শিট','Check-in':'চেক-ইন','Check-out':'চেক-আউট',
     'No users yet. Add one in Control Panel > User Management > Add New User.':'এখনো কোনো ইউজার নেই। কন্ট্রোল প্যানেল > ইউজার ব্যবস্থাপনা > নতুন ইউজার যোগ করুন থেকে যোগ করুন।',
     'Nothing to pay for this selection. Approve payrolls in Monthly Payroll first.':'এই নির্বাচনে পরিশোধের কিছু নেই। আগে মাসিক পে-রোলে পে-রোল অনুমোদন করুন।',
     'P Present · A Absent · L Late (counted as present) · H Half Day · LV Leave · HD Holiday · WO Weekly Off · - not marked':'P উপস্থিত · A অনুপস্থিত · L দেরি (উপস্থিত গণ্য) · H অর্ধদিবস · LV ছুটি · HD ছুটির দিন · WO সাপ্তাহিক ছুটি · - চিহ্নিত নয়',
@@ -11391,7 +11722,7 @@ html{scroll-behavior:smooth}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
-<script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+<script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0&&!/HisabKhataAndroid/.test(navigator.userAgent))window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
 <script>
 (function(){
   function setup(){

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     tags: ['v*']
+    paths-ignore: ['README.md', 'docs/**']
   pull_request:
   workflow_dispatch:
 
@@ -39,7 +40,7 @@ jobs:
 
       - name: Build APK
         env:
-          HK_SITE_URL: ${{ vars.SITE_URL }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
           HK_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           HK_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           HK_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}

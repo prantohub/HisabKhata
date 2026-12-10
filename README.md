@@ -1,55 +1,73 @@
 # Hisab Khata
 
-Accounting / ERP web app (`web/`) and its Android app (`app/`).
-
-## Folders
+Hisab Khata is an accounting and ERP app for shops and companies: sales, purchase, stock, accounts and HR.
+**Users sign in with their Gmail account, and their books are saved in a "Hisab Khata" folder in their own Google Drive.** No server is needed.
 
 | Folder | What it is |
 |---|---|
-| `web/` | The website: `index.html`, `api.php`, `sw.js`. Upload these to your hosting. |
-| `app/` | Android app (Java). It opens your Hisab Khata website full-screen. |
-| `.github/workflows/android.yml` | Builds the APK on GitHub on every push. |
+| `web/` | The app itself (`index.html`). It's packed into the Android app and can also be hosted as a website. |
+| `app/` | The Android app (Java). It shows `web/index.html` full-screen and handles Google sign-in. |
+| `.github/workflows/android.yml` | Builds the APK on every push. |
+| `.github/workflows/website.yml` | Publishes `web/` with GitHub Pages so the app also works in a browser. |
 
-## How the Android app works
+## How it works
 
-The app opens your live website, so **every update you upload to the website shows in the app right away**. You don't need a new APK.
+- **Sign in with Google.** The first person who signs in on a device is the owner (admin) on that device.
+- **Storage.** The books are kept in `My Drive › Hisab Khata › HisabKhata-Data.json`. The app can only see files it created itself (the `drive.file` permission). It can't read anything else in the Drive. Google Drive keeps earlier versions of the file, so you can roll back from Drive if needed (right-click › Manage versions).
+- **Several devices.** Sign in with the same Gmail on each phone or computer. Changes sync every few seconds, and edits made on two devices at once are merged.
+- **Offline.** Everything works offline. Changes are uploaded when the connection is back.
+- **Staff users.** Users created under *Control Panel › User Management* log in with a user name and password on a device where the owner has already signed in with Google.
+- **Employee self-service login has been removed.** It needed a shared server. Attendance, leave and payroll are entered from the owner's signed-in devices.
+- **Backup.** *Control Panel › DataBase BackUp › Download Backup (.zip)* saves a copy to the device. *Restore* loads it back, and the restored data is saved to Drive as well. Old server backup zips restore too.
+- **Moving from the old api.php server.** Open the old site, log in once so the data is on that device, then use *Download Backup*. In the new app, sign in with Google and *Restore* that zip.
 
-The app also adds things a plain phone browser view can't do:
+## One-time setup: Google Cloud (about 15 minutes)
 
-- Report, invoice, voucher and challan pop-ups open inside the app, with **Close** and **Print / PDF** buttons
-- `Print` and `Save as PDF` open Android's print screen, where you can pick a printer or **Save as PDF**
-- Excel exports, backup `.zip` files and attached documents save to the phone's **Downloads** folder, with Open and Share buttons
-- File pickers work (CSV import, logo upload)
-- The camera works for attendance live photos, and so does location
-- Links to Google Maps, phone numbers, WhatsApp and e-mail open in their own apps
-- The phone's Back button closes pop-ups and goes back
+Google sign-in only works after you register the app with Google. This is free.
 
-**Server address:** the first time the app opens, it asks for the website address, for example `https://example.com/hisabkhata/`. To change it later, long-press the app icon and choose **Change server address**.
-To build the address into the app so nobody has to type it, set a repository variable: GitHub → Settings → Secrets and variables → Actions → **Variables** → New variable `SITE_URL` = your address.
+1. Go to <https://console.cloud.google.com/> and **create a project**, e.g. "Hisab Khata".
+2. **APIs & Services › Library**: search for **Google Drive API** and click **Enable**.
+3. **Google Auth Platform › Branding** (called "OAuth consent screen" in older menus): App name *Hisab Khata*, your support e-mail, and your developer e-mail. Audience: **External**.
+4. **Data Access › Add or remove scopes**: add `.../auth/drive.file` and `.../auth/userinfo.email`. Both are non-sensitive scopes, so Google doesn't need to review the app.
+5. **Audience**: while the app is in **Testing**, add the Gmail addresses that may sign in (up to 100). To let anyone sign in, click **Publish app**. Google may ask for a home page and a privacy policy link.
+6. **Clients › Create client › Web application**. Name: *Hisab Khata Web*.
+   - *Authorized JavaScript origins*: the address where the website is hosted, e.g. `https://prantohub.github.io`, plus `http://localhost:8000` if you test on your computer.
+   - Copy the **Client ID**, which looks like `1234-abc.apps.googleusercontent.com`.
+7. **Clients › Create client › Android**.
+   - Package name: `com.hisabkhata.app`
+   - SHA-1 certificate fingerprint of the release key: `0C:92:82:6D:1B:62:C3:73:AC:28:5F:D9:B8:FC:A1:25:E2:74:8D:03`
+   - (If you ever publish on Google Play with Play App Signing, add a second Android client with the SHA-1 from Play Console › App signing.)
+8. In GitHub, go to **Settings › Secrets and variables › Actions › Variables** and add `GOOGLE_CLIENT_ID` = the **Web** Client ID from step 6.
+   (Or paste it into `web/index.html`, in `<meta name="hk-google-client-id" content="...">`.)
 
-> The camera (attendance photo) only works when the site uses **https://**.
+Both the Android app and the website use the **Web** Client ID. The Android client from step 7 has no ID to copy. It only tells Google that APKs signed with your key are allowed.
 
-## Getting the APK
+## Signing key (needed for Google sign-in and app updates)
 
-1. Push to `main` (or click **Actions → Build Android APK → Run workflow**).
-2. Open the finished run and download **HisabKhata-APK** under *Artifacts* (it's a .zip with the .apk inside).
-3. Copy the .apk to the phone, open it, and allow "install unknown apps" if Android asks.
-
-**Releases:** push a tag such as `v1.0` (`git tag v1.0 && git push origin v1.0`). The APK is then attached to a GitHub Release, so it has a fixed download link.
-
-### Signing key (one-time setup, needed for updates)
-
-Android only installs an update over the old app when both are signed with the same key. Add these four **Secrets** under GitHub → Settings → Secrets and variables → Actions → **Secrets**:
+Add these **Secrets** under GitHub › Settings › Secrets and variables › Actions › **Secrets**. The values are in the private `Signing-Secrets-PRIVATE.txt` file:
 
 | Secret | Value |
 |---|---|
-| `KEYSTORE_BASE64` | the long text from `KEYSTORE_BASE64.txt` |
-| `KEYSTORE_PASSWORD` | the keystore password |
+| `KEYSTORE_BASE64` | the long text |
+| `KEYSTORE_PASSWORD` | the password |
 | `KEY_ALIAS` | `hisabkhata` |
-| `KEY_PASSWORD` | same as the keystore password |
+| `KEY_PASSWORD` | the password |
 
-Keep `hisabkhata-release.jks` and its password somewhere safe, and **never commit it**. If you lose it, phones must uninstall the app before they can install a newer version. Without these secrets the workflow still builds, but it uses a throw-away key.
+Without them, the APK is signed with a throw-away key. Google sign-in will then fail with "developer error 10", and updates won't install over the old app. Keep `hisabkhata-release.jks` and its password safe, and never commit them.
+
+## Getting the APK
+
+1. Push to `main` (or open **Actions › Build Android APK › Run workflow**).
+2. Open the finished run and download **HisabKhata-APK** under *Artifacts*.
+3. Copy the `.apk` to the phone and open it. Allow "install unknown apps" if Android asks.
+
+To get a fixed download link, push a tag (`git tag v1.0 && git push origin v1.0`). The APK is then attached to a GitHub Release.
+
+## Website
+
+**Settings › Pages › Source: GitHub Actions**. After the next push, the site is live at `https://<user>.github.io/<repo>/`. Add that origin (without the path) to the Web client's *Authorized JavaScript origins* in step 6.
+In a browser, Google sign-in lasts about an hour. When it runs out, the status line at the bottom says so. Click it to sign in again. Your work stays safe on the device in the meantime.
 
 ## Building on your own computer
 
-Open the folder in Android Studio and press Run. Or, from a terminal with the Android SDK installed, run `./gradlew assembleDebug`.
+Open the folder in Android Studio and press Run. A debug build has a different SHA-1. If you want Google sign-in in debug builds, add it as one more Android client (Android Studio shows it under *Gradle › signingReport*).
