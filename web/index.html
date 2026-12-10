@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-11.2">
+<meta name="hk-build" content="2026-12-11.3">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <meta name="hk-google-client-id" content="1035027153778-2ej7ps37velrdtg7mg2bmql326q39348.apps.googleusercontent.com">
 <style>
@@ -1458,7 +1458,7 @@ html{scroll-behavior:smooth}
         <p class="lforgot"><button type="button" id="lForgot" hidden>Forgot password?</button></p>
       </form>
     </div>
-    <p class="login-foot">Developed By Pranto Rahman<br>Hotline - +880 1996-688001</p>
+    <p class="login-foot">Developed By Pranto Rahman<br>Hotline - +880 1568-393380</p>
   </div>
 </section>
 
@@ -1466,7 +1466,7 @@ html{scroll-behavior:smooth}
 <section id="emp" hidden>
   <header class="ep-top"><button type="button" id="empMenuBtn" class="ep-mb" aria-label="Menu" aria-expanded="false"></button><div class="ep-brand"><b id="empCo"></b></div><span id="empName" class="ep-who"></span><button type="button" id="empBell" class="ep-bell" aria-label="Notifications" hidden></button><button type="button" id="empLo" class="ep-lo" aria-label="Logout" title="Logout"></button></header>
   <div class="ep-body"><div id="empScrim" class="ep-scrim"></div><aside id="empNavWrap" class="ep-side-nav"><nav id="empNav" aria-label="Employee menu"></nav></aside><main id="empMain" class="hrx ep"></main></div>
-  <footer class="ep-foot"><span>Developed By Pranto Rahman</span><small>Hotline - +880 1996-688001</small></footer>
+  <footer class="ep-foot"><span>Developed By Pranto Rahman</span><small>Hotline - +880 1568-393380</small></footer>
 </section>
 
 <section id="app" hidden>
@@ -6741,7 +6741,7 @@ html{scroll-behavior:smooth}
     if(!e){wrap.innerHTML='<div class="dv-card"><h1>Not found</h1><p>No invoice or voucher numbered “'+hx(P.view||'')+'” is saved in this browser.</p></div>'}
     else wrap.innerHTML=e.type==='t'?dvTx(e):dvVoucher(e);
     ['login','app','emp'].forEach(function(id){var x=$(id);if(x)x.hidden=true});
-    var hkc=document.createElement('div');hkc.className='hk-credit dv-credit';hkc.innerHTML='<b>Developed By Pranto Rahman</b><span>|</span>Hotline - +880 1996-688001';wrap.appendChild(hkc);
+    var hkc=document.createElement('div');hkc.className='hk-credit dv-credit';hkc.innerHTML='<b>Developed By Pranto Rahman</b><span>|</span>Hotline - +880 1568-393380';wrap.appendChild(hkc);
     document.body.appendChild(wrap);
     Array.prototype.forEach.call(wrap.querySelectorAll('[data-act]'),function(b){
       b.addEventListener('click',function(){
@@ -7511,7 +7511,7 @@ html{scroll-behavior:smooth}
       +(t.exch?'<tr><td><b>Less Exchange</b></td><td>'+money2(t.exch)+'</td></tr>':'')+'<tr class="n"><td>Net Payable Amount</td><td>'+money2(net)+'</td></tr></table></div>'
       +'<div class="sg"><div>Customer Signature</div><div>Authorised Signature</div></div></div>'
       +'<div class="ft"><span><b>Last Added by :</b> '+hx(curUser)+'</span><span><b>Print Date &amp; Time :</b> '+hx(pr)+'</span><span><b>Page 1 of 1</b></span></div>'
-      +'<div class="cr hk-credit">Developed By Pranto Rahman | Hotline - +880 1996-688001</div></div>'
+      +'<div class="cr hk-credit">Developed By Pranto Rahman | Hotline - +880 1568-393380</div></div>'
       +(auto?'<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>':'');
     return '<!doctype html><html><head><meta charset="utf-8"><title>'+hx(ty[0]+' '+(h.inv||h.ref||''))+'</title><style>'+css+'</style></head><body>'+body+'</body></html>';
   }
@@ -9857,7 +9857,7 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-11.2';
+  var HK_BUILD='2026-12-11.3';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -11404,8 +11404,8 @@ html{scroll-behavior:smooth}
   var X={
     'To':'পর্যন্ত','From':'থেকে','No':'না','Yes':'হ্যাঁ','All':'সব','Add':'যোগ করুন','Edit':'সম্পাদনা','Delete':'মুছুন','Close':'বন্ধ করুন','New':'নতুন','Save':'সংরক্ষণ','Search':'খুঁজুন','Show':'দেখান','Hide':'লুকান','View':'দেখুন','Print':'প্রিন্ট','Clear':'মুছে ফেলুন','Load':'লোড','Send':'পাঠান','Update':'আপডেট','Refresh':'রিফ্রেশ','Import':'ইমপোর্ট','Generate':'তৈরি করুন','Select':'নির্বাচন','Login':'লগইন','Log Out':'লগ আউট','Logout':'লগ আউট','Menu':'মেনু','Main menu':'প্রধান মেনু','Next':'পরবর্তী','Previous':'পূর্ববর্তী','Latest':'সর্বশেষ','‹ Prev':'‹ আগের','Next ›':'পরের ›','Search…':'খুঁজুন…',
     'Every taka in one':'প্রতিটি টাকা এক','Business ledger for shops and companies':'দোকান ও প্রতিষ্ঠানের ব্যবসায়িক খাতা',
-    'Sales, purchase, stock, accounts and HR for every branch, kept in one book and saved in your own Google Drive.':'প্রতিটি শাখার বিক্রয়, ক্রয়, স্টক, হিসাব ও এইচআর — এক খাতায়, আপনার নিজের সার্ভারে সিঙ্ক করা।',
-    'Developed By Pranto Rahman':'ডেভেলপ করেছেন প্রান্ত রহমান','Hotline - +880 1996-688001':'হটলাইন - +880 1996-688001',
+    'Sales, purchase, stock, accounts and HR for every branch, kept in one book and saved in your own Google Drive.':'প্রতিটি শাখার বিক্রয়, ক্রয়, স্টক, হিসাব ও এইচআর — এক খাতায়, আপনার নিজের Google Drive-এ সংরক্ষিত।',
+    'Developed By Pranto Rahman':'ডেভেলপ করেছেন প্রান্ত রহমান','Hotline - +880 1568-393380':'হটলাইন - +880 1568-393380',
     'Admin / User':'অ্যাডমিন / ইউজার','Login Type':'লগইন ধরন','Forgot password?':'পাসওয়ার্ড ভুলে গেছেন?','About Hisab Khata':'হিসাব খাতা সম্পর্কে',
     'Server not reachable. Data is saved in this browser only.':'সার্ভারে সংযোগ নেই। ডেটা শুধু এই ব্রাউজারে সংরক্ষিত হচ্ছে।',
     'This Month Static Status':'এই মাসের অবস্থা','This month sale, purchase and return':'এই মাসের বিক্রয়, ক্রয় ও ফেরত','TOTAL':'মোট',
@@ -11767,7 +11767,7 @@ html{scroll-behavior:smooth}
 </script>
 <script>
 (function(){
-  var L1='Developed By Pranto Rahman',L2='Hotline - +880 1996-688001';
+  var L1='Developed By Pranto Rahman',L2='Hotline - +880 1568-393380';
   var CSS='<style id="hk-credit-css">.hk-credit{display:block;text-align:center;font:11px/1.35 Arial,Helvetica,sans-serif;color:#555;border-top:1px solid #bbb;padding:4px 0 0;margin:10px 0 0;break-inside:avoid;page-break-inside:avoid;flex:0 0 auto;position:static!important}.hk-credit b{font-weight:700;color:#333}.hk-credit span{margin:0 6px;color:#999}@media print{.hk-credit{color:#444;-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>';
   var PLACE='<script>(function(){try{var C=\'<b>'+L1+'</b><span>|</span>'+L2+'\';function mk(){var d=document.createElement("div");d.className="hk-credit";d.innerHTML=C;return d}'
     +'var pg=document.querySelectorAll(".pg");if(pg.length){Array.prototype.forEach.call(pg,function(p){if(p.parentNode&&p.parentNode.closest&&p.parentNode.closest(".pg"))return;var d=mk();var cs=getComputedStyle(p);if(cs.display.indexOf("flex")>-1)d.style.marginTop="auto";p.appendChild(d)})}'
