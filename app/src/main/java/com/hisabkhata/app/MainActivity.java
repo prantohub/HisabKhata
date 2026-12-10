@@ -337,7 +337,12 @@ public class MainActivity extends AppCompatActivity {
 
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
-            return assetLoader.shouldInterceptRequest(req.getUrl());
+            Uri u = req.getUrl();
+            // a folder address inside the app (e.g. ".../assets/") means its index.html, like on a web server
+            if (ASSET_HOST.equals(u.getHost()) && u.getPath() != null && u.getPath().endsWith("/")) {
+                u = u.buildUpon().path(u.getPath() + "index.html").build();
+            }
+            return assetLoader.shouldInterceptRequest(u);
         }
 
         @Override
