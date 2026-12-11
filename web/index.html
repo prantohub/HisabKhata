@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-11.14">
+<meta name="hk-build" content="2026-12-11.15">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -10004,7 +10004,7 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-11.14';
+  var HK_BUILD='2026-12-11.15';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -11304,10 +11304,19 @@ html{scroll-behavior:smooth}
     var a=$('apkDl');if(!a)return;
     if(gdIsAndroid()){a.hidden=true;return}
     a.hidden=false;
-    try{fetch('https://api.github.com/repos/prantohub/HisabKhata/releases/latest').then(function(r){return r.ok?r.json():null}).then(function(j){
+    var show=function(j){
       if(!j||!j.tag_name)return;var as=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];
       if(as&&as.browser_download_url)a.href=as.browser_download_url;
       var v=$('apkVer');if(v)v.textContent='Version '+j.tag_name.replace(/^v/,'')+(as&&as.size?' · '+(as.size/1048576).toFixed(1)+' MB':'');
+    };
+    /* GitHub allows 60 lookups an hour per network: remember the answer for 20 minutes */
+    var c=null;try{c=JSON.parse(localStorage.getItem('hk.apkrel')||'null')}catch(e){}
+    if(c&&c.j&&Date.now()-c.t<20*60000){show(c.j);return}
+    try{fetch('https://api.github.com/repos/prantohub/HisabKhata/releases/latest').then(function(r){return r.ok?r.json():null}).then(function(j){
+      if(!j||!j.tag_name)return;
+      var k={tag_name:j.tag_name,assets:(j.assets||[]).map(function(x){return {name:x.name,size:x.size,browser_download_url:x.browser_download_url}})};
+      try{localStorage.setItem('hk.apkrel',JSON.stringify({t:Date.now(),j:k}))}catch(e){}
+      show(k);
     }).catch(function(){})}catch(e){}
   })();
   /* computer: login screen box */

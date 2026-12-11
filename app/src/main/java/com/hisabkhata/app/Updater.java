@@ -80,6 +80,7 @@ final class Updater {
         Executors.newSingleThreadExecutor().execute(() -> {
             Release r = null;
             try { r = fetchLatest(); } catch (Exception ignored) { }
+            if (r == null) try { r = fetchLatestByRedirect(); } catch (Exception ignored) { }
             final Release rel = r;
             main.post(() -> {
                 checking = false;
@@ -123,6 +124,37 @@ final class Updater {
                 if (APK_NAME.equals(a.optString("name"))) r.url = a.optString("browser_download_url");
             }
             return r.url == null || r.url.isEmpty() ? null : r;
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    /** Fallback when the GitHub API refuses (it allows only 60 checks an hour per network):
+     *  github.com/<repo>/releases/latest redirects to .../releases/tag/v1.0.N, which needs no API. */
+    private Release fetchLatestByRedirect() throws Exception {
+        URL u = new URL("https://github.com/" + BuildConfig.UPDATE_REPO + "/releases/latest");
+        HttpURLConnection c = (HttpURLConnection) u.openConnection();
+        c.setInstanceFollowRedirects(false);
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(15000);
+        c.setRequestMethod("HEAD");
+        c.setRequestProperty("User-Agent", "HisabKhataAndroid/" + BuildConfig.VERSION_NAME);
+        try {
+            int code = c.getResponseCode();
+            if (code < 300 || code >= 400) return null;
+            String loc = c.getHeaderField("Location");
+            if (loc == null) return null;
+            int t = loc.lastIndexOf("/tag/");
+            if (t < 0) return null;
+            String tag = loc.substring(t + 5);
+            int dot = tag.lastIndexOf('.');
+            if (dot < 0) return null;
+            Release r = new Release();
+            r.versionCode = Integer.parseInt(tag.substring(dot + 1).replaceAll("\\D", ""));
+            r.name = tag.replaceFirst("^v", "");
+            r.notes = "";
+            r.url = "https://github.com/" + BuildConfig.UPDATE_REPO + "/releases/download/" + tag + "/" + APK_NAME;
+            return r;
         } finally {
             c.disconnect();
         }
