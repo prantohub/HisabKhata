@@ -1,0 +1,51 @@
+name: Build Windows app
+
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Compile HisabKhata.exe
+        shell: pwsh
+        working-directory: desktop
+        run: |
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /target:winexe /optimize+ /win32icon:HisabKhata.ico /out:HisabKhata.exe /r:System.Windows.Forms.dll HisabKhata.cs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Build installer
+        shell: pwsh
+        working-directory: desktop
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc /Qp "/DAppVer=1.0.${{ github.run_number }}" setup.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Copy-Item HisabKhata.exe out\HisabKhata.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HisabKhata-Windows
+          path: desktop/out/*
+
+      # one fixed "windows" release (marked pre-release so the Android updater keeps using the APK releases)
+      - name: Publish to the "windows" release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view windows -R ${{ github.repository }} 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create windows -R ${{ github.repository }} --prerelease --title "Hisab Khata for Windows" --notes "Download HisabKhata-Setup.exe and run it. It adds Hisab Khata to the Start menu and the desktop."
+          }
+          gh release upload windows desktop/out/HisabKhata-Setup.exe desktop/out/HisabKhata.exe --clobber -R ${{ github.repository }}
