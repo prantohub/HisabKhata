@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-11.10">
+<meta name="hk-build" content="2026-12-11.11">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1388,6 +1388,13 @@ html{scroll-behavior:smooth}
 .dash-lock .dl-in{max-width:560px;margin:40px auto;padding:28px 24px;background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.08);text-align:center;color:#333;line-height:1.6}
 .dash-lock svg{width:44px;height:44px;color:#9b2335}
 .dash-lock h2{margin:8px 0 10px;color:#7a1f2b}
+.apk-dl{display:flex;align-items:center;gap:12px;margin:12px 0 4px;padding:11px 14px;border-radius:12px;background:linear-gradient(135deg,#1f7a3a,#2e9e52);color:#fff!important;text-decoration:none!important;box-shadow:0 4px 14px rgba(31,122,58,.25)}
+.apk-dl[hidden]{display:none}
+.apk-dl svg{width:30px;height:30px;flex:none}
+.apk-dl span{display:flex;flex-direction:column;flex:1;line-height:1.3;text-align:left}
+.apk-dl small{opacity:.9;font-size:12px}
+.apk-dl i{font-style:normal;font-size:20px;font-weight:700}
+.apk-dl:hover{filter:brightness(1.07)}
 </style>
 </head>
 <body>
@@ -1456,6 +1463,11 @@ html{scroll-behavior:smooth}
           <div class="qr-img" id="qrImg" aria-label="QR code for logging in with the phone app"></div>
           <div class="qr-txt"><b>Log in with your phone</b><span>Open the Hisab Khata app, tap the <b>QR</b> button at the top, and scan this code.</span><span class="qr-msg" id="qrMsg"></span></div>
         </div>
+        <a class="apk-dl" id="apkDl" href="https://github.com/prantohub/HisabKhata/releases/latest/download/HisabKhata.apk" rel="noopener" hidden>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.86 3.22a11.4 11.4 0 0 0-9.84 0L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+          <span><b>Download the Android app</b><small id="apkVer">Latest version · free</small></span>
+          <i aria-hidden="true">&#8595;</i>
+        </a>
         <div class="g-or"><span>Staff login (after the owner has signed in on this device)</span></div>
       </div>
       <form id="loginForm" autocomplete="off">
@@ -9924,7 +9936,7 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-11.10';
+  var HK_BUILD='2026-12-11.11';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -11086,6 +11098,17 @@ html{scroll-behavior:smooth}
       gdFinishLogin({email:em,t:p.t,sec:p.x});
     });
   }
+  /* login screen: Android app download (browsers only; link always serves the newest release) */
+  (function(){
+    var a=$('apkDl');if(!a)return;
+    if(gdIsAndroid()){a.hidden=true;return}
+    a.hidden=false;
+    try{fetch('https://api.github.com/repos/prantohub/HisabKhata/releases/latest').then(function(r){return r.ok?r.json():null}).then(function(j){
+      if(!j||!j.tag_name)return;var as=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];
+      if(as&&as.browser_download_url)a.href=as.browser_download_url;
+      var v=$('apkVer');if(v)v.textContent='Version '+j.tag_name.replace(/^v/,'')+(as&&as.size?' · '+(as.size/1048576).toFixed(1)+' MB':'');
+    }).catch(function(){})}catch(e){}
+  })();
   /* computer: login screen box */
   (function(){
     var box=$('qrBox');if(!box)return;
