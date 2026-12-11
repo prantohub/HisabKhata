@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-11.5">
+<meta name="hk-build" content="2026-12-11.6">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <meta name="hk-relay-url" content="https://hisab-khata-517317-default-rtdb.asia-southeast1.firebasedatabase.app">
@@ -9877,7 +9877,7 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-11.5';
+  var HK_BUILD='2026-12-11.6';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -9944,28 +9944,38 @@ html{scroll-behavior:smooth}
     })},function(){return {err:'net'}});
   }
   function gdUserEmail(tok){
+    GD.uiStatus=0;
     return fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tok},cache:'no-store'})
-      .then(function(r){return r.ok?r.json():null}).then(function(j){return j&&j.email?String(j.email).toLowerCase():''},function(){return null});
+      .then(function(r){GD.uiStatus=r.status;return r.ok?r.json():null}).then(function(j){return j&&j.email?String(j.email).toLowerCase():''},function(){return null});
+  }
+  /* Android: Play services can hand back an old token that Google no longer accepts (401).
+     Throw that token away and ask once more. */
+  function gdStaleToken(tok){
+    if(GD.uiStatus!==401||!gdIsAndroid()||!window.HKAndroid.googleClearToken)return false;
+    try{window.HKAndroid.googleClearToken(tok)}catch(e){}
+    return true;
   }
   /* a working token for the connected account, or null (api.why says why) */
-  function gdToken(interactive){
+  function gdToken(interactive,again){
     if(GD.tok&&Date.now()<GD.exp)return Promise.resolve(GD.tok);
     return gdAsk(interactive,false).then(function(r){
       if(!r||!r.t){api.why=r&&r.err==='net'?'net':'gauth';GD.lastErr=r&&r.err;return null}
       return gdUserEmail(r.t).then(function(em){
         if(em===null){api.why='net';return null}
+        if(!em&&!again&&gdStaleToken(r.t))return gdToken(interactive,true);
         if(!em||em!==gdEmail()){api.why='gwrong';return null}
         gdKeep(r.t,r.sec);GD.okTok=r.t;return r.t;
       });
     });
   }
   /* full sign-in from the login screen: resolves {email} or {err} */
-  function gdSignIn(pick){
+  function gdSignIn(pick,again){
     return gdAsk(true,pick).then(function(r){
       if(!r||!r.t)return {err:(r&&r.err)||'cancel'};
       return gdUserEmail(r.t).then(function(em){
         if(em===null)return {err:'net'};
-        if(!em)return {err:'email'};
+        if(!em&&!again&&gdStaleToken(r.t))return gdSignIn(false,true);
+        if(!em)return {err:'email:'+GD.uiStatus};
         lsRaw('hk.gd.email.pending',em);
         return {email:em,t:r.t,sec:r.sec};
       });
@@ -9977,7 +9987,7 @@ html{scroll-behavior:smooth}
     if(e==='popup_failed_to_open')return 'The Google window was blocked. Allow pop-ups for this site, then try again.';
     if(e==='scope')return 'Please tick "See, edit, create and delete the Google Drive files you use with this app" so your books can be saved.';
     if(e==='net')return 'No internet connection. Check the connection and try again.';
-    if(e==='email')return 'Could not read your Google account email. Try again.';
+    if(/^email/.test(e))return 'Could not read your Google account email'+(e.length>6?' (code '+e.slice(6)+')':'')+'. Tap "Use another account" and pick your account again.';
     if(e==='gwrong')return 'Please sign in with '+gdEmail()+'.';
     if(e==='cancel'||e==='popup_closed'||e==='access_denied')return 'Google sign-in was cancelled.';
     if(/^android:/.test(e))return 'Google sign-in failed: '+e.slice(8);
@@ -10929,6 +10939,12 @@ html{scroll-behavior:smooth}
     var sid=m[1],dpk=m[2];
     gdAsk(false,false).then(function(r){
       if(!r||!r.t)throw 'token';
+      return gdUserEmail(r.t).then(function(e2){
+        if(e2===em)return r;
+        if(!gdStaleToken(r.t))throw 'token';
+        return gdAsk(false,false).then(function(r2){if(!r2||!r2.t)throw 'token';return r2});
+      });
+    }).then(function(r){
       var kp;
       return crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']).then(function(k){kp=k;
         return crypto.subtle.importKey('raw',qrUnB64(dpk),{name:'ECDH',namedCurve:'P-256'},false,[]);

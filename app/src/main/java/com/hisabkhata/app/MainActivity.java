@@ -72,6 +72,7 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewCompat;
 
+import com.google.android.gms.auth.GoogleAuthUtil;
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
 import com.google.android.gms.auth.api.identity.AuthorizationResult;
 import com.google.android.gms.auth.api.identity.Identity;
@@ -632,6 +633,13 @@ public class MainActivity extends AppCompatActivity {
         public void checkUpdate() {
             if (!pageTrusted) return;
             runOnUiThread(() -> updater.check(true));
+        }
+
+        /** Forgets a token Google no longer accepts, so the next request gets a fresh one. Runs on the bridge thread. */
+        @JavascriptInterface
+        public void googleClearToken(String token) {
+            if (!pageTrusted || token == null || token.isEmpty()) return;
+            try { GoogleAuthUtil.clearToken(MainActivity.this, token); } catch (Exception ignored) { }
         }
 
         @JavascriptInterface
