@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-11.8">
+<meta name="hk-build" content="2026-12-11.9">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -9907,7 +9907,7 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-11.8';
+  var HK_BUILD='2026-12-11.9';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -10171,7 +10171,7 @@ html{scroll-behavior:smooth}
     return gdToken(false).then(function(tok){
       if(!tok)return {err:'gauth'};
       return gdLoadPicker().then(function(){return new Promise(function(done){
-        var view=new google.picker.DocsView(google.picker.ViewId.DOCS).setOwnedByMe(false).setIncludeFolders(false).setMimeTypes('application/json').setQuery('HisabKhata-Data');
+        var view=new google.picker.DocsView(google.picker.ViewId.DOCS).setOwnedByMe(false).setIncludeFolders(false).setMimeTypes('application/json');
         new google.picker.PickerBuilder().setAppId(GD.cid.split('-')[0]).setOAuthToken(tok).setDeveloperKey(PK.key)
           .addView(view).setTitle('Choose the books shared with you (HisabKhata-Data.json)').enableFeature(google.picker.Feature.NAV_HIDDEN)
           .setCallback(function(d){
