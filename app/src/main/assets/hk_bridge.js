@@ -74,6 +74,15 @@
       a.style.cssText = 'color:inherit;text-decoration:underline';
       a.addEventListener('click', function (e) { e.preventDefault(); B.checkUpdate(); });
       p.appendChild(a);
+      var w = document.createElement('span');
+      w.style.cssText = 'display:block;margin-top:4px';
+      w.appendChild(document.createTextNode('Website: '));
+      var wl = document.createElement('a');
+      wl.href = 'https://hisabkhatabd.site.je/'; wl.textContent = 'hisabkhatabd.site.je';
+      wl.rel = 'noopener';
+      wl.style.cssText = 'color:inherit;text-decoration:underline;font-weight:700';
+      w.appendChild(wl);
+      p.appendChild(w);
       foot.appendChild(p);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addVersion); else addVersion();
