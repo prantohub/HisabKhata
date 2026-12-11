@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-11.16">
+<meta name="hk-build" content="2026-12-11.17">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -10010,7 +10010,7 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-11.16';
+  var HK_BUILD='2026-12-11.17';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -11310,7 +11310,7 @@ html{scroll-behavior:smooth}
     var a=$('apkDl');if(!a)return;
     if(gdIsAndroid()){a.hidden=true;return}
     a.hidden=false;
-    try{var wd=$('winDl');if(wd)wd.hidden=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)}catch(e){}
+    try{var wd=$('winDl');if(wd)wd.hidden=false}catch(e){}
     var show=function(j){
       if(!j||!j.tag_name)return;var as=(j.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];
       if(as&&as.browser_download_url)a.href=as.browser_download_url;
