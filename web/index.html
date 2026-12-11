@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-11.12">
+<meta name="hk-build" content="2026-12-11.13">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1397,6 +1397,38 @@ html{scroll-behavior:smooth}
 .apk-dl:hover{filter:brightness(1.07)}
 /* staff sign in with their own Gmail now: hide the old user name / password login (errors still show) */
 #login .g-or,#loginForm>.frow:not(#errRow),#loginForm .lforgot{display:none!important}
+/* ===== Sign in / Register (site colours) ===== */
+.au-seg{display:flex;margin:0 auto 16px;width:max-content;max-width:100%;border:1.5px solid var(--kr);border-radius:999px;overflow:hidden;background:#fff}
+.au-seg button{display:flex;align-items:center;gap:7px;padding:9px 20px;border:0;background:transparent;color:var(--kr-d);font:700 14px/1 Manrope,Arial,sans-serif;cursor:pointer}
+.au-seg button+button{border-left:1.5px solid var(--kr)}
+.au-seg button svg{width:18px;height:18px}
+.au-seg button:not(.on) svg{opacity:.8}
+.au-seg button.on{background:linear-gradient(135deg,var(--kr),var(--kr2));color:#fff}
+.au-seg button#auTabIn:not(.on) svg{display:none}
+.au-pane{display:flex;flex-direction:column;gap:12px}
+.au-pane[hidden]{display:none}
+.au-pane input{width:100%;height:48px;border:1.5px solid var(--line,#e5d9cc);border-radius:12px;background:var(--paper,#fffaf3);padding:0 14px;font:500 15px Manrope,Arial,sans-serif;color:#222;box-sizing:border-box;transition:border-color .15s,box-shadow .15s}
+.au-pane input:focus{outline:none;border-color:var(--kr);box-shadow:0 0 0 4px rgba(179,18,46,.14);background:#fff}
+.au-pw{position:relative}
+.au-pw input{padding-right:46px}
+.au-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:transparent;color:#8a7f76;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.au-eye svg{width:20px;height:20px}
+.au-eye.on{color:var(--kr)}
+.au-main{height:48px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--kr),var(--kr2));color:#fff;font:800 16px Manrope,Arial,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(179,18,46,.25)}
+.au-main:hover{filter:brightness(1.06)}
+.au-main:disabled{opacity:.65;cursor:wait}
+.au-links{margin:0;text-align:right}
+.au-link{border:0;background:none;color:var(--kr);font:700 14px Manrope,Arial,sans-serif;cursor:pointer;padding:2px 0}
+.au-link:hover{text-decoration:underline}
+.au-help{margin:0;color:#6b625b;font-size:13px;line-height:1.5}
+.au-h{margin:0;color:var(--kr-d);font-size:18px}
+.au-or{display:flex;align-items:center;gap:12px;color:#7a6f66;font-size:13px;margin:16px 0 12px}
+.au-or:before,.au-or:after{content:"";flex:1;border-top:1px solid #ddd2c6}
+.au-err #errRow{display:block;margin:10px 0 0}
+.au-err #errRow[hidden]{display:none}
+.au-err #errRow>span{display:none}
+.au-err .err{margin:0;padding:9px 12px;border-radius:10px;background:#fdecee;color:#a01028;font-size:13px;line-height:1.45}
+.au-err .err.ok{background:#eaf6ec;color:#1f6b33}
 </style>
 </head>
 <body>
@@ -1458,7 +1490,35 @@ html{scroll-behavior:smooth}
     <div class="login-brand"><img class="logo-img" src="data:image/png;base64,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" alt=""><span>Hisab <b>Khata</b></span></div>
     <div class="login-card">
       <div class="g-box">
-        <button type="button" class="g-btn" id="gBtn"><span class="g-mark" aria-hidden="true">G</span><span id="gBtnTxt">Sign in with Google</span></button>
+        <div class="au-seg" role="tablist">
+          <button type="button" role="tab" id="auTabIn" class="on" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><span>Sign in</span></button>
+          <button type="button" role="tab" id="auTabReg" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2zm9 4c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg><span>Register</span></button>
+        </div>
+        <form class="au-pane" id="auIn" autocomplete="on" novalidate>
+          <input id="auEmail" type="email" placeholder="Email" autocomplete="username" inputmode="email">
+          <div class="au-pw"><input id="auPass" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="au-eye" data-for="auPass" aria-label="Show password"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5C7 5 2.7 8.1 1 12c1.7 3.9 6 7 11 7s9.3-3.1 11-7c-1.7-3.9-6-7-11-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></button></div>
+          <button type="submit" class="au-main" id="auSignIn">Sign in</button>
+          <p class="au-links"><button type="button" class="au-link" id="auForgot">Forgot password?</button></p>
+        </form>
+        <form class="au-pane" id="auReg" hidden novalidate>
+          <p class="au-help">Create your business account. Use your Gmail: you will confirm it with Google, and your books are kept in your own Google Drive.</p>
+          <input id="auREmail" type="email" placeholder="Gmail" autocomplete="username" inputmode="email">
+          <div class="au-pw"><input id="auRPass" type="password" placeholder="Password (at least 6 characters)" autocomplete="new-password"><button type="button" class="au-eye" data-for="auRPass" aria-label="Show password"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5C7 5 2.7 8.1 1 12c1.7 3.9 6 7 11 7s9.3-3.1 11-7c-1.7-3.9-6-7-11-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></button></div>
+          <div class="au-pw"><input id="auRPass2" type="password" placeholder="Confirm password" autocomplete="new-password"><button type="button" class="au-eye" data-for="auRPass2" aria-label="Show password"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5C7 5 2.7 8.1 1 12c1.7 3.9 6 7 11 7s9.3-3.1 11-7c-1.7-3.9-6-7-11-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></button></div>
+          <button type="submit" class="au-main" id="auRegBtn">Register</button>
+        </form>
+        <form class="au-pane" id="auFg" hidden novalidate>
+          <h3 class="au-h">Reset your password</h3>
+          <p class="au-help">Enter your Gmail and a new password. Google will check that the Gmail is yours, then the new password is saved.</p>
+          <input id="auFEmail" type="email" placeholder="Gmail" autocomplete="username" inputmode="email">
+          <div class="au-pw"><input id="auFPass" type="password" placeholder="New password (at least 6 characters)" autocomplete="new-password"><button type="button" class="au-eye" data-for="auFPass" aria-label="Show password"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5C7 5 2.7 8.1 1 12c1.7 3.9 6 7 11 7s9.3-3.1 11-7c-1.7-3.9-6-7-11-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></button></div>
+          <div class="au-pw"><input id="auFPass2" type="password" placeholder="Confirm new password" autocomplete="new-password"><button type="button" class="au-eye" data-for="auFPass2" aria-label="Show password"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5C7 5 2.7 8.1 1 12c1.7 3.9 6 7 11 7s9.3-3.1 11-7c-1.7-3.9-6-7-11-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></button></div>
+          <button type="submit" class="au-main" id="auFgBtn">Verify with Google and reset</button>
+          <p class="au-links"><button type="button" class="au-link" id="auBack">Back to sign in</button></p>
+        </form>
+        <div class="au-err" id="auErrHost"></div>
+        <div class="au-or"><span>or continue with</span></div>
+        <button type="button" class="g-btn" id="gBtn"><span class="g-mark" aria-hidden="true">G</span><span id="gBtnTxt">Continue with Google</span></button>
         <p class="g-acct" id="gAcct" hidden>Connected: <b id="gEmail"></b><br><button type="button" class="g-link" id="gSwitch">Use another account</button> · <button type="button" class="g-link" id="gOut">Disconnect</button></p>
         <p class="g-note">Your books are saved in a <b>Hisab Khata</b> folder in your own Google Drive. <a href="privacy.html">Privacy Policy</a></p>
         <div class="qr-box" id="qrBox" hidden>
@@ -6115,7 +6175,7 @@ html{scroll-behavior:smooth}
       var name=readForm(true);if(name===null)return;
       var g=gm.value.trim().toLowerCase(),pwv=pw.value||(crypto.getRandomValues(new Uint32Array(4)).join('-'));
       uHash(name,pwv).then(function(h){
-        var d=udata(),u={id:d.next++,name:name,full:fn.value.trim(),hash:h,active:ac.checked,allow:[]};if(g)u.gmail=g;
+        var d=udata(),u={id:d.next++,name:name,full:fn.value.trim(),hash:h,active:ac.checked,allow:[]};if(g)u.gmail=g;if(!pw.value)u.nopw=1;
         d.items.push(u);usave(d);
         srvUser('uadd',h).then(function(r){
           clear();
@@ -6139,7 +6199,7 @@ html{scroll-behavior:smooth}
       u.full=fn.value.trim();u.active=ac.checked;if(newG)u.gmail=newG;else delete u.gmail;
       if(pw.value){
         uHash(nm,pw.value).then(function(h){
-          var old=u.hash;u.hash=h;usave(d);
+          var old=u.hash;u.hash=h;delete u.nopw;usave(d);
           srvUser('uadd',h).then(function(r){srvUser('udel',old).then(function(){fin(r)})});
         });
       }else{usave(d);fin()}
@@ -6269,26 +6329,28 @@ html{scroll-behavior:smooth}
       gLegend.textContent='Change Password';gPage.style.cssText='max-width:440px;margin:0 auto';
       function pin(ro){var i=document.createElement('input');i.type=ro?'text':'password';i.autocomplete=ro?'off':'new-password';if(ro){i.readOnly=true;i.className='ro'}return i}
       var u=pin(true),o=pin(),n=pin(),c=pin();u.value=curUser;
+      var noOld=curUser==='admin'?!storedPass():!!((uFind(curUser)||{}).nopw);
       var form=el('div','ctl-form');
       form.appendChild(ctlRow('User Name',u,'cp_user'));
-      form.appendChild(ctlRow('Old Password',o,'cp_old'));
+      if(!noOld)form.appendChild(ctlRow('Old Password',o,'cp_old'));
+      else form.appendChild(el('p','note','No password has been set for this account yet. Set one here to sign in with your Gmail and password.'));
       form.appendChild(ctlRow('New Password',n,'cp_new'));
       form.appendChild(ctlRow('Confirm Password',c,'cp_cfm'));
       var up=el('button','sbtn','Update');up.type='button';
       var bar=el('div','st-tools');bar.appendChild(up);
       gBody.appendChild(form);gBody.appendChild(bar);gBody.appendChild(msg);
       var go=function(){
-        if(!o.value){gmsg('Enter the old password.','bad');o.focus();return}
+        if(!noOld&&!o.value){gmsg('Enter the old password.','bad');o.focus();return}
         if(!n.value){gmsg('Enter the new password.','bad');n.focus();return}
         if(n.value.length<3){gmsg('The new password must be at least 3 characters.','bad');n.focus();return}
-        if(n.value===o.value){gmsg('The new password must be different from the old one.','bad');n.focus();return}
+        if(!noOld&&n.value===o.value){gmsg('The new password must be different from the old one.','bad');n.focus();return}
         if(n.value!==c.value){gmsg('The new password and the confirm password do not match.','bad');c.focus();return}
         if(curUser!=='admin'){
           uHash(curUser,o.value).then(function(oh){
             var d=udata(),rec=d.items.filter(function(x){return x.name===curUser})[0];
-            if(!rec||rec.hash!==oh){gmsg('The old password is not correct.','bad');o.focus();o.select();return}
+            if(!rec||(!noOld&&rec.hash!==oh)){gmsg('The old password is not correct.','bad');o.focus();o.select();return}
             uHash(curUser,n.value).then(function(nh){
-              rec.hash=nh;usave(d);
+              rec.hash=nh;delete rec.nopw;usave(d);noOld=false;
               srvUser('uadd',nh).then(function(){srvUser('udel',oh)});
               o.value='';n.value='';c.value='';
               gmsg('Password updated. Use the new password the next time you log in.','ok');
@@ -6296,7 +6358,7 @@ html{scroll-behavior:smooth}
           });
           return;
         }
-        passOk(o.value).then(function(ok){
+        (noOld?Promise.resolve(true):passOk(o.value)).then(function(ok){
           if(!ok){gmsg('The old password is not correct.','bad');o.focus();o.select();return}
           sha(n.value).then(function(h){
             syncRekey(h).then(function(){
@@ -9938,7 +10000,7 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-11.12';
+  var HK_BUILD='2026-12-11.13';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -10808,10 +10870,10 @@ html{scroll-behavior:smooth}
 
   /* Screen switching */
   function showApp(){
-    gdAttach();
+    gdAttach();try{pwApplyPending()}catch(e){}
     if(!branchOk(curUser,CURBR)){var bn=CURBR;CURBR=DEFBR;try{sessionStorage.removeItem('hk.branch')}catch(e){}showLogin();showErr('You do not have access to the “'+bn+'” branch. Choose a branch you are allowed to use.',lUser);return}
     idleLast=Date.now();idleSave();TXD={};loadTransfers();buildNav();setSess();bellCount();$('login').hidden=true;$('app').hidden=false;try{sessionStorage.setItem('hk.auto','1');sessionStorage.setItem('hk.user',curUser)}catch(e){}showDashboard();window.scrollTo(0,0);setTimeout(epAuto,4000)}
-  function showLogin(){fillSel($('lBranch'),branchList(),CURBR);SYNC.key=null;try{sessionStorage.removeItem('hk.key');sessionStorage.removeItem('hk.path');sessionStorage.removeItem('hk.auto');sessionStorage.removeItem('hk.user')}catch(e){}syncSay('');$('app').hidden=true;$('login').hidden=false;$('lPass').value='';$('lUser').value='';$('errRow').hidden=true;window.scrollTo(0,0);$('lUser').focus()}
+  function showLogin(){fillSel($('lBranch'),branchList(),CURBR);SYNC.key=null;try{sessionStorage.removeItem('hk.key');sessionStorage.removeItem('hk.path');sessionStorage.removeItem('hk.auto');sessionStorage.removeItem('hk.user')}catch(e){}syncSay('');$('app').hidden=true;$('login').hidden=false;$('lPass').value='';$('lUser').value='';$('errRow').hidden=true;try{$('auPass').value='';auTab('in')}catch(e){}window.scrollTo(0,0);$('lUser').focus()}
   var errRow=$('errRow'),lErr=$('lErr'),lUser=$('lUser'),lPass=$('lPass');
   /* ----- Auto log out after 30 minutes with no activity (admin, users and employees) ----- */
   var IDLE_MS=30*60*1000,IDLE_WARN=60*1000,idleLast=Date.now(),idleBox=null,idleWhy='';
@@ -10927,7 +10989,7 @@ html{scroll-behavior:smooth}
     var em=gdEmail(),a=$('gAcct'),t=$('gBtnTxt');
     if(a)a.hidden=!em;
     if($('gEmail'))$('gEmail').textContent=em;
-    if(t)t.textContent=em?'Continue with Google':'Sign in with Google';
+    if(t)t.textContent='Continue with Google';
   }
   function gdEnter(user){
     clearErr();curUser=user||'admin';loginUser=curUser;
@@ -10956,7 +11018,7 @@ html{scroll-behavior:smooth}
       gdRenderAcct();
       syncSay('Opening your books from Google Drive…');
       gdChooseBooks(r.email).then(function(c){
-        if(c.err){syncSay('');showErr(gdErrText(c.err),$('gBtn'));return}
+        if(c.err){syncSay('');try{sessionStorage.removeItem('hk.pwafter')}catch(e){}showErr(gdErrText(c.err),$('gBtn'));return}
         var who=c.user||'admin';
         SYNC.key='gdrive';loginUser=who;SYNC.fails=0;
         try{sessionStorage.setItem('hk.key','gdrive')}catch(e){}
@@ -10967,10 +11029,11 @@ html{scroll-behavior:smooth}
   (function(){
     var h=location.hash||'';
     if(!/[#&](access_token|error)=/.test(h))return;
+    var pwBad=function(){try{sessionStorage.removeItem('hk.pwflow')}catch(e){}};
     var p={};h.slice(1).split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)p[decodeURIComponent(kv.slice(0,i))]=decodeURIComponent(kv.slice(i+1).replace(/\+/g,' '))});
     try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
     var saved=null;try{saved=JSON.parse(sessionStorage.getItem('hk.oauth')||'null');sessionStorage.removeItem('hk.oauth')}catch(e){}
-    function bad(m){setTimeout(function(){if($('app')&&!$('app').hidden)syncSay(m,true);else showErr(m,$('gBtn'))},300)}
+    function bad(m){pwBad();setTimeout(function(){if($('app')&&!$('app').hidden)syncSay(m,true);else showErr(m,$('gBtn'))},300)}
     if(p.error){bad(gdErrText(p.error==='access_denied'?'cancel':p.error));return}
     if(!saved||p.state!==saved.s){bad('Google sign-in could not be checked. Try again.');return}
     if(!/drive\.file/.test(p.scope||''))return bad(gdErrText('scope'));
@@ -10984,7 +11047,7 @@ html{scroll-behavior:smooth}
         setTimeout(function(){syncSay('Syncing…');SYNC.rl=false;SYNC.busy=false;SYNC.fails=0;clearTimeout(SYNC.rt);pushNow(false).then(function(){syncPoll()})},800);
         return;
       }
-      gdFinishLogin({email:em,t:t,sec:sec});
+      if(!pwAfterGoogle({email:em,t:t,sec:sec}))gdFinishLogin({email:em,t:t,sec:sec});
     });
   })();
   function gdDisconnect(){
@@ -11003,6 +11066,138 @@ html{scroll-behavior:smooth}
   $('gSwitch').addEventListener('click',function(){gdLogin(true)});
   $('gOut').addEventListener('click',gdDisconnect);
   gdRenderAcct();
+  /* ===== Sign in with Gmail + password, Register, Forgot password =====
+     No server: the books still live in Google Drive. A password is a quick way back in on a device
+     that already opened the books once with Google. Register and Forgot password prove the Gmail
+     with Google, then save the password (admin: hisabkhata.auth, staff: their user record). */
+  var AU={busy:false};
+  function auEm(v){return String(v||'').trim().toLowerCase()}
+  function auMail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}
+  function auTab(t){
+    var reg=t==='reg',fg=t==='fg';
+    $('auTabIn').classList.toggle('on',!reg);$('auTabIn').setAttribute('aria-selected',String(!reg));
+    $('auTabReg').classList.toggle('on',reg);$('auTabReg').setAttribute('aria-selected',String(reg));
+    $('auIn').hidden=reg||fg;$('auReg').hidden=!reg;$('auFg').hidden=!fg;clearErr();
+    var f=fg?$('auFEmail'):(reg?$('auREmail'):$('auEmail'));
+    if(fg&&!f.value)f.value=$('auEmail').value;
+    if(!$('auEmail').value&&gdEmail())$('auEmail').value=gdEmail();
+  }
+  function auOk(m){clearErr();lErr.textContent=m;lErr.classList.add('ok');errRow.hidden=false}
+  /* who may use this Gmail on this device */
+  function auWho(em){
+    var dev=gdEmail();
+    if(!dev||!gdHasLocal())return {err:'first'};
+    if(em===dev){
+      if(gdShared()){var ids=gdIds();return ids.user?{user:ids.user}:{err:'first'}}
+      return {user:'admin'};
+    }
+    if(gdShared())return {err:'other'};
+    var u=udata().items.filter(function(x){return String(x.gmail||'').toLowerCase()===em})[0];
+    return u?{user:u.name}:{err:'none'};
+  }
+  function auFirstBranch(who){
+    if(who==='admin')return;
+    var u=uFind(who),b=$('lBranch');
+    if(u&&Array.isArray(u.branches)&&u.branches.length&&u.branches.indexOf(b.value)<0){
+      var ok=u.branches.filter(function(x){return branchList().indexOf(x)>=0})[0];if(ok)b.value=ok;
+    }
+  }
+  function auEnter(who){
+    auFirstBranch(who);
+    SYNC.key='gdrive';loginUser=who;SYNC.fails=0;
+    try{sessionStorage.setItem('hk.key','gdrive')}catch(e){}
+    syncLoginKey('gdrive').then(function(st){if(st&&st.st==='reload')return;gdEnter(who)});
+  }
+  function auSignIn(e){
+    if(e)e.preventDefault();
+    if(AU.busy)return;
+    var em=auEm($('auEmail').value),pw=$('auPass').value;
+    if(!em){showErr('Enter your email.',$('auEmail'));return}
+    if(!auMail(em)){showErr('That email does not look right.',$('auEmail'));return}
+    if(!pw){showErr('Enter your password.',$('auPass'));return}
+    var w=auWho(em);
+    if(w.err==='first'){showErr('First time on this device? Tap “Continue with Google” once to open your books here. After that you can sign in with email and password.',$('gBtn'));return}
+    if(w.err==='other'){showErr('This device is set up for '+gdEmail()+'. Sign in with that Gmail, or use “Continue with Google”.',$('auEmail'));return}
+    if(w.err){showErr('No account uses this Gmail here. Register first, or ask the admin to add your Gmail in Control Panel › User Management.',$('auEmail'));return}
+    var who=w.user,wrong=function(){showErr('Wrong email or password. Try again, or tap “Forgot password?”.',$('auPass'));$('auPass').select()};
+    AU.busy=true;$('auSignIn').disabled=true;
+    var done=function(){AU.busy=false;$('auSignIn').disabled=false};
+    if(who==='admin'){
+      if(!storedPass()){done();showErr('No password is set for this Gmail yet. Tap “Forgot password?” to set one, or use “Continue with Google”.',$('auPass'));return}
+      sha(pw).then(function(h){done();if(h!==storedPass()){wrong();return}clearErr();auEnter('admin')});
+      return;
+    }
+    var u=uFind(who);
+    if(!u){done();wrong();return}
+    if(u.active===false){done();showErr('This account is turned off. Please contact the admin.',$('auEmail'));return}
+    if(u.nopw){done();showErr('No password is set for this Gmail yet. Tap “Forgot password?” to set one, or use “Continue with Google”.',$('auPass'));return}
+    uHash(who,pw).then(function(h){done();if(h!==u.hash){wrong();return}clearErr();auEnter(who)});
+  }
+  /* Register / Forgot password: check the passwords, then prove the Gmail with Google */
+  function auGoogle(kind){
+    if(AU.busy)return;
+    var ids=kind==='reg'?['auREmail','auRPass','auRPass2','auRegBtn']:['auFEmail','auFPass','auFPass2','auFgBtn'];
+    var em=auEm($(ids[0]).value),p1=$(ids[1]).value,p2=$(ids[2]).value;
+    if(!em||!auMail(em)){showErr('Enter your Gmail address.',$(ids[0]));return}
+    if(p1.length<6){showErr('The password must be at least 6 characters.',$(ids[1]));return}
+    if(p1!==p2){showErr('The two passwords do not match.',$(ids[2]));return}
+    var flow={k:kind,em:em,pw:p1};
+    try{sessionStorage.setItem('hk.pwflow',JSON.stringify(flow))}catch(e){showErr('This browser blocked the sign-in. Try again.',$(ids[3]));return}
+    AU.busy=true;$(ids[3]).disabled=true;clearErr();
+    gdSignIn(true).then(function(r){
+      AU.busy=false;$(ids[3]).disabled=false;
+      if(r.err){try{sessionStorage.removeItem('hk.pwflow')}catch(e){}showErr(gdErrText(r.err),$(ids[3]));return}
+      if(!pwAfterGoogle(r))gdFinishLogin(r);
+    });
+  }
+  /* back from Google during Register / Forgot password. Returns true when it took over. */
+  function pwAfterGoogle(r){
+    var f=null;try{f=JSON.parse(sessionStorage.getItem('hk.pwflow')||'null');sessionStorage.removeItem('hk.pwflow')}catch(e){}
+    if(!f||!f.pw)return false;
+    if(f.em&&r.email!==f.em){
+      setTimeout(function(){auTab(f.k==='reg'?'reg':'fg');showErr('You chose '+r.email+' in Google, but typed '+f.em+'. Use the same Gmail in both places.',$(f.k==='reg'?'auREmail':'auFEmail'))},300);
+      return true;
+    }
+    var dev=gdEmail();
+    /* staff on the owner's computer: set the staff password, keep the owner's books and Drive */
+    if(dev&&r.email!==dev&&gdHasLocal()&&!gdShared()){
+      var d=udata(),u=d.items.filter(function(x){return String(x.gmail||'').toLowerCase()===r.email})[0];
+      if(u){
+        if(u.active===false){setTimeout(function(){showErr('This account is turned off. Please contact the admin.',$('auEmail'))},300);return true}
+        uHash(u.name,f.pw).then(function(h){
+          u.hash=h;delete u.nopw;usave(d);
+          setTimeout(function(){auTab('in');$('auEmail').value=r.email;$('auPass').value='';auOk('Password saved for '+r.email+'. Sign in with it now.')},300);
+        });
+        return true;
+      }
+      if(f.k!=='reg'){setTimeout(function(){auTab('fg');showErr('No account uses '+r.email+' on this device. Ask the admin to add your Gmail in Control Panel › User Management.',$('auFEmail'))},300);return true}
+    }
+    try{sessionStorage.setItem('hk.pwafter',JSON.stringify({em:r.email,pw:f.pw,k:f.k}))}catch(e){}
+    return false;
+  }
+  /* after the books opened: save the password chosen during Register / Forgot password */
+  function pwApplyPending(){
+    var a=null;try{a=JSON.parse(sessionStorage.getItem('hk.pwafter')||'null');sessionStorage.removeItem('hk.pwafter')}catch(e){}
+    if(!a||!a.pw)return;
+    var mine=curUser==='admin'?a.em===gdEmail():(function(){var u=uFind(curUser);return !!u&&(String(u.gmail||'').toLowerCase()===a.em||(gdShared()&&a.em===gdEmail()))})();
+    if(!mine)return;
+    var say=function(){setTimeout(function(){syncSay(a.k==='reg'?'Account ready. Next time you can sign in with '+a.em+' and your password.':'New password saved. Use it the next time you sign in.')},1200)};
+    if(curUser==='admin'){sha(a.pw).then(function(h){try{localStorage.setItem(AUTH_KEY,JSON.stringify({admin:h}))}catch(e){}say()});return}
+    var d=udata(),u=d.items.filter(function(x){return x.name===curUser})[0];if(!u)return;
+    uHash(curUser,a.pw).then(function(h){u.hash=h;delete u.nopw;usave(d);say()});
+  }
+  (function(){
+    var host=$('auErrHost');if(host&&errRow)host.appendChild(errRow);
+    var _clr=clearErr;clearErr=function(){lErr.classList.remove('ok');_clr()};
+    $('auTabIn').onclick=function(){auTab('in')};$('auTabReg').onclick=function(){auTab('reg')};
+    $('auForgot').onclick=function(){auTab('fg')};$('auBack').onclick=function(){auTab('in')};
+    $('auIn').addEventListener('submit',auSignIn);
+    $('auReg').addEventListener('submit',function(e){e.preventDefault();auGoogle('reg')});
+    $('auFg').addEventListener('submit',function(e){e.preventDefault();auGoogle('fg')});
+    Array.prototype.forEach.call(document.querySelectorAll('.au-eye'),function(b){b.onclick=function(){var i=$(b.getAttribute('data-for')),sh=i.type==='password';i.type=sh?'text':'password';b.classList.toggle('on',sh);b.setAttribute('aria-label',sh?'Hide password':'Show password')}});
+    Array.prototype.forEach.call(document.querySelectorAll('.au-pane input'),function(i){i.addEventListener('input',clearErr)});
+    if(gdEmail())$('auEmail').value=gdEmail();
+  })();
   /* ===== QR login: the computer shows a code, the phone app scans it =====
      Like WhatsApp Web. The computer makes a one-time key pair and shows "HKLOGIN1.<session>.<public key>"
      as a QR code, then waits on a Firebase Realtime Database relay (hk-relay-url) at /qr/<session>.
