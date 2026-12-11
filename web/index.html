@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-11.19">
+<meta name="hk-build" content="2026-12-11.20">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1438,6 +1438,10 @@ html{scroll-behavior:smooth}
 .au-err #errRow>span{display:none}
 .au-err .err{margin:0;padding:9px 12px;border-radius:10px;background:#fdecee;color:#a01028;font-size:13px;line-height:1.45}
 .au-err .err.ok{background:#eaf6ec;color:#1f6b33}
+.sbtn.wa-btn{display:inline-flex;align-items:center;gap:8px;border-color:#bfe9cc}
+.sbtn.wa-btn svg{width:22px;height:22px;flex:none}
+.sbtn.wa-btn:hover{background:#effbf2}
+.sbtn.wa-btn:disabled{opacity:.6;cursor:wait}
 </style>
 </head>
 <body>
@@ -3111,7 +3115,7 @@ html{scroll-behavior:smooth}
         prod('Model No/Caption'),[fR('desc','Description','f'),fR('unit','Unit Name','f')],
         [fM([NONE,SEQ,AG]),fC('sclear','Serial Clear',{def:1}),fC('digit','Digit Check')].concat(SERIAL3),
         [fN('qty','Quantity',140),fN('disc','Discount',140),fN('price','Unit Price',140),fT('serial','Serial/IMEI No.',160)]],
-      tools:['New','List View','Add','Edit','Edit Price','Serial View','<','||','>','Discount & Extra','Preview','Print','Print1','Barcode','Barcode Serial','Close','Attached','Import','Payment'],
+      tools:['New','List View','Add','Edit','Edit Price','Serial View','<','||','>','Discount & Extra','Preview','Print','Print1','Barcode','Barcode Serial','Close','Attached','Import','Payment','Send WhatsApp'],
       stat:['qav','lastp','lasts'],cols:COLS_STD,
       totals:[['Total Amount','total'],['Add Extra Charges','extra'],['Less Discount','disc'],['Add VAT','vat'],['Net Payable Amount','net'],['Total Quantity','qty']]},
     pr:{key:'pr',title:'Purchase Return',pre:'PR',dir:-1,party:'supplier',
@@ -3120,7 +3124,7 @@ html{scroll-behavior:smooth}
         prod('Model No/Caption'),[fR('desc','Description','f'),fR('unit','Unit','f')],
         [fM([NONE,SEQ,BULK]),fC('sclear','Serial Clear')].concat(SERIAL3),
         [fN('qty','Quantity',140),fN('disc','Discount',140),fN('price','Unit Price',140),fT('serial','Serial/IMEI No.',160)]],
-      tools:['New','List View','Add','Serial View','<','||','>','Edit','Edit Price','Preview','Print','Close'],
+      tools:['New','List View','Add','Serial View','<','||','>','Edit','Edit Price','Preview','Print','Close','Send WhatsApp'],
       cols:['sl','pid','model',['pno','Purchase No'],'store',['qty','Qty'],'unit','price','amount','sel','edit','del'],
       totals:[['Total Amount','total'],['Add Extra Charges','extra'],['Less Discount','disc'],['Add VAT & AIT','vat'],['Net Payable Amount','net'],['Total Qty:','qty'],['Qty Available:','avail']]},
     si:{key:'si',title:'Sales Invoice/Bill',pre:'SI',dir:-1,party:'customer',
@@ -3131,7 +3135,7 @@ html{scroll-behavior:smooth}
         prod('Model No/Caption',false,'sprod'),[fR('desc','Description','f'),fT('warranty','Warranty','f'),fR('unit','Unit Name','f')],
         [fM([NONE,SEQ,BULK]),fC('sclear','Serial Clear'),fC('sstore','Serial Storage'),fT('scom','Serial Common',110),fT('sfrom','From',100),fT('sto','To',100)],
         [fN('qty','Quantity',150),fN('price','Unit Price',150),fT('serial','Serial/IMEI No.',170)]],
-      tools:['New','List View','Add','Edit','Edit Price','Edit Details','VAT & Discount','Serial View','Preview','Print','<','||','>','Challan Preview','Challan Print','Custom Preview','Show Cost','Show Price','Additional Info','Import','Receipt','Exchange','Direct Print','Close'],
+      tools:['New','List View','Add','Edit','Edit Price','Edit Details','VAT & Discount','Serial View','Preview','Print','<','||','>','Challan Preview','Challan Print','Custom Preview','Show Cost','Show Price','Additional Info','Import','Receipt','Exchange','Direct Print','Close','Send WhatsApp'],
       stat:['qav','lastp','lasts'],cols:COLS_STD,
       bottom:[fT('pdays','Payment Day/Days',70,{ph:'Day'}),fR('pdate','',100),fB('dateAdd','Date Add'),fN('cash','Cash Amount',110),fB('cashRec','Cash Receipt')],
       totals:[['Total Amount','total'],['Add Extra Charges','extra'],['Less Discount','disc'],['Add VAT & AIT','vat'],['Product Exchange','exch'],['Net Payable Amount','net'],['Total Quantity','qty'],['Change Amount:','chg']]},
@@ -3142,7 +3146,7 @@ html{scroll-behavior:smooth}
         prod('Model No'),[fR('desc','Description','f'),fR('unit','Unit Name','f')],
         [fM([NONE,SEQ,BULK]),fC('sclear','Serial Clear')],SERIAL3,
         [fN('qty','Quantity',140),fN('disc','Discount',140),fN('price','Unit Price',140),fT('serial','Serial/IMEI No.',160)]],
-      tools:['New','List View','Add','Serial View','<','||','>','Discount & Extra','AttachedImage','Import','Preview','Print','Edit','Edit Price','Custom Preview','Close'],
+      tools:['New','List View','Add','Serial View','<','||','>','Discount & Extra','AttachedImage','Import','Preview','Print','Edit','Edit Price','Custom Preview','Close','Send WhatsApp'],
       cols:['sl','pid',['model','Product Name'],['sinv','Sales Invoice'],'store','qty','unit','price','amount','sel','edit','del'],
       bottom:[fT('courier','Courier',230),fT('sbranch','Branch',230),fB('courierAdd','Add')],
       totals:[['Total Amount','total'],['Add Extra Charges','extra'],['Less Discount','disc'],['Add VAT','vat'],['Net Payable Amount','net'],['Total Qty:','qty']]},
@@ -6761,7 +6765,7 @@ html{scroll-behavior:smooth}
       if(t==='<'||t==='||'||t==='>'){
         b=navBtn(t);b.setAttribute('aria-label',t==='<'?'Previous':(t==='>'?'Next':'Latest'));b.title=t==='<'?'Previous':(t==='>'?'Next':'Latest');
         b.onclick=function(){txStep(t==='<'?'prev':(t==='>'?'next':'last'))};
-      }else{b=el('button','sbtn',t);b.onclick=function(){txAct(t)}}
+      }else{b=el('button','sbtn',t);b.onclick=function(){txAct(t)};if(t==='Send WhatsApp'){b.className='sbtn wa-btn';b.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#25D366" d="M16 2.9A13 13 0 0 0 4.8 22.5L3 29l6.7-1.8A13 13 0 1 0 16 2.9z"/><path fill="#fff" d="M23.3 19.5c-.4-.2-2.3-1.1-2.6-1.2-.4-.1-.6-.2-.9.2l-1.2 1.5c-.2.3-.4.3-.8.1a10.6 10.6 0 0 1-5.3-4.6c-.4-.7.4-.6 1.1-2.1.1-.3.1-.5 0-.7l-1.2-2.8c-.3-.7-.6-.6-.9-.6h-.7a1.4 1.4 0 0 0-1 .5 4.2 4.2 0 0 0-1.3 3.1 7.3 7.3 0 0 0 1.5 3.9 16.7 16.7 0 0 0 6.4 5.6c2.4 1 3.3 1.1 4.5.9a3.8 3.8 0 0 0 2.5-1.8 3.1 3.1 0 0 0 .2-1.8c-.1-.1-.3-.2-.7-.4z"/></svg><span>Send WhatsApp</span>'}}
       b.type='button';
       if(b.className.indexOf('navc')===0){if(!navg){navg=el('span','navg');tb.appendChild(navg)}navg.appendChild(b)}else tb.appendChild(b);
     });
@@ -7931,6 +7935,129 @@ html{scroll-behavior:smooth}
       grid.appendChild(card);
     });
   }
+
+  /* ===== Send WhatsApp: the invoice as a PDF to the customer's / supplier's WhatsApp =====
+     The PDF is drawn here (invoice page -> picture -> PDF), so it needs no server and no extra library.
+     App: WhatsApp opens on the party's chat with the PDF attached. Phone browser: the share sheet.
+     Computer: the PDF is downloaded and WhatsApp Web opens on the party's chat. */
+  function waNumber(v){
+    var d=String(v||'').replace(/\D/g,'');
+    if(d.indexOf('00')===0)d=d.slice(2);
+    if(d.length===11&&d.charAt(0)==='0')d='88'+d;          /* 01XXXXXXXXX -> 8801XXXXXXXXX */
+    else if(d.length===10&&d.charAt(0)==='1')d='880'+d;    /* 1XXXXXXXXX */
+    return d.length>=10?d:'';
+  }
+  function waPartyMobile(h){
+    var n=lc(String(h.pname||'').trim());if(!n)return '';
+    var r=mdata('customer').items.filter(function(c){return lc(String(c.name||''))===n})[0];
+    return r?(r.mobile||r.phone||''):'';
+  }
+  function pdfFromJpegs(pages){
+    /* pages: [{w,h,bytes}] -> A4 PDF with one picture per page */
+    var enc=new TextEncoder(),parts=[],len=0,offs=[];
+    function add(x){var b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length}
+    function obj(n,body){offs[n]=len;add(n+' 0 obj\n');body();add('\nendobj\n')}
+    var PW=595.28,PH=841.89,n=pages.length;
+    add('%PDF-1.4\n%âãÏÓ\n');
+    obj(1,function(){add('<< /Type /Catalog /Pages 2 0 R >>')});
+    var kids=[];for(var i=0;i<n;i++)kids.push((3+i*3)+' 0 R');
+    obj(2,function(){add('<< /Type /Pages /Count '+n+' /Kids ['+kids.join(' ')+'] >>')});
+    pages.forEach(function(pg,i){
+      var po=3+i*3,co=po+1,io=po+2,ih=PW*pg.h/pg.w,y=PH-ih;
+      var cs='q '+PW.toFixed(2)+' 0 0 '+ih.toFixed(2)+' 0 '+y.toFixed(2)+' cm /Im0 Do Q';
+      obj(po,function(){add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+io+' 0 R >> >> /Contents '+co+' 0 R >>')});
+      obj(co,function(){add('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream')});
+      obj(io,function(){add('<< /Type /XObject /Subtype /Image /Width '+pg.w+' /Height '+pg.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+pg.bytes.length+' >>\nstream\n');add(pg.bytes);add('\nendstream')});
+    });
+    var total=3+n*3,xref=len;
+    add('xref\n0 '+total+'\n0000000000 65535 f \n');
+    for(var k=1;k<total;k++)add(('0000000000'+offs[k]).slice(-10)+' 00000 n \n');
+    add('trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+    var out=new Uint8Array(len),o=0;parts.forEach(function(b){out.set(b,o);o+=b.length});return out;
+  }
+  function htmlToPdf(html){
+    return new Promise(function(ok,bad){
+      var W=794,PGH=1123,SC=2;
+      var fr=document.createElement('iframe');
+      fr.setAttribute('aria-hidden','true');fr.tabIndex=-1;
+      fr.style.cssText='position:fixed;left:-12000px;top:0;width:'+W+'px;height:'+PGH+'px;border:0;visibility:hidden';
+      document.body.appendChild(fr);
+      var done=function(e,r){try{fr.remove()}catch(x){}e?bad(e):ok(r)};
+      try{
+        var d=fr.contentDocument;d.open();
+        d.write(String(html).replace(/<script[\s\S]*?<\/script>/gi,'').replace('</head>','<style>.bar,.no-print{display:none!important}html,body{background:#fff!important}body{margin:0!important;padding:0!important}.pg,.page{margin:0 auto!important;box-shadow:none!important}</style></head>'));
+        d.close();
+      }catch(e){done(e);return}
+      setTimeout(function(){
+        try{
+          var d=fr.contentDocument,H=Math.max(PGH,d.documentElement.scrollHeight,d.body.scrollHeight);
+          fr.style.height=H+'px';
+          var x=new XMLSerializer().serializeToString(d.documentElement);
+          var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject x="0" y="0" width="'+W+'" height="'+H+'">'+x+'</foreignObject></svg>';
+          var im=new Image();
+          im.onload=function(){
+            try{
+              var pages=[],n=Math.max(1,Math.ceil((H-4)/PGH));
+              for(var i=0;i<n;i++){
+                var c=document.createElement('canvas');c.width=W*SC;c.height=PGH*SC;
+                var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+                g.drawImage(im,0,i*PGH,W,PGH,0,0,c.width,c.height);
+                var b=atob(c.toDataURL('image/jpeg',0.9).split(',')[1]),u=new Uint8Array(b.length);
+                for(var j=0;j<b.length;j++)u[j]=b.charCodeAt(j);
+                pages.push({w:c.width,h:c.height,bytes:u});
+              }
+              done(null,pdfFromJpegs(pages));
+            }catch(e){done(e)}
+          };
+          im.onerror=function(){done(new Error('The invoice picture could not be drawn.'))};
+          im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+        }catch(e){done(e)}
+      },450);
+    });
+  }
+  function u8b64(u){var s='',CH=0x8000;for(var i=0;i<u.length;i+=CH)s+=String.fromCharCode.apply(null,u.subarray(i,i+CH));return btoa(s)}
+  function txWhatsApp(){
+    if(!TS||!TS.cur)return;
+    var cur=TS.cur,cfg=TS.cfg;cur.h=readH();
+    if(!cur.lines.length){gmsg('Add at least one line before sending the invoice.','bad');return}
+    var h=cur.h,sup=cfg.party==='supplier',who=sup?'supplier':'customer';
+    var num=waNumber(h.mobile)||waNumber(waPartyMobile(h));
+    if(!num){gmsg('No mobile number for this '+who+'. Type it in Mobile No, or add it to the '+who+'’s details, then try again.','bad');try{TS.els.mobile.focus()}catch(e){}return}
+    var cm=mdata('company').items.filter(function(a){return a.active!==false})[0]||{};
+    var net=0;try{net=calc(cur).net}catch(e){}
+    var no=h.inv||h.ref||'';
+    var text='Dear '+(h.pname||who)+',\n'+(cfg.title||'Invoice')+(no?' '+no:'')+(h.date?' dated '+h.date:'')+(net?' · Amount Tk '+f2(net):'')+'.\nThe PDF is attached.\nThank you.'+(cm.name?'\n— '+cm.name:'');
+    var fname=(cfg.title||'Invoice').replace(/[^A-Za-z0-9]+/g,'-').replace(/-+$/,'')+'_'+String(no||'').replace(/[^A-Za-z0-9-]+/g,'')+'.pdf';
+    var app=!!(window.HKAndroid&&HKAndroid.shareWhatsApp);
+    var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    var waWin=null;
+    if(!app&&!(mobile&&navigator.canShare)){try{waWin=window.open('about:blank','_blank')}catch(e){}}
+    var btn=gBody.querySelector('.wa-btn');if(btn)btn.disabled=true;
+    gmsg('Making the PDF…','');
+    htmlToPdf(invoiceHtml(cfg.key,cur,false)).then(function(pdf){
+      if(btn)btn.disabled=false;
+      if(app){HKAndroid.shareWhatsApp(u8b64(pdf),fname,num,text);gmsg('Opening WhatsApp for +'+num+'. Tap Send in WhatsApp.','ok');return}
+      var blob=new Blob([pdf],{type:'application/pdf'});
+      if(mobile&&navigator.canShare){
+        var file=new File([blob],fname,{type:'application/pdf'});
+        if(navigator.canShare({files:[file]})){
+          navigator.share({files:[file],text:text}).then(function(){gmsg('Invoice shared.','ok')},function(e){if(e&&e.name==='AbortError'){gmsg('Sharing cancelled.','');return}waDownload(blob,fname,num,text,null)});
+          gmsg('Choose WhatsApp, then the '+who+' (+'+num+').','ok');return;
+        }
+      }
+      waDownload(blob,fname,num,text,waWin);
+    },function(e){
+      if(btn)btn.disabled=false;try{if(waWin)waWin.close()}catch(x){}
+      gmsg('The PDF could not be made: '+(e&&e.message||e),'bad');
+    });
+  }
+  function waDownload(blob,fname,num,text,win){
+    var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},60000);
+    var wa='https://wa.me/'+num+'?text='+encodeURIComponent(text);
+    try{if(win&&!win.closed)win.location.href=wa;else window.open(wa,'_blank')}catch(e){}
+    gmsg('PDF downloaded ('+fname+'). WhatsApp is opening on +'+num+': attach the PDF (📎) and send.','ok');
+  }
   function openInvoice(k,t,auto,fallback){
     var w=null;
     try{w=window.open('','_blank')}catch(e){}
@@ -8118,6 +8245,7 @@ html{scroll-behavior:smooth}
       case 'Serial View':txSerials();break;
       case 'Print':case 'Print1':case 'Bill Print':case 'Challan Print':case 'Preview':case 'Bill Preview':case 'Custom Preview':case 'Challan Preview':case 'Challan':case 'Delivery Challan':txPreview(t);break;
       case 'Close':closeGen();break;
+      case 'Send WhatsApp':txWhatsApp();break;
       case 'Import':TS.importInput.click();break;
       case 'Refresh':txRefresh();break;
       case 'Approved':txApprove();break;
@@ -10018,7 +10146,7 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-11.19';
+  var HK_BUILD='2026-12-11.20';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;

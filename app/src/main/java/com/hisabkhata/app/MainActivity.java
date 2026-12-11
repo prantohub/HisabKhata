@@ -653,6 +653,31 @@ public class MainActivity extends AppCompatActivity {
                     }));
         }
 
+        /** Sends a PDF (base64) to WhatsApp, opening the chat of the given number (digits with country code). */
+        @JavascriptInterface
+        public void shareWhatsApp(String b64, String name, String phone, String text) {
+            if (!pageTrusted || b64 == null) return;
+            try {
+                java.io.File dir = new java.io.File(getCacheDir(), "share");
+                if (!dir.exists()) dir.mkdirs();
+                java.io.File[] old = dir.listFiles();
+                if (old != null) for (java.io.File o : old) {
+                    if (System.currentTimeMillis() - o.lastModified() > 24L * 3600 * 1000) o.delete();
+                }
+                String safe = (name == null || name.isEmpty() ? "Invoice.pdf" : name).replaceAll("[^A-Za-z0-9._ -]", "_");
+                java.io.File f = new java.io.File(dir, safe);
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(f)) {
+                    out.write(Base64.decode(b64, Base64.DEFAULT));
+                }
+                final Uri uri = androidx.core.content.FileProvider.getUriForFile(MainActivity.this,
+                        getPackageName() + ".files", f);
+                final String num = phone == null ? "" : phone.replaceAll("\\D", "");
+                runOnUiThread(() -> sendToWhatsApp(uri, num, text));
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Could not prepare the PDF: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        }
+
         @JavascriptInterface
         public void toast(String msg) {
             runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show());
@@ -854,6 +879,27 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    private void sendToWhatsApp(Uri uri, String num, String text) {
+        for (String pkg : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) {
+            Intent i = new Intent(Intent.ACTION_SEND);
+            i.setType("application/pdf");
+            i.setPackage(pkg);
+            i.putExtra(Intent.EXTRA_STREAM, uri);
+            if (text != null && !text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
+            if (!num.isEmpty()) i.putExtra("jid", num + "@s.whatsapp.net");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            try { startActivity(i); return; } catch (ActivityNotFoundException ignored) { }
+        }
+        // WhatsApp is not installed: let the user pick another app
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType("application/pdf");
+        i.putExtra(Intent.EXTRA_STREAM, uri);
+        if (text != null && !text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        Toast.makeText(this, "WhatsApp is not installed on this phone.", Toast.LENGTH_LONG).show();
+        try { startActivity(Intent.createChooser(i, "Send invoice")); } catch (Exception ignored) { }
+    }
 
     private void openExternal(Uri u) {
         try {
