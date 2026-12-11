@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-11.6">
+<meta name="hk-build" content="2026-12-11.7">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <meta name="hk-relay-url" content="https://hisab-khata-517317-default-rtdb.asia-southeast1.firebasedatabase.app">
@@ -9877,7 +9877,7 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-11.6';
+  var HK_BUILD='2026-12-11.7';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -9921,7 +9921,6 @@ html{scroll-behavior:smooth}
     GD.gisP=new Promise(function(ok,no){var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=function(){ok()};s.onerror=function(){GD.gisP=null;no('net')};document.head.appendChild(s)});
     return GD.gisP;
   }
-  if(!gdIsAndroid()&&GD.cid)setTimeout(function(){gdLoadGis().catch(function(){})},1200);
   /* ask for a token. interactive: may show Google screens. pick: let the user choose the account. */
   function gdAsk(interactive,pick){
     if(gdIsAndroid())return new Promise(function(done){
@@ -9929,19 +9928,23 @@ html{scroll-behavior:smooth}
       try{window.HKAndroid.googleToken(id,!!interactive,!!pick)}catch(e){delete GD.cbs[id];done({err:'android'})}
     });
     if(!interactive)return Promise.resolve({err:'gauth'});
+    return gdRedirect(pick);
+  }
+  /* Browsers: Google's sign-in page in the same tab (more reliable than a pop-up on phones and
+     tablets). Google sends the user back to this page with the token in the address (#access_token). */
+  function gdRedirectUri(){return location.origin+location.pathname.replace(/index\.html$/,'')}
+  function gdRedirect(pick){
     if(!GD.cid)return Promise.resolve({err:'noclient'});
-    return gdLoadGis().then(function(){return new Promise(function(done){
-      var tc=google.accounts.oauth2.initTokenClient({client_id:GD.cid,scope:GD.SCOPE,
-        callback:function(r){
-          if(!r||!r.access_token){done({err:(r&&r.error)||'cancel'});return}
-          if(google.accounts.oauth2.hasGrantedAllScopes&&!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.file')){done({err:'scope'});return}
-          done({t:r.access_token,sec:Number(r.expires_in)||3600});
-        },
-        error_callback:function(e){done({err:(e&&e.type)||'cancel'})}});
-      var em=pick?'':gdEmail(),o={prompt:pick||!em?'select_account':''};
-      if(em){o.login_hint=em;o.hint=em}
-      tc.requestAccessToken(o);
-    })},function(){return {err:'net'}});
+    var a=crypto.getRandomValues(new Uint8Array(16)),st='',i;for(i=0;i<a.length;i++)st+=('0'+a[i].toString(16)).slice(-2);
+    var app=$('app'),mode=app&&!app.hidden?'renew':'login';
+    try{sessionStorage.setItem('hk.oauth',JSON.stringify({s:st,m:mode}))}catch(e){return Promise.resolve({err:'storage'})}
+    var em=pick?'':gdEmail();
+    var q={client_id:GD.cid,redirect_uri:gdRedirectUri(),response_type:'token',scope:GD.SCOPE,include_granted_scopes:'true',state:st};
+    if(pick||!em)q.prompt='select_account';else q.login_hint=em;
+    var u='https://accounts.google.com/o/oauth2/v2/auth?'+Object.keys(q).map(function(k){return k+'='+encodeURIComponent(q[k])}).join('&');
+    if(mode==='renew')try{SYNC.busy=false}catch(e){}
+    location.assign(u);
+    return new Promise(function(){});   /* the page is leaving */
   }
   function gdUserEmail(tok){
     GD.uiStatus=0;
@@ -10763,6 +10766,10 @@ html{scroll-behavior:smooth}
     gdSignIn(pick||!gdEmail()).then(function(r){
       btn.disabled=false;
       if(r.err){showErr(gdErrText(r.err),btn);return}
+      gdFinishLogin(r);
+    });
+  }
+  function gdFinishLogin(r){
       var prev=gdEmail();
       if(prev&&prev!==r.email&&gdHasLocal()){
         if(!confirm('This device has the books of '+prev+'.\n\nSigning in as '+r.email+' removes them from this device (they stay safe in '+prev+'\'s Google Drive).\n\nContinue?')){gdDrop();return}
@@ -10776,14 +10783,37 @@ html{scroll-behavior:smooth}
       try{sessionStorage.setItem('hk.key','gdrive')}catch(e){}
       syncSay('Opening your books from Google Drive…');
       syncLoginKey('gdrive').then(function(st){if(st&&st.st==='reload')return;gdEnter()});
-    });
   }
+  /* back from Google's sign-in page (browsers) */
+  (function(){
+    var h=location.hash||'';
+    if(!/[#&](access_token|error)=/.test(h))return;
+    var p={};h.slice(1).split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)p[decodeURIComponent(kv.slice(0,i))]=decodeURIComponent(kv.slice(i+1).replace(/\+/g,' '))});
+    try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+    var saved=null;try{saved=JSON.parse(sessionStorage.getItem('hk.oauth')||'null');sessionStorage.removeItem('hk.oauth')}catch(e){}
+    function bad(m){setTimeout(function(){if($('app')&&!$('app').hidden)syncSay(m,true);else showErr(m,$('gBtn'))},300)}
+    if(p.error){bad(gdErrText(p.error==='access_denied'?'cancel':p.error));return}
+    if(!saved||p.state!==saved.s){bad('Google sign-in could not be checked. Try again.');return}
+    if(!/drive\.file/.test(p.scope||''))return bad(gdErrText('scope'));
+    var t=p.access_token,sec=Number(p.expires_in)||3600;
+    gdUserEmail(t).then(function(em){
+      if(em===null)return bad(gdErrText('net'));
+      if(!em)return bad(gdErrText('email:'+GD.uiStatus));
+      if(saved.m==='renew'&&em===gdEmail()){
+        gdKeep(t,sec);GD.okTok=t;
+        if(!SYNC.key){SYNC.key='gdrive';try{sessionStorage.setItem('hk.key','gdrive')}catch(e){}}
+        setTimeout(function(){syncSay('Syncing…');SYNC.rl=false;SYNC.busy=false;SYNC.fails=0;clearTimeout(SYNC.rt);pushNow(false).then(function(){syncPoll()})},800);
+        return;
+      }
+      gdFinishLogin({email:em,t:t,sec:sec});
+    });
+  })();
   function gdDisconnect(){
     var em=gdEmail();if(!em)return;
     if(!confirm('Disconnect '+em+' from this device?\n\nYour books stay safe in that Google Drive.'))return;
     var wipe=confirm('Also remove the books from this device?\n\nChoose OK on a shared or office computer. Choose Cancel to keep a copy here (it will not sync until you sign in again).');
     try{if(gdIsAndroid()&&window.HKAndroid.googleSignOut)window.HKAndroid.googleSignOut()}catch(e){}
-    try{if(!gdIsAndroid()&&GD.tok&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(GD.tok,function(){})}catch(e){}
+    try{if(!gdIsAndroid()&&GD.tok)fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(GD.tok),{method:'POST'})}catch(e){}
     gdDrop();
     try{localStorage.removeItem('hk.gd.email');localStorage.removeItem('hk.gd.ids.'+em)}catch(e){}
     if(wipe)gdClearLocal();
