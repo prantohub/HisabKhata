@@ -14,6 +14,11 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
@@ -44,7 +49,11 @@ final class Updater {
     private long downloadId = -1;
     private BroadcastReceiver receiver;
     private File pendingApk;          // waiting for the "install unknown apps" permission
-    private boolean checking, dialogShown;
+    private boolean checking, dialogShown, finished;
+    private AlertDialog progressDialog;
+    private ProgressBar progressBar;
+    private TextView progressPct, progressInfo;
+    private Runnable poller;
 
     Updater(Activity activity) {
         this.activity = activity;
@@ -203,18 +212,110 @@ final class Updater {
                 public void onReceive(Context ctx, Intent intent) {
                     long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
                     if (id != downloadId) return;
-                    onDestroy();
-                    if (succeeded(dm, id) && apk.exists() && apk.length() > 0) install(apk);
-                    else { toast("Update download failed. Opening the download page."); openInBrowser(r.url); }
+                    finishDownload(dm, id, apk, r);
                 }
             };
             ContextCompat.registerReceiver(activity, receiver,
                     new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), ContextCompat.RECEIVER_EXPORTED);
             downloadId = dm.enqueue(q);
-            toast("Downloading the update…");
+            finished = false;
+            showProgress(dm, downloadId, apk, r);
         } catch (Exception e) {
             openInBrowser(r.url);
         }
+    }
+
+    /* ----- live download window: bar, percent and MB; keeps going if hidden (notification) ----- */
+    private int dp(int v) {
+        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, activity.getResources().getDisplayMetrics());
+    }
+
+    private void showProgress(DownloadManager dm, long id, File apk, Release r) {
+        LinearLayout box = new LinearLayout(activity);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(24), dp(8), dp(24), dp(4));
+        progressInfo = new TextView(activity);
+        progressInfo.setText("Starting… · শুরু হচ্ছে…");
+        progressInfo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        progressBar = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
+        progressBar.setMax(100);
+        progressBar.setIndeterminate(true);
+        progressBar.setPadding(0, dp(12), 0, dp(4));
+        progressPct = new TextView(activity);
+        progressPct.setGravity(Gravity.END);
+        progressPct.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        progressPct.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        progressPct.setTextColor(0xFFB3122E);
+        progressPct.setText("0%");
+        box.addView(progressInfo);
+        box.addView(progressBar, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        box.addView(progressPct);
+        progressDialog = new AlertDialog.Builder(activity)
+                .setTitle("আপডেট ডাউনলোড হচ্ছে · Downloading " + r.name)
+                .setView(box)
+                .setCancelable(false)
+                .setPositiveButton("Hide", (d, w) -> toast("The download continues. It installs when finished."))
+                .setNegativeButton("Cancel", (d, w) -> {
+                    stopPolling();
+                    try { dm.remove(id); } catch (Exception ignored) { }
+                    onDestroy();
+                    toast("Update cancelled.");
+                })
+                .show();
+        poller = new Runnable() {
+            @Override
+            public void run() {
+                if (finished || activity.isFinishing()) return;
+                long done = 0, total = -1;
+                int status = 0;
+                try (Cursor c = dm.query(new DownloadManager.Query().setFilterById(id))) {
+                    if (c != null && c.moveToFirst()) {
+                        int a = c.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR);
+                        int b = c.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES);
+                        int s2 = c.getColumnIndex(DownloadManager.COLUMN_STATUS);
+                        if (a >= 0) done = c.getLong(a);
+                        if (b >= 0) total = c.getLong(b);
+                        if (s2 >= 0) status = c.getInt(s2);
+                    }
+                } catch (Exception ignored) { }
+                if (status == DownloadManager.STATUS_SUCCESSFUL || status == DownloadManager.STATUS_FAILED) {
+                    finishDownload(dm, id, apk, r);
+                    return;
+                }
+                if (progressBar != null) {
+                    if (total > 0) {
+                        int pct = (int) Math.min(100, done * 100 / total);
+                        progressBar.setIndeterminate(false);
+                        progressBar.setProgress(pct);
+                        progressPct.setText(pct + "%");
+                        progressInfo.setText(String.format(java.util.Locale.US, "%.1f MB of %.1f MB", done / 1048576.0, total / 1048576.0)
+                                + (status == DownloadManager.STATUS_PAUSED ? " · waiting for the internet…" : ""));
+                    } else if (status == DownloadManager.STATUS_PAUSED) {
+                        progressInfo.setText("Waiting for the internet… · ইন্টারনেটের অপেক্ষায়…");
+                    }
+                }
+                main.postDelayed(this, 400);
+            }
+        };
+        main.post(poller);
+    }
+
+    private void stopPolling() {
+        if (poller != null) main.removeCallbacks(poller);
+        poller = null;
+        try { if (progressDialog != null && progressDialog.isShowing()) progressDialog.dismiss(); } catch (Exception ignored) { }
+        progressDialog = null;
+        progressBar = null;
+    }
+
+    private void finishDownload(DownloadManager dm, long id, File apk, Release r) {
+        if (finished) return;
+        finished = true;
+        if (progressBar != null) { progressBar.setIndeterminate(false); progressBar.setProgress(100); progressPct.setText("100%"); }
+        stopPolling();
+        onDestroy();
+        if (succeeded(dm, id) && apk.exists() && apk.length() > 0) install(apk);
+        else { toast("Update download failed. Opening the download page."); openInBrowser(r.url); }
     }
 
     private static boolean succeeded(DownloadManager dm, long id) {
