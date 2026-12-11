@@ -10140,7 +10140,7 @@ html{scroll-behavior:smooth}
       if(!f)throw api.why||'drive';
       if(!f.id)throw 'nofile';
       if(on){
-        var msg='You can now open these Hisab Khata books. Install the app (https://github.com/'+'prantohub/HisabKhata/releases/latest/download/HisabKhata.apk) or open https://prantohub.github.io/HisabKhata/ and sign in with this Gmail.';
+        var msg='You can now open these Hisab Khata books. Install the app (https://github.com/'+'prantohub/HisabKhata/releases/latest/download/HisabKhata.apk) or open https://hisabkhatabd.site.je/ and sign in with this Gmail.';
         return gdFetch(GD_DAPI+'/'+f.id+'/permissions?sendNotificationEmail=true&fields=id&emailMessage='+encodeURIComponent(msg),{method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({type:'user',role:'writer',emailAddress:email})}).then(gdJson).then(function(x){if(!x)throw api.why||'drive';return true});
       }

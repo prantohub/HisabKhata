@@ -1,0 +1,46 @@
+name: Publish website (InfinityFree)
+
+# Uploads web/ to the InfinityFree hosting account (htdocs) by FTP, so the site is
+# live at https://hisabkhatabd.site.je/ after every change.
+# Needs repository secrets FTP_SERVER, FTP_USERNAME, FTP_PASSWORD (see README);
+# without them this workflow does nothing.
+
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', '.github/workflows/infinityfree.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: infinityfree
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+    steps:
+      - uses: actions/checkout@v5
+        if: env.FTP_SERVER != ''
+      - name: Put the Google Client ID into the page
+        if: env.FTP_SERVER != ''
+        env:
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+        run: |
+          if [ -n "$GOOGLE_CLIENT_ID" ]; then
+            sed -i "s#<meta name=\"hk-google-client-id\" content=\"[^\"]*\">#<meta name=\"hk-google-client-id\" content=\"${GOOGLE_CLIENT_ID//[^A-Za-z0-9._-]/}\">#" web/index.html
+          fi
+      - name: Upload to InfinityFree
+        if: env.FTP_SERVER != ''
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftp
+          local-dir: ./web/
+          server-dir: /htdocs/
+      - name: Skipped
+        if: env.FTP_SERVER == ''
+        run: echo "::notice::FTP secrets are not set, so nothing was uploaded to InfinityFree."

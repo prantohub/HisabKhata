@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     tags: ['v*']
-    paths-ignore: ['README.md', 'docs/**', '.github/workflows/website.yml']
+    paths-ignore: ['README.md', 'docs/**', '.github/workflows/website.yml', '.github/workflows/infinityfree.yml']
   pull_request:
   workflow_dispatch:
 

@@ -31,7 +31,7 @@ Google sign-in only works after you register the app with Google. This is free.
 4. **Data Access › Add or remove scopes**: add `.../auth/drive.file` and `.../auth/userinfo.email`. Both are non-sensitive scopes, so Google doesn't need to review the app.
 5. **Audience**: while the app is in **Testing**, add the Gmail addresses that may sign in (up to 100). To let anyone sign in, click **Publish app**. Google may ask for a home page and a privacy policy link.
 6. **Clients › Create client › Web application**. Name: *Hisab Khata Web*.
-   - *Authorized JavaScript origins*: the address where the website is hosted, e.g. `https://prantohub.github.io`, plus `http://localhost:8000` if you test on your computer.
+   - *Authorized JavaScript origins*: the address where the website is hosted, e.g. `https://hisabkhatabd.site.je` (and `https://prantohub.github.io`), plus `http://localhost:8000` if you test on your computer.
    - Copy the **Client ID**, which looks like `1234-abc.apps.googleusercontent.com`.
 7. **Clients › Create client › Android**.
    - Package name: `com.hisabkhata.app`
@@ -46,7 +46,7 @@ Both the Android app and the website use the **Web** Client ID. The Android clie
 
 1. **APIs & Services › Library**: enable **Google Picker API**.
 2. **APIs & Services › Credentials › Create credentials › API key**. Edit the key:
-   - *Application restrictions*: **Websites**. Add `https://prantohub.github.io/*` and `https://appassets.androidplatform.net/*` (the Android app).
+   - *Application restrictions*: **Websites**. Add `https://hisabkhatabd.site.je/*`, `https://prantohub.github.io/*` and `https://appassets.androidplatform.net/*` (the Android app).
    - *API restrictions*: **Google Picker API** only.
 3. Put the key into `web/index.html`, in `<meta name="hk-picker-key" content="...">`. While it is empty, staff Gmail login is off.
 
@@ -72,6 +72,18 @@ Without them, the APK is signed with a throw-away key. Google sign-in will then 
 To get a fixed download link, push a tag (`git tag v1.0 && git push origin v1.0`). The APK is then attached to a GitHub Release.
 
 ## Website
+
+The site is live at **https://hisabkhatabd.site.je/** (InfinityFree hosting). Every push that changes `web/` uploads it by FTP (`.github/workflows/infinityfree.yml`). This needs three repository **Secrets**, taken from InfinityFree › Hosting Account › **FTP Details**:
+
+| Secret | Value |
+|---|---|
+| `FTP_SERVER` | FTP hostname, e.g. `ftpupload.net` |
+| `FTP_USERNAME` | FTP username, e.g. `if0_43669759` |
+| `FTP_PASSWORD` | the hosting account (FTP) password |
+
+Google sign-in at this address also needs it in the Web client: *Authorized JavaScript origins* `https://hisabkhatabd.site.je` and *Authorized redirect URIs* `https://hisabkhatabd.site.je/`. It also needs `https://hisabkhatabd.site.je/*` in the Picker API key's websites. The site must open over **https**.
+
+The same files are also published to GitHub Pages:
 
 **Settings › Pages › Source: GitHub Actions**. After the next push, the site is live at `https://<user>.github.io/<repo>/`. Add that origin (without the path) to the Web client's *Authorized JavaScript origins* in step 6.
 In a browser, Google sign-in lasts about an hour. When it runs out, the status line at the bottom says so. Click it to sign in again. Your work stays safe on the device in the meantime.
