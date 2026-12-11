@@ -1,0 +1,123 @@
+# Hisab Khata: project notes
+
+Read this first when you pick up the project in a new chat or a new Claude account.
+It says what exists, where it lives and how the parts fit. **No passwords or keys are in this file.**
+
+Owner: Pranto Rahman (GitHub `prantohub`). Reply to him in **Bangla** for technical and setup work.
+
+---
+
+## 1. What Hisab Khata is
+
+An accounting / ERP web app for shops and companies: sales, purchase, returns, stock and serial/IMEI, RMA, accounts and vouchers, HR and attendance, many branches.
+
+- It runs in three places:
+  - **Website:** https://hisabkhatabd.site.je/ (main). The copy at https://prantohub.github.io/HisabKhata/ is also kept working.
+  - **Android app:** a WebView around the same page.
+  - **Windows app:** a launcher that opens the website in its own Edge window.
+- **No server stores the data.** Each owner's books are saved in their own Google Drive.
+
+## 2. Files in this repo
+
+| Path | What it is |
+|---|---|
+| `web/index.html` | The whole app (about 1 MB: HTML, CSS and JS in one file). Build marker: `<meta name="hk-build">` and `HK_BUILD`. Bump both on every change. |
+| `web/privacy.html` | Privacy policy, English and Bangla. |
+| `web/sw.js` | Service worker for the website. It is skipped inside the Android app. |
+| `app/` | Android app (Java). The `web/` folder is bundled as assets. |
+| `app/.../MainActivity.java` | Main app class, described in section 6. |
+| `app/.../Updater.java` | In-app updates: checks GitHub Releases, shows a live download window, installs. |
+| `app/.../ScannerActivity.java` | Camera barcode and QR scanner (CameraX + ML Kit). |
+| `app/src/main/assets/hk_bridge.js` | Injected into the page at start. Handles print, downloads, `window.open`, the version line with "Check for update" and the website link, and the camera scan buttons. |
+| `desktop/` | Windows app: `HisabKhata.cs` (launcher), `setup.iss` (Inno Setup installer), `HisabKhata.ico`. |
+| `.github/workflows/` | Build and publish workflows, described in section 7. |
+
+## 3. Storage and sign-in (inside `web/index.html`)
+
+- **Data file:** the Drive file is `Hisab Khata/HisabKhata-Data.json`, holding `{app, ts, data}`. `data` holds every `localStorage` key that starts with `hisabkhata.`.
+- **Sync:**
+  - The page keeps everything in `localStorage`.
+  - `localStorage.setItem` is wrapped: any change marks the books dirty and pushes them to Drive.
+  - `gdApi` stands in for the old `api.php` actions `get`, `ts` and `put`.
+  - Conflicts are found with `base` against `ts`, then a three-way merge (`mergeAll`).
+- **Google sign-in:**
+  - Android uses Credential Manager plus AuthorizationClient, through the bridge `HKAndroid.googleToken`.
+  - Browsers use the OAuth implicit flow by full-page redirect. The GIS pop-up failed on tablets.
+  - Scopes are `drive.file` and `userinfo.email`. Both are non-sensitive, so the Google app is in production with no verification.
+- **Login page:**
+  - "Sign in / Register" tabs: Gmail plus password, and "Forgot password?".
+  - "Continue with Google" button.
+  - QR login (browsers).
+  - Download buttons for Android and Windows (browsers).
+- **Password sign-in:**
+  - It works on a device that already opened the books once with Google.
+  - The admin password is `hisabkhata.auth`. A staff password is the `hash` field of their user record.
+  - Register and Forgot password prove the Gmail with Google first, then save the password.
+- **Staff access:**
+  - In User Management the admin adds a staff Gmail, and the app shares the Drive file with that Gmail (writer).
+  - The staff member signs in with their own Gmail and picks the shared file once in the Google Picker. `drive.file` only allows that file after it has been picked.
+  - Permissions are set in Manage User Access. The **Dashboard** permission controls whether the dashboard figures are visible.
+- **QR login:**
+  - The desktop page shows a QR code. The phone app scans it and sends the session.
+  - The session is end-to-end encrypted (ECDH P-256 + AES-GCM) and relayed through Firebase Realtime Database at `/qr/<sid>`.
+- **Restore:** Database Backup restores an HK data zip (`hk_data/d.json`), saves it to Drive, then reloads the page.
+- **Send WhatsApp:**
+  - Available on Sales, Sales Return, Purchase and Purchase Return.
+  - The invoice HTML is drawn to a PDF in the page (SVG foreignObject, then canvas, then a hand-built PDF). No library is used.
+  - Android: `HKAndroid.shareWhatsApp` opens the party's WhatsApp chat with the PDF attached.
+  - Phone browser: the share sheet.
+  - Computer: the PDF is downloaded and wa.me opens.
+
+## 4. Public IDs (already in the page, not secret)
+
+- Google Cloud project: `hisab-khata-517317` (number 1035027153778).
+- The OAuth web client ID, Picker API key and Firebase RTDB URL are in `web/index.html` meta tags: `hk-google-client-id`, `hk-picker-key`, `hk-relay-url`.
+- **OAuth web client:**
+  - JavaScript origins: `https://prantohub.github.io` and `https://hisabkhatabd.site.je`.
+  - Redirect URIs: `https://prantohub.github.io/HisabKhata/` and `https://hisabkhatabd.site.je/`.
+- **Android OAuth client:** package `com.hisabkhata.app`, using the SHA-1 of the release signing key.
+- **Picker key website restrictions:** the two sites above, each with `/*`.
+
+## 5. GitHub secrets (names only)
+
+| Secret | Used for |
+|---|---|
+| `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` | Signing the Android APK. The owner keeps the `.jks` file and the password note privately. Never commit them. `.gitignore` excludes `*.jks`. |
+| `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` | Upload to InfinityFree hosting (`htdocs`). |
+
+The repository variable `GOOGLE_CLIENT_ID` is used by `website.yml`.
+
+## 6. Android app details
+
+- AGP 8.7.3, compileSdk 35, minSdk 26.
+- Page URL: `https://appassets.androidplatform.net/assets/index.html`, served by WebViewAssetLoader.
+- **Bridge `HKAndroid`:** `print`, `saveDataUrl`, `toast`, `googleToken`, `googleClearToken`, `googleSignOut`, `appVersion`, `checkUpdate`, `scanBarcode`, `scanQr`, `shareWhatsApp`.
+- **Updates:**
+  - Every signed build of `main` becomes GitHub Release `v1.0.N`, where N is the run number and also the versionCode, with asset `HisabKhata.apk`.
+  - The app checks `releases/latest` at start, and on resume at most every 2 minutes.
+  - When the API limit is hit, it falls back to the `releases/latest` redirect.
+- **Icon:** `res/drawable-nodpi/ic_launcher_art.png` on background colour `#A60201`.
+
+## 7. Workflows
+
+| Workflow | When | What |
+|---|---|---|
+| `android.yml` | Push to `main` (not docs or desktop) | Builds a signed APK and publishes Release `v1.0.N`. |
+| `infinityfree.yml` | Changes under `web/**`, or by hand | FTP upload of `web/` to InfinityFree, which serves hisabkhatabd.site.je. |
+| `website.yml` | Changes under `web/**`, or by hand | GitHub Pages copy. |
+| `windows.yml` | Changes under `desktop/**`, or by hand | Builds `HisabKhata.exe` and `HisabKhata-Setup.exe`, and uploads them to the pre-release tagged `windows`. |
+
+Windows download: https://github.com/prantohub/HisabKhata/releases/download/windows/HisabKhata-Setup.exe
+Android download: https://github.com/prantohub/HisabKhata/releases/latest/download/HisabKhata.apk
+
+## 8. Working habits that worked well
+
+- After editing `web/index.html`, check every inline script parses. Use node with `new Function(...)` on each `<script>` block.
+- Test flows with Playwright, with Drive, Google and `HKAndroid` mocked. Then push and watch the Actions runs.
+- Answer the owner in Bangla. Keep steps short and phone-friendly, because he works from his phone.
+
+## 9. Known open points
+
+- The Google Drive of `orponpranto@gmail.com` was full (storageQuotaExceeded). Saving fails until space is freed.
+- The Windows app has no code-signing certificate. Windows SmartScreen asks: More info › Run anyway.
+- WhatsApp sending still needs the user to tap **Send**. Fully automatic sending would need the paid WhatsApp Business API and a server.
