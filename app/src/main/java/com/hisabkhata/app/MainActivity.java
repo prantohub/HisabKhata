@@ -123,6 +123,7 @@ public class MainActivity extends AppCompatActivity {
     private ActivityResultLauncher<IntentSenderRequest> authLauncher;
     private String pendingAuthId;
     private String pendingScanId;
+    private String pendingScanCb = "__hkScanned";
     private ActivityResultLauncher<Intent> scanLauncher;
     private volatile String siteOrigin = "";
     private volatile boolean pageTrusted = false;
@@ -610,11 +611,18 @@ public class MainActivity extends AppCompatActivity {
             });
         }
 
+        /** Scans a computer's QR login code; the result goes to window.__hkQrScanned(id, value, error). */
+        @JavascriptInterface
+        public void scanQr(String id) {
+            if (!pageTrusted || id == null) return;
+            runOnUiThread(() -> startScanner(id, "qr", "__hkQrScanned"));
+        }
+
         /** Opens the camera barcode scanner; the result goes to window.__hkScanned(id, value, error). */
         @JavascriptInterface
         public void scanBarcode(String id) {
             if (!pageTrusted || id == null) return;
-            runOnUiThread(() -> scanBarcodeNow(id));
+            runOnUiThread(() -> startScanner(id, null, "__hkScanned"));
         }
 
         @JavascriptInterface
@@ -716,11 +724,14 @@ public class MainActivity extends AppCompatActivity {
     // ------------------------------------------------------------------ barcode scanning
 
     /** Opens the app's own scanner (aiming line, picks one barcode out of several on a box label). */
-    private void scanBarcodeNow(String id) {
+    private void startScanner(String id, String mode, String callback) {
         if (pendingScanId != null) sendScan(pendingScanId, null, "cancel");
         pendingScanId = id;
+        pendingScanCb = callback;
         try {
-            scanLauncher.launch(new Intent(this, ScannerActivity.class));
+            Intent i = new Intent(this, ScannerActivity.class);
+            if (mode != null) i.putExtra(ScannerActivity.EXTRA_MODE, mode);
+            scanLauncher.launch(i);
         } catch (Exception e) {
             pendingScanId = null;
             sendScan(id, null, "Scanner could not start.");
@@ -728,7 +739,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void sendScan(String id, String value, String error) {
-        web.evaluateJavascript("window.__hkScanned&&window.__hkScanned(" + JSONObject.quote(id) + ","
+        String cb = pendingScanCb == null ? "__hkScanned" : pendingScanCb;
+        web.evaluateJavascript("window." + cb + "&&window." + cb + "(" + JSONObject.quote(id) + ","
                 + (value == null ? "null" : JSONObject.quote(value)) + ","
                 + (error == null ? "null" : JSONObject.quote(error)) + ")", null);
     }

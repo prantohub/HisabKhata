@@ -70,6 +70,10 @@ public class ScannerActivity extends AppCompatActivity {
 
     static final String EXTRA_VALUE = "value";
     static final String EXTRA_ERROR = "error";
+    /** "qr": a computer's login QR code (square frame, QR only) instead of a serial barcode. */
+    static final String EXTRA_MODE = "mode";
+
+    private boolean qrMode;
 
     private PreviewView previewView;
     private AimOverlay overlay;
@@ -88,9 +92,10 @@ public class ScannerActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        qrMode = "qr".equals(getIntent().getStringExtra(EXTRA_MODE));
         buildUi();
         scanner = BarcodeScanning.getClient(new BarcodeScannerOptions.Builder()
-                .setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS).build());
+                .setBarcodeFormats(qrMode ? Barcode.FORMAT_QR_CODE : Barcode.FORMAT_ALL_FORMATS).build());
         analysisThread = Executors.newSingleThreadExecutor();
         permission = registerForActivityResult(new ActivityResultContracts.RequestPermission(), ok -> {
             if (ok) startCamera();
@@ -117,11 +122,13 @@ public class ScannerActivity extends AppCompatActivity {
         previewView.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);
         root.addView(previewView, new FrameLayout.LayoutParams(-1, -1));
 
-        overlay = new AimOverlay(this);
+        overlay = new AimOverlay(this, qrMode);
         root.addView(overlay, new FrameLayout.LayoutParams(-1, -1));
 
         hint = new TextView(this);
-        hint.setText("যে বারকোডটা চান সেটা লাল লাইনের উপর রাখুন\nPut the barcode you want on the red line");
+        hint.setText(qrMode
+                ? "কম্পিউটারের স্ক্রিনের QR কোডটা ফ্রেমের ভেতরে রাখুন\nPoint at the QR code on the computer screen"
+                : "যে বারকোডটা চান সেটা লাল লাইনের উপর রাখুন\nPut the barcode you want on the red line");
         hint.setTextColor(Color.WHITE);
         hint.setTextSize(15);
         hint.setGravity(Gravity.CENTER);
@@ -215,7 +222,7 @@ public class ScannerActivity extends AppCompatActivity {
 
         // small labels: start a little zoomed in so the phone can be held farther away and stay in focus
         ZoomState z = camera.getCameraInfo().getZoomState().getValue();
-        if (z != null) camera.getCameraControl().setZoomRatio(Math.min(1.6f, z.getMaxZoomRatio()));
+        if (z != null && !qrMode) camera.getCameraControl().setZoomRatio(Math.min(1.6f, z.getMaxZoomRatio()));
 
         ScaleGestureDetector pinch = new ScaleGestureDetector(this, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
             @Override
@@ -270,7 +277,9 @@ public class ScannerActivity extends AppCompatActivity {
             String v = b.getRawValue();
             if (r == null || v == null || v.trim().isEmpty()) continue;
             if (!RectF.intersects(fi, new RectF(r))) continue;
-            if (lineY < r.top - tol || lineY > r.bottom + tol) continue;     // must lie on the red line
+            if (qrMode) {
+                if (!v.startsWith("HKLOGIN1.")) continue;                       // only Hisab Khata login codes
+            } else if (lineY < r.top - tol || lineY > r.bottom + tol) continue; // must lie on the red line
             float d = Math.abs(r.exactCenterY() - lineY) + 0.25f * Math.abs(r.exactCenterX() - midX);
             if (d < bestD) { bestD = d; best = b; }
         }
@@ -279,7 +288,7 @@ public class ScannerActivity extends AppCompatActivity {
         if (value.equals(lastValue)) sameCount++;
         else { lastValue = value; sameCount = 1; }
         overlay.setFound(true);
-        if (sameCount >= 2) finishWith(value);
+        if (sameCount >= (qrMode ? 1 : 2)) finishWith(value);
     }
 
     private void finishWith(String value) {
@@ -308,9 +317,11 @@ public class ScannerActivity extends AppCompatActivity {
         private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF frame = new RectF();
         private boolean found;
+        private final boolean square;
 
-        AimOverlay(Context c) {
+        AimOverlay(Context c, boolean square) {
             super(c);
+            this.square = square;
             dim.setColor(0x99000000);
             corner.setColor(Color.WHITE);
             corner.setStyle(Paint.Style.STROKE);
@@ -333,6 +344,7 @@ public class ScannerActivity extends AppCompatActivity {
         protected void onSizeChanged(int w, int h, int ow, int oh) {
             float fw = Math.min(w * 0.88f, h * 0.9f);
             float fh = Math.max(w * 0.2f, fw * 0.22f);
+            if (square) { fw = Math.min(w, h) * 0.72f; fh = fw; }
             float cx = w / 2f, cy = h * 0.45f;
             frame.set(cx - fw / 2f, cy - fh / 2f, cx + fw / 2f, cy + fh / 2f);
         }
@@ -353,6 +365,7 @@ public class ScannerActivity extends AppCompatActivity {
             c.drawLine(frame.left, frame.bottom, frame.left, frame.bottom - k, corner);
             c.drawLine(frame.right, frame.bottom, frame.right - k, frame.bottom, corner);
             c.drawLine(frame.right, frame.bottom, frame.right, frame.bottom - k, corner);
+            if (square) { if (found) c.drawRect(frame, line); return; }
             float y = frame.centerY();
             c.drawLine(frame.left + k * 0.4f, y, frame.right - k * 0.4f, y, line);
         }

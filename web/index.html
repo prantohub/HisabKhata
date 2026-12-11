@@ -13,8 +13,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-11.3">
+<meta name="hk-build" content="2026-12-11.4">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
+<!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
+<meta name="hk-relay-url" content="">
 <meta name="hk-google-client-id" content="1035027153778-2ej7ps37velrdtg7mg2bmql326q39348.apps.googleusercontent.com">
 <style>
 /* Layout: classic desktop ERP. Login card on white; dashboard = olive header + nav strip + 3-column summary grid. */
@@ -1364,6 +1366,18 @@ html{scroll-behavior:smooth}
 .g-link{background:none;border:0;padding:0;color:#1a56c4;text-decoration:underline;font:inherit;cursor:pointer}
 .g-note{margin:0;text-align:center;font-size:12px;color:#555}
 .g-or{display:flex;align-items:center;gap:8px;color:#777;font-size:12px;margin-top:4px}.g-or:before,.g-or:after{content:"";flex:1;border-top:1px solid #ddd}
+.qr-box{display:flex;align-items:center;gap:14px;padding:10px;border:1px dashed #c9b9a6;border-radius:10px;background:#fffdf8}
+.qr-img{flex:0 0 132px;width:132px;height:132px;display:grid;place-items:center;background:#fff}
+.qr-img svg{width:132px;height:132px;display:block}
+.qr-txt{display:grid;gap:4px;font-size:13px;color:#333;line-height:1.45}
+.qr-txt>b{font-size:14px;color:#7a0b1f}
+.qr-msg{font-size:12px;color:#1a6b2f}.qr-msg.bad{color:#b3122e}
+.qr-again{border:1px solid #b3122e;background:#fff;color:#b3122e;border-radius:6px;padding:8px 10px;font:600 12px Manrope,Arial,sans-serif;cursor:pointer}
+.qr-modal{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.qr-card{background:#fff;border-radius:12px;max-width:360px;width:100%;padding:18px 20px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.qr-card h3{margin:0 0 6px;color:#7a0b1f}.qr-card p{font-size:13px;color:#333;margin:6px 0}
+.qr-card .qr-img{margin:8px auto;width:180px;height:180px}.qr-card .qr-img svg{width:180px;height:180px}
+.qr-btns{display:flex;gap:8px;justify-content:center;margin-top:8px}
 </style>
 </head>
 <body>
@@ -1428,6 +1442,10 @@ html{scroll-behavior:smooth}
         <button type="button" class="g-btn" id="gBtn"><span class="g-mark" aria-hidden="true">G</span><span id="gBtnTxt">Sign in with Google</span></button>
         <p class="g-acct" id="gAcct" hidden>Connected: <b id="gEmail"></b><br><button type="button" class="g-link" id="gSwitch">Use another account</button> · <button type="button" class="g-link" id="gOut">Disconnect</button></p>
         <p class="g-note">Your books are saved in a <b>Hisab Khata</b> folder in your own Google Drive. <a href="privacy.html">Privacy Policy</a></p>
+        <div class="qr-box" id="qrBox" hidden>
+          <div class="qr-img" id="qrImg" aria-label="QR code for logging in with the phone app"></div>
+          <div class="qr-txt"><b>Log in with your phone</b><span>Open the Hisab Khata app, tap the <b>QR</b> button at the top, and scan this code.</span><span class="qr-msg" id="qrMsg"></span></div>
+        </div>
         <div class="g-or"><span>Staff login (after the owner has signed in on this device)</span></div>
       </div>
       <form id="loginForm" autocomplete="off">
@@ -9857,7 +9875,7 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-11.3';
+  var HK_BUILD='2026-12-11.4';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -10085,6 +10103,11 @@ html{scroll-behavior:smooth}
   }
   /* the sync status line was clicked */
   function gdSyncClick(){
+    var need=!(GD.tok&&Date.now()<GD.exp)||api.why==='gauth'||api.why==='gwrong';
+    if(need&&gdEmail()&&!gdIsAndroid()&&qrRenew())return;
+    gdSyncClickGoogle();
+  }
+  function gdSyncClickGoogle(){
     if(!gdEmail()){syncSay('Not connected to Google Drive. Log out, then use "Sign in with Google".',true);return}
     var need=!(GD.tok&&Date.now()<GD.exp)||api.why==='gauth'||api.why==='gwrong';
     var p=need?gdSignIn(api.why==='gwrong').then(function(r){
@@ -10759,6 +10782,185 @@ html{scroll-behavior:smooth}
   $('gSwitch').addEventListener('click',function(){gdLogin(true)});
   $('gOut').addEventListener('click',gdDisconnect);
   gdRenderAcct();
+  /* ===== QR login: the computer shows a code, the phone app scans it =====
+     Like WhatsApp Web. The computer makes a one-time key pair and shows "HKLOGIN1.<session>.<public key>"
+     as a QR code, then waits on a Firebase Realtime Database relay (hk-relay-url) at /qr/<session>.
+     The signed-in phone app scans it, asks for confirmation, and writes the user's email and a Google
+     Drive access token there, encrypted end-to-end (ECDH P-256 + AES-GCM): the relay sees only ciphertext.
+     The computer decrypts it, deletes the relay entry, and opens that user's books from their Drive. */
+  var QR={relay:(function(){var m=document.querySelector('meta[name="hk-relay-url"]');return m?String(m.content||'').trim().replace(/\/+$/,''):''})(),
+    kp:null,sid:'',es:null,timer:null,rounds:0,mode:'login',lib:null,box:null,img:null,cap:null,busy:false};
+  function qrB64(u8){u8=new Uint8Array(u8);var s='',i;for(i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+  function qrUnB64(t){t=String(t).replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var s=atob(t),u=new Uint8Array(s.length),i;for(i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+  function qrCan(){return !!(QR.relay&&window.crypto&&crypto.subtle&&window.EventSource&&window.TextEncoder)}
+  function qrLoadLib(){
+    if(window.qrcode)return Promise.resolve();
+    if(QR.lib)return QR.lib;
+    QR.lib=new Promise(function(ok,no){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';s.async=true;
+      s.onload=function(){window.qrcode?ok():no('lib')};s.onerror=function(){QR.lib=null;no('net')};document.head.appendChild(s)});
+    return QR.lib;
+  }
+  function qrStop(){
+    clearTimeout(QR.timer);QR.timer=null;
+    if(QR.es){try{QR.es.close()}catch(e){}QR.es=null}
+    QR.sid='';QR.kp=null;
+  }
+  function qrSay(t,bad){if(QR.cap){QR.cap.textContent=t;QR.cap.className='qr-msg'+(bad?' bad':'')}}
+  /* computer: make a new code and wait for the phone */
+  function qrShow(){
+    if(!qrCan()||!QR.img)return;
+    qrStop();
+    if(QR.rounds>=8){QR.rounds=0;QR.img.innerHTML='';var b=document.createElement('button');b.type='button';b.className='qr-again';b.textContent='Show a new QR code';b.onclick=function(){qrShow()};QR.img.appendChild(b);qrSay('');return}
+    QR.rounds++;
+    var sid=qrB64(crypto.getRandomValues(new Uint8Array(24)));
+    QR.sid=sid;qrSay('');
+    crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']).then(function(kp){
+      if(QR.sid!==sid)return null;
+      QR.kp=kp;return crypto.subtle.exportKey('raw',kp.publicKey);
+    }).then(function(raw){
+      if(!raw||QR.sid!==sid)return null;
+      var text='HKLOGIN1.'+sid+'.'+qrB64(raw);
+      return qrLoadLib().then(function(){
+        if(QR.sid!==sid)return;
+        var q=window.qrcode(0,'M');q.addData(text);q.make();
+        QR.img.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});
+        qrListen(sid);
+        QR.timer=setTimeout(qrShow,120000);   /* a fresh code every 2 minutes */
+      });
+    }).catch(function(e){QR.img.innerHTML='';qrSay(e==='net'?'No internet connection: the QR code could not be made.':'QR login is not available in this browser.',true)});
+  }
+  function qrListen(sid){
+    var es;try{es=new EventSource(QR.relay+'/qr/'+sid+'.json')}catch(e){qrSay('QR login could not connect.',true);return}
+    QR.es=es;
+    function onData(ev){
+      var m=null;try{m=JSON.parse(ev.data)}catch(e){}
+      var d=m&&m.data;if(!d||typeof d!=='object'||!d.c||!d.iv||!d.pk||QR.sid!==sid||QR.busy)return;
+      QR.busy=true;qrSay('Phone found, opening your books…');
+      qrOpen(d).then(function(p){
+        try{fetch(QR.relay+'/qr/'+sid+'.json',{method:'DELETE'})}catch(e){}
+        qrStop();QR.busy=false;
+        qrArrived(p);
+      },function(){QR.busy=false;qrSay('That code could not be read. Scan the new code.',true);qrShow()});
+    }
+    es.addEventListener('put',onData);es.addEventListener('patch',onData);
+  }
+  function qrOpen(d){
+    return crypto.subtle.importKey('raw',qrUnB64(d.pk),{name:'ECDH',namedCurve:'P-256'},false,[]).then(function(pk){
+      return crypto.subtle.deriveKey({name:'ECDH',public:pk},QR.kp.privateKey,{name:'AES-GCM',length:256},false,['decrypt']);
+    }).then(function(k){
+      return crypto.subtle.decrypt({name:'AES-GCM',iv:qrUnB64(d.iv)},k,qrUnB64(d.c));
+    }).then(function(buf){
+      var p=JSON.parse(new TextDecoder().decode(buf));
+      if(!p||!p.e||!p.t)throw 'bad';
+      return p;
+    });
+  }
+  /* computer: the phone sent {e: email, t: token, x: seconds} */
+  function qrArrived(p){
+    var em=String(p.e).toLowerCase();
+    gdUserEmail(p.t).then(function(real){
+      if(real!==em){qrSay('That sign-in could not be checked. Scan again.',true);qrShow();return}
+      if(QR.mode==='renew'){
+        if(em!==gdEmail()){qrSay('Please scan with the phone signed in as '+gdEmail()+'.',true);qrShow();return}
+        gdKeep(p.t,p.x);GD.okTok=p.t;qrModalClose();
+        if(!SYNC.key){SYNC.key='gdrive';try{sessionStorage.setItem('hk.key','gdrive')}catch(e){}}
+        syncSay('Syncing…');SYNC.rl=false;SYNC.busy=false;SYNC.fails=0;clearTimeout(SYNC.rt);
+        pushNow(false).then(function(){syncPoll()});
+        return;
+      }
+      var prev=gdEmail();
+      if(prev&&prev!==em&&gdHasLocal()){
+        if(!confirm('This computer has the books of '+prev+'.\n\nLogging in as '+em+' removes them from this computer (they stay safe in '+prev+'\'s Google Drive).\n\nContinue?')){qrShow();return}
+        gdClearLocal();
+      }
+      if(prev!==em){try{localStorage.removeItem('hk.gd.ids.'+em)}catch(e){}}
+      lsRaw('hk.gd.email',em);
+      gdKeep(p.t,p.x);GD.okTok=p.t;
+      gdRenderAcct();
+      SYNC.key='gdrive';loginUser='admin';SYNC.fails=0;
+      try{sessionStorage.setItem('hk.key','gdrive')}catch(e){}
+      syncSay('Opening your books from Google Drive…');
+      syncLoginKey('gdrive').then(function(st){if(st&&st.st==='reload')return;gdEnter()});
+    });
+  }
+  /* computer: login screen box */
+  (function(){
+    var box=$('qrBox');if(!box)return;
+    if(gdIsAndroid()||!qrCan()){box.hidden=true;return}
+    box.hidden=false;QR.box=box;QR.img=$('qrImg');QR.cap=$('qrMsg');QR.mode='login';
+    var lg=$('login');
+    function vis(){return lg&&!lg.hidden&&document.visibilityState!=='hidden'}
+    document.addEventListener('visibilitychange',function(){if(QR.mode!=='login')return;if(vis()){if(!QR.sid)qrShow()}else qrStop()});
+    if(lg&&window.MutationObserver)new MutationObserver(function(){if(QR.mode!=='login')return;if(vis()){if(!QR.sid&&!QR.busy){QR.rounds=0;qrShow()}}else qrStop()}).observe(lg,{attributes:true,attributeFilter:['hidden']});
+    if(vis())qrShow();
+  })();
+  /* computer: Google access ends after about an hour. Renew it by scanning again (or Google sign-in). */
+  function qrModalClose(){var m=$('qrModal');if(m)m.remove();qrStop();QR.mode='login'}
+  function qrRenew(){
+    if(gdIsAndroid()||!qrCan())return false;
+    qrModalClose();QR.mode='renew';
+    var ov=document.createElement('div');ov.id='qrModal';ov.className='qr-modal';
+    ov.innerHTML='<div class="qr-card" role="dialog" aria-modal="true" aria-label="Sign in again"><h3>Keep working</h3>'+
+      '<p>Google access for <b></b> has ended. Scan this code with the Hisab Khata app on your phone, or sign in with Google.</p>'+
+      '<div class="qr-img" id="qrImgR"></div><p class="qr-msg" id="qrMsgR"></p>'+
+      '<div class="qr-btns"><button type="button" class="sbtn" id="qrGoogle">Sign in with Google</button><button type="button" class="sbtn" id="qrLater">Later</button></div></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('b').textContent=gdEmail();
+    QR.img=$('qrImgR');QR.cap=$('qrMsgR');QR.rounds=0;
+    $('qrLater').onclick=function(){qrModalClose();QR.img=$('qrImg');QR.cap=$('qrMsg')};
+    $('qrGoogle').onclick=function(){qrModalClose();QR.img=$('qrImg');QR.cap=$('qrMsg');gdSyncClickGoogle()};
+    qrShow();
+    return true;
+  }
+  /* phone app: header button "Link a computer" */
+  window.__hkQrScanned=function(id,value,err){
+    if(err){if(err!=='cancel')gmsg(err,'bad');return}
+    qrSend(String(value||''));
+  };
+  function qrSend(text){
+    var m=/^HKLOGIN1\.([A-Za-z0-9_-]{32})\.([A-Za-z0-9_-]{80,100})$/.exec(text.trim());
+    if(!m){alert('This is not a Hisab Khata login code. Open the website on the computer and scan the code on its login screen.');return}
+    var em=gdEmail();
+    if(!em){alert('Sign in with Google on this phone first, then scan the code again.');return}
+    if(!confirm('Log in on the computer as '+em+'?\n\nThe computer will open your books from your Google Drive. Only do this on a computer you trust.'))return;
+    if(!QR.relay){alert('QR login is not set up yet (relay address missing).');return}
+    var sid=m[1],dpk=m[2];
+    gdAsk(false,false).then(function(r){
+      if(!r||!r.t)throw 'token';
+      var kp;
+      return crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']).then(function(k){kp=k;
+        return crypto.subtle.importKey('raw',qrUnB64(dpk),{name:'ECDH',namedCurve:'P-256'},false,[]);
+      }).then(function(pub){
+        return crypto.subtle.deriveKey({name:'ECDH',public:pub},kp.privateKey,{name:'AES-GCM',length:256},false,['encrypt']);
+      }).then(function(key){
+        var iv=crypto.getRandomValues(new Uint8Array(12));
+        var plain=new TextEncoder().encode(JSON.stringify({e:em,t:r.t,x:r.sec||3000}));
+        return Promise.all([crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,plain),crypto.subtle.exportKey('raw',kp.publicKey)]).then(function(a){
+          return fetch(QR.relay+'/qr/'+sid+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({c:qrB64(a[0]),iv:qrB64(iv),pk:qrB64(a[1]),t:{'.sv':'timestamp'}})});
+        });
+      });
+    }).then(function(res){
+      if(!res||!res.ok)throw 'relay';
+      gmsg('Done. The computer is opening your books.','ok');
+      try{if(window.HKAndroid&&HKAndroid.toast)HKAndroid.toast('Computer logged in as '+em)}catch(e){}
+    }).catch(function(e){
+      alert(e==='token'?'Google sign-in on this phone needs to be renewed. Tap the sync line at the bottom, then scan again.'
+        :'The computer could not be reached. Check the internet and scan the code again (it changes every 2 minutes).');
+    });
+  }
+  (function(){
+    if(!gdIsAndroid()||!window.HKAndroid.scanQr)return;
+    var bell=$('bellBtn');if(!bell)return;
+    var b=document.createElement('button');b.type='button';b.className='bell';b.id='qrLinkBtn';
+    b.title='Log in on a computer (scan QR)';b.setAttribute('aria-label','Log in on a computer by scanning its QR code');
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm9-2h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h3v2h-3v-2zm-4 4h2v2h-2v-2zm4 0h3v4h-2v-2h-1v-2zm-2 2h2v2h-2v-2z"/></svg>';
+    b.onclick=function(){
+      if(!gdEmail()){alert('Sign in with Google on this phone first.');return}
+      window.HKAndroid.scanQr('qr'+Date.now());
+    };
+    bell.parentNode.insertBefore(b,bell);
+  })();
   /* ===================== Employee Portal (admin side) ===================== */
   var EPS={busy:false,off:!!GD.on,last:0,accts:{},resets:[],hash:'',pubAt:0,msg:''};
   function epApi(action,extra){var b=extra||{};b.action=action;b.key=SYNC.key;return api(b)}
