@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-11.18">
+<meta name="hk-build" content="2026-12-11.19">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1367,7 +1367,10 @@ html{scroll-behavior:smooth}
 #gBtn.g-btn:hover{background:#fff;box-shadow:0 8px 22px rgba(20,23,31,.14),0 1px 3px rgba(20,23,31,.1)}
 #gBtn.g-btn:active{transform:translateY(1px)}
 #gBtn .g-logo{width:24px;height:24px;flex:none}
-#gBtn .g-sep{width:1.5px;height:26px;background:#b9bcc4;margin:0 16px;flex:none;border-radius:1px}.g-btn:disabled{opacity:.6;cursor:wait}
+#gBtn .g-sep{width:1.5px;height:26px;background:#b9bcc4;margin:0 16px;flex:none;border-radius:1px}
+#gBtn #gBtnTxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#gBtn.g-btn{font-size:clamp(14px,4.2vw,17px);padding:0 clamp(12px,4vw,22px)}
+#gBtn .g-sep{margin:0 clamp(10px,3vw,16px)}.g-btn:disabled{opacity:.6;cursor:wait}
 .g-mark{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1a73e8;color:#fff;font:800 13px/1 Arial,sans-serif}
 .g-acct{margin:0;text-align:center;font-size:13px;color:#333;line-height:1.7}
 .g-link{background:none;border:0;padding:0;color:#1a56c4;text-decoration:underline;font:inherit;cursor:pointer}
@@ -10015,7 +10018,7 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-11.18';
+  var HK_BUILD='2026-12-11.19';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
