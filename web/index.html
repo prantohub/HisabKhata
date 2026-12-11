@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-11.9">
+<meta name="hk-build" content="2026-12-11.10">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1382,6 +1382,12 @@ html{scroll-behavior:smooth}
 .qr-btns{display:flex;gap:8px;justify-content:center;margin-top:8px}
 @media (max-width:859px){#app .topbar .bell.qrl{grid-column:3;grid-row:1;justify-self:start;margin:0 0 0 46px!important}}
 #app .topbar .bell.qrl svg{width:20px;height:20px}
+#dashLock{display:none}
+#app.dash-locked #grid{display:none!important}
+#app.dash-locked #grid:not([hidden])+#dashLock{display:block}
+.dash-lock .dl-in{max-width:560px;margin:40px auto;padding:28px 24px;background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.08);text-align:center;color:#333;line-height:1.6}
+.dash-lock svg{width:44px;height:44px;color:#9b2335}
+.dash-lock h2{margin:8px 0 10px;color:#7a1f2b}
 </style>
 </head>
 <body>
@@ -1512,6 +1518,7 @@ html{scroll-behavior:smooth}
   <main class="work">
     <p class="crumb" id="crumb"></p>
     <div class="grid" id="grid"></div>
+    <div id="dashLock" class="dash-lock"><div class="dl-in"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 0 1 6 0v3zm3 4a2 2 0 0 1 1 3.7V19h-2v-1.3A2 2 0 0 1 12 14z"/></svg><h2>Welcome</h2><p>The dashboard figures are hidden for your account. Use the menu above to open the screens you have been given.</p><p>If you need something else, ask the admin to give you access in <b>Control Panel › User Management › Manage User Access</b>.</p></div></div>
     <fieldset id="catPage" class="fs" hidden>
       <legend>Product Category</legend>
       <div class="fs-in">
@@ -2339,7 +2346,8 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&!grid.hidden&&!$('app').hidden){TXD={};dashLive()}},4000);
   window.addEventListener('storage',function(){TXD={};dashLive()});
   document.addEventListener('visibilitychange',function(){if(!document.hidden){TXD={};dashLive()}});
-  function showDashboard(){curKey='';showBranches();refreshDash();catPage.hidden=true;stPage.hidden=true;prPage.hidden=true;gPage.hidden=true;grid.hidden=false;setCrumb([])}
+  function dashGate(){try{$('app').classList.toggle('dash-locked',curUser!=='admin'&&!canOpen('Dashboard'))}catch(e){}}
+  function showDashboard(){dashGate();curKey='';showBranches();refreshDash();catPage.hidden=true;stPage.hidden=true;prPage.hidden=true;gPage.hidden=true;grid.hidden=false;setCrumb([])}
   function openScreen(path){
     setCrumb(path);
     var key=path.join('>');
@@ -6176,6 +6184,15 @@ html{scroll-behavior:smooth}
         }
       });
     }
+    (function(){
+      var g=el('div','ua-grp'),hd=el('label','ua-head'),gc=document.createElement('input');gc.type='checkbox';
+      hd.appendChild(gc);hd.appendChild(document.createTextNode(' Dashboard'));g.appendChild(hd);
+      var inner=el('div','ua-in');g.appendChild(inner);
+      var lb=el('div','ua-leaf'),nm=el('label','ua-nm'),cb=document.createElement('input');cb.type='checkbox';cb.dataset.key='Dashboard';cb.dataset.w='open';cb.setAttribute('aria-label','See dashboard figures');
+      nm.appendChild(cb);nm.appendChild(document.createTextNode(' See dashboard figures (sales, purchase, accounts, cash)'));lb.appendChild(nm);inner.appendChild(lb);boxes.push(cb);
+      gc.onchange=function(){cb.checked=gc.checked};cb.addEventListener('change',function(){gc.checked=cb.checked});
+      tree.appendChild(g);
+    })();
     MENU.forEach(function(m){if(m.logout)return;build([m],[],tree,0)});
     (function(){
       var g=el('div','ua-grp ua-rep'),hd=el('label','ua-head'),gc=document.createElement('input');gc.type='checkbox';
@@ -9907,7 +9924,7 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-11.9';
+  var HK_BUILD='2026-12-11.10';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
