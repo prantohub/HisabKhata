@@ -16,7 +16,7 @@ Hisab Khata is an accounting and ERP app for shops and companies: sales, purchas
 - **Storage.** The books are kept in `My Drive › Hisab Khata › HisabKhata-Data.json`. The app can only see files it created itself (the `drive.file` permission). It can't read anything else in the Drive. Google Drive keeps earlier versions of the file, so you can roll back from Drive if needed (right-click › Manage versions).
 - **Several devices.** Sign in with the same Gmail on each phone or computer. Changes sync every few seconds, and edits made on two devices at once are merged.
 - **Offline.** Everything works offline. Changes are uploaded when the connection is back.
-- **Staff users.** Users created under *Control Panel › User Management* log in with a user name and password on a device where the owner has already signed in with Google.
+- **Staff users.** In *Control Panel › User Management › Add New User*, enter the staff member's **Gmail**. The app shares the owner's data file with that Gmail. In *Manage User Access*, choose what they can open. The staff member signs in with their own Gmail. The first time, they tap "I am staff" and pick **HisabKhata-Data.json** in Google's picker. After that, they see only the allowed screens. To remove access, clear the Gmail, set the user Inactive, or delete the user. Staff can also log in with a user name and password on a device where the owner has signed in.
 - **Employee self-service login has been removed.** It needed a shared server. Attendance, leave and payroll are entered from the owner's signed-in devices.
 - **Backup.** *Control Panel › DataBase BackUp › Download Backup (.zip)* saves a copy to the device. *Restore* loads it back, and the restored data is saved to Drive as well. Old server backup zips restore too.
 - **Moving from the old api.php server.** Open the old site, log in once so the data is on that device, then use *Download Backup*. In the new app, sign in with Google and *Restore* that zip.
@@ -41,6 +41,14 @@ Google sign-in only works after you register the app with Google. This is free.
    (Or paste it into `web/index.html`, in `<meta name="hk-google-client-id" content="...">`.)
 
 Both the Android app and the website use the **Web** Client ID. The Android client from step 7 has no ID to copy. It only tells Google that APKs signed with your key are allowed.
+
+### Staff Gmail login (Google Picker)
+
+1. **APIs & Services › Library**: enable **Google Picker API**.
+2. **APIs & Services › Credentials › Create credentials › API key**. Edit the key:
+   - *Application restrictions*: **Websites**. Add `https://prantohub.github.io/*` and `https://appassets.androidplatform.net/*` (the Android app).
+   - *API restrictions*: **Google Picker API** only.
+3. Put the key into `web/index.html`, in `<meta name="hk-picker-key" content="...">`. While it is empty, staff Gmail login is off.
 
 ## Signing key (needed for Google sign-in and app updates)
 

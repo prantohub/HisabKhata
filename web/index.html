@@ -13,9 +13,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-11.7">
+<meta name="hk-build" content="2026-12-11.8">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
+<!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
+<meta name="hk-picker-key" content="">
 <meta name="hk-relay-url" content="https://hisab-khata-517317-default-rtdb.asia-southeast1.firebasedatabase.app">
 <meta name="hk-google-client-id" content="1035027153778-2ej7ps37velrdtg7mg2bmql326q39348.apps.googleusercontent.com">
 <style>
@@ -6020,26 +6022,27 @@ html{scroll-behavior:smooth}
     gLegend.textContent='Add New User';gPage.style.cssText='max-width:780px;margin:0 auto';
     var selName=null;
     function mk(type){var i=document.createElement('input');i.type=type;i.autocomplete=type==='password'?'new-password':'off';return i}
-    var un=mk('text'),fn=mk('text'),pw=mk('password'),cf=mk('password'),ac=mk('checkbox');ac.checked=true;ac.style.cssText='width:18px;height:18px;justify-self:start';
+    var un=mk('text'),fn=mk('text'),gm=mk('email'),pw=mk('password'),cf=mk('password'),ac=mk('checkbox');ac.checked=true;gm.placeholder='staff@gmail.com (optional)';gm.maxLength=80;ac.style.cssText='width:18px;height:18px;justify-self:start';
     un.maxLength=20;fn.maxLength=60;
     var form=el('div','ctl-form');
     form.appendChild(ctlRow('User Name',un,'um_user'));
     form.appendChild(ctlRow('Full Name',fn,'um_full'));
+    form.appendChild(ctlRow('Gmail (Google login)',gm,'um_gmail'));
     form.appendChild(ctlRow('Password',pw,'um_pass'));
     form.appendChild(ctlRow('Confirm Password',cf,'um_cfm'));
     form.appendChild(ctlRow('Active',ac,'um_act'));
     var bar=el('div','st-tools'),bAdd=el('button','sbtn','Add'),bEdit=el('button','sbtn','Edit'),bDel=el('button','sbtn','Delete'),bClr=el('button','sbtn','Clear');
     [bAdd,bEdit,bDel,bClr].forEach(function(b){b.type='button';bar.appendChild(b)});
     var wrap=el('div','st-grid'),t=el('table'),th=el('thead'),hr=el('tr'),tb=el('tbody');
-    ['SL','User Name','Full Name','Status','Access','Select','Delete'].forEach(function(h){hr.appendChild(el('th',h==='Select'||h==='Delete'?'ctr':(h==='SL'?'sl':null),h))});
+    ['SL','User Name','Full Name','Gmail','Status','Access','Select','Delete'].forEach(function(h){hr.appendChild(el('th',h==='Select'||h==='Delete'?'ctr':(h==='SL'?'sl':null),h))});
     th.appendChild(hr);t.appendChild(th);t.appendChild(tb);wrap.appendChild(t);
     gBody.appendChild(form);gBody.appendChild(bar);gBody.appendChild(msg);gBody.appendChild(wrap);
-    function clear(){selName=null;un.value='';fn.value='';pw.value='';cf.value='';ac.checked=true;un.readOnly=false;un.className='';draw()}
+    function clear(){selName=null;un.value='';fn.value='';gm.value='';pw.value='';cf.value='';ac.checked=true;un.readOnly=false;un.className='';draw()}
     function draw(){
       tb.textContent='';var d=udata(),n=0;
-      function row(name,full,status,acc,fixed){
+      function row(name,full,status,acc,fixed,mail){
         var tr=el('tr');if(selName===name)tr.className='sel';
-        tr.appendChild(el('td','sl',String(++n)));tr.appendChild(el('td',null,name));tr.appendChild(el('td',null,full));tr.appendChild(el('td',null,status));tr.appendChild(el('td',null,acc));
+        tr.appendChild(el('td','sl',String(++n)));tr.appendChild(el('td',null,name));tr.appendChild(el('td',null,full));tr.appendChild(el('td',null,mail||''));tr.appendChild(el('td',null,status));tr.appendChild(el('td',null,acc));
         var c1=el('td','ctr'),c2=el('td','ctr');
         if(!fixed){
           var sb=el('button','mini','Select');sb.type='button';sb.onclick=function(){pick(name)};c1.appendChild(sb);
@@ -6047,12 +6050,12 @@ html{scroll-behavior:smooth}
         }
         tr.appendChild(c1);tr.appendChild(c2);tb.appendChild(tr);
       }
-      row('admin','Administrator','Active','Full access',true);
-      d.items.forEach(function(u){row(u.name,u.full||'',u.active===false?'Inactive':'Active',(u.allow||[]).length+' screen(s)',false)});
+      row('admin','Administrator','Active','Full access',true,gdEmail());
+      d.items.forEach(function(u){row(u.name,u.full||'',u.active===false?'Inactive':'Active',(u.allow||[]).length+' screen(s)',false,u.gmail)});
     }
     function pick(name){
       var u=uFind(name);if(!u)return;selName=u.name;
-      un.value=u.name;un.readOnly=true;un.className='ro';fn.value=u.full||'';pw.value='';cf.value='';ac.checked=u.active!==false;
+      un.value=u.name;un.readOnly=true;un.className='ro';fn.value=u.full||'';gm.value=u.gmail||'';pw.value='';cf.value='';ac.checked=u.active!==false;
       gmsg('Editing “'+u.name+'”. Leave the password empty to keep it, then click Edit.','');draw();
     }
     function readForm(adding){
@@ -6062,6 +6065,13 @@ html{scroll-behavior:smooth}
         if(!/^[a-z0-9._-]{3,20}$/.test(name)){gmsg('User name: 3 to 20 letters, digits, dot, dash or underscore, no spaces.','bad');un.focus();return null}
         if(name==='admin'||uFind(name)){gmsg('This user name already exists.','bad');un.focus();return null}
       }
+      var g=gm.value.trim().toLowerCase();
+      if(g){
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g)){gmsg('Enter a valid Gmail address, or leave it empty.','bad');gm.focus();return null}
+        if(g===gdEmail()){gmsg('That is the owner\'s own Gmail. Enter the staff member\'s Gmail.','bad');gm.focus();return null}
+        if(udata().items.some(function(x){return String(x.gmail||'').toLowerCase()===g&&x.name!==(adding?'':selName)})){gmsg('Another user already has this Gmail.','bad');gm.focus();return null}
+      }
+      if(adding&&g&&!pw.value&&!cf.value)return name;   /* Gmail-only staff: no password needed */
       if(adding||pw.value||cf.value){
         if(!pw.value){gmsg('Enter the password.','bad');pw.focus();return null}
         if(pw.value.length<3){gmsg('The password must be at least 3 characters.','bad');pw.focus();return null}
@@ -6069,13 +6079,27 @@ html{scroll-behavior:smooth}
       }
       return name;
     }
+    /* give or take a Gmail's access to the owner's books in Google Drive */
+    function share(email,on,done){
+      if(!email){done('');return}
+      if(!GD.on||!gdEmail()||gdShared()){done(on?' The Gmail is saved, but Google Drive is not connected, so it could not be given access yet.':'');return}
+      gdShareWith(email,on).then(function(){
+        done(on?' '+email+' can now sign in with Google and will see only the screens you allow.':' '+email+' no longer has access.');
+      },function(e){
+        done(' Google Drive '+(on?'access for ':'removal for ')+email+' failed ('+(e==='nofile'?'the books are not saved in Google Drive yet: wait for "Saved to Google Drive", then click Edit':(e==='net'?'no internet':e))+').');
+      });
+    }
     function add(){
       var name=readForm(true);if(name===null)return;
-      uHash(name,pw.value).then(function(h){
-        var d=udata();d.items.push({id:d.next++,name:name,full:fn.value.trim(),hash:h,active:ac.checked,allow:[]});usave(d);
+      var g=gm.value.trim().toLowerCase(),pwv=pw.value||(crypto.getRandomValues(new Uint32Array(4)).join('-'));
+      uHash(name,pwv).then(function(h){
+        var d=udata(),u={id:d.next++,name:name,full:fn.value.trim(),hash:h,active:ac.checked,allow:[]};if(g)u.gmail=g;
+        d.items.push(u);usave(d);
         srvUser('uadd',h).then(function(r){
-          var full=fn.value.trim();clear();
-          gmsg('User “'+name+'” added. Now open Manage User Access to choose the screens this user can open.'+srvNote(r),r&&r.ok||!SYNC.key?'ok':'bad');
+          clear();
+          var base='User “'+name+'” added. Now open Manage User Access to choose the screens this user can open.';
+          gmsg(base+(g?' Giving '+g+' access…':''),'ok');
+          share(ac.checked?g:'',true,function(note){gmsg(base+note,/failed|not connected/.test(note)?'bad':'ok')});
         });
       });
     }
@@ -6084,8 +6108,13 @@ html{scroll-behavior:smooth}
       var name=readForm(false);if(name===null)return;
       var d=udata(),u=d.items.filter(function(x){return x.name===selName})[0];if(!u)return;
       var nm=selName;
-      function fin(r){clear();gmsg('User “'+nm+'” updated.'+(r!==undefined?srvNote(r):''),'ok')}
-      u.full=fn.value.trim();u.active=ac.checked;
+      var oldG=String(u.gmail||'').toLowerCase(),wasOn=u.active!==false,newG=gm.value.trim().toLowerCase();
+      function fin(r){
+        clear();var base='User “'+nm+'” updated.';gmsg(base,'ok');
+        var off=oldG&&(oldG!==newG||!ac.checked)?oldG:'',on=newG&&ac.checked&&(newG!==oldG||!wasOn)?newG:'';
+        share(off,false,function(n1){share(on,true,function(n2){var n=n1+n2;gmsg(base+n,/failed|not connected/.test(n)?'bad':'ok')})});
+      }
+      u.full=fn.value.trim();u.active=ac.checked;if(newG)u.gmail=newG;else delete u.gmail;
       if(pw.value){
         uHash(nm,pw.value).then(function(h){
           var old=u.hash;u.hash=h;usave(d);
@@ -6099,10 +6128,11 @@ html{scroll-behavior:smooth}
       confirmDelete(u.name,function(){
         var d=udata();d.items=d.items.filter(function(x){return x.name!==u.name});usave(d);
         srvUser('udel',u.hash);clear();gmsg('User “'+u.name+'” deleted.','ok');
+        share(String(u.gmail||'').toLowerCase(),false,function(n){if(n)gmsg('User “'+u.name+'” deleted.'+n,/failed/.test(n)?'bad':'ok')});
       });
     }
     bAdd.onclick=add;bEdit.onclick=edit;bDel.onclick=del;bClr.onclick=function(){clear();gmsg('','')};
-    [un,fn,pw,cf].forEach(function(i){i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();if(selName)edit();else add()}})});
+    [un,fn,gm,pw,cf].forEach(function(i){i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();if(selName)edit();else add()}})});
     draw();un.focus();
   }
   function openAccess(msg){
@@ -9877,7 +9907,7 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-11.7';
+  var HK_BUILD='2026-12-11.8';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -9990,6 +10020,10 @@ html{scroll-behavior:smooth}
     if(e==='popup_failed_to_open')return 'The Google window was blocked. Allow pop-ups for this site, then try again.';
     if(e==='scope')return 'Please tick "See, edit, create and delete the Google Drive files you use with this app" so your books can be saved.';
     if(e==='net')return 'No internet connection. Check the connection and try again.';
+    if(e==='notuser')return 'This Gmail has not been given access to those books. Ask the owner to add your Gmail in Control Panel › User Management.';
+    if(e==='notshared')return 'That file could not be opened. Choose HisabKhata-Data.json shared with you, or ask the owner to add your Gmail again.';
+    if(e==='nopicker')return 'Staff Gmail login is not set up yet (Picker key missing).';
+    if(e==='shared')return 'The owner has removed your access to these books.';
     if(/^email/.test(e))return 'Could not read your Google account email'+(e.length>6?' (code '+e.slice(6)+')':'')+'. Tap "Use another account" and pick your account again.';
     if(e==='gwrong')return 'Please sign in with '+gdEmail()+'.';
     if(e==='cancel'||e==='popup_closed'||e==='access_denied')return 'Google sign-in was cancelled.';
@@ -10041,7 +10075,7 @@ html{scroll-behavior:smooth}
   /* the data file: {id,dir,ts}; id is null when nothing is saved yet; null on error */
   function gdFile(again){
     var ids=gdIds();
-    function reset(){delete ids.file;delete ids.dir;gdSetIds(ids);return again?null:gdFile(true)}
+    function reset(){if(ids.shared){api.why='shared';return null}delete ids.file;delete ids.dir;gdSetIds(ids);return again?null:gdFile(true)}
     if(ids.file)return gdFetch(GD_DAPI+'/'+ids.file+'?fields=id,trashed,appProperties').then(function(r){
       if(r&&r.status===404)return reset();
       return gdJson(r).then(function(f){
@@ -10094,6 +10128,108 @@ html{scroll-behavior:smooth}
       });
     });
   }
+  /* ----- staff: books another Google account shared with this one -----
+     The owner adds a staff user with a Gmail address; the app shares the owner's data file with that
+     Gmail (Drive permission, can edit). The staff member signs in with that Gmail and picks the file
+     once with the Google Picker (Google only lets the app open a file someone else shared after the
+     user chooses it). The app then opens as that staff user, with only the screens the owner allowed. */
+  var PK={key:(function(){var m=document.querySelector('meta[name="hk-picker-key"]');return m?String(m.content||'').trim():''})()};
+  function gdShared(){return !!gdIds().shared}
+  function gdShareWith(email,on){
+    return gdFile().then(function(f){
+      if(!f)throw api.why||'drive';
+      if(!f.id)throw 'nofile';
+      if(on){
+        var msg='You can now open these Hisab Khata books. Install the app (https://github.com/'+'prantohub/HisabKhata/releases/latest/download/HisabKhata.apk) or open https://prantohub.github.io/HisabKhata/ and sign in with this Gmail.';
+        return gdFetch(GD_DAPI+'/'+f.id+'/permissions?sendNotificationEmail=true&fields=id&emailMessage='+encodeURIComponent(msg),{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({type:'user',role:'writer',emailAddress:email})}).then(gdJson).then(function(x){if(!x)throw api.why||'drive';return true});
+      }
+      return gdFetch(GD_DAPI+'/'+f.id+'/permissions?fields=permissions(id,emailAddress)').then(gdJson).then(function(j){
+        if(!j)throw api.why||'drive';
+        var hit=(j.permissions||[]).filter(function(x){return String(x.emailAddress||'').toLowerCase()===email})[0];
+        if(!hit)return true;
+        return gdFetch(GD_DAPI+'/'+f.id+'/permissions/'+hit.id,{method:'DELETE'}).then(function(r){if(!r||!(r.ok||r.status===404))throw api.why||'drive';return true});
+      });
+    });
+  }
+  function gdOwnBooks(){
+    var ids=gdIds();if(ids.file&&!ids.shared)return Promise.resolve(true);
+    return gdList("name='"+gdQ(GD.FILE)+"' and 'me' in owners and trashed=false",'id').then(function(j){return j?!!(j.files&&j.files.length):null});
+  }
+  function gdLoadPicker(){
+    if(window.google&&google.picker)return Promise.resolve();
+    if(PK.lib)return PK.lib;
+    PK.lib=new Promise(function(ok,no){
+      function go(){try{gapi.load('picker',{callback:ok,onerror:function(){PK.lib=null;no('net')}})}catch(e){PK.lib=null;no('net')}}
+      if(window.gapi)return go();
+      var s=document.createElement('script');s.src='https://apis.google.com/js/api.js';s.async=true;s.onload=go;s.onerror=function(){PK.lib=null;no('net')};document.head.appendChild(s);
+    });
+    return PK.lib;
+  }
+  function gdPickShared(){
+    if(!PK.key)return Promise.resolve({err:'nopicker'});
+    return gdToken(false).then(function(tok){
+      if(!tok)return {err:'gauth'};
+      return gdLoadPicker().then(function(){return new Promise(function(done){
+        var view=new google.picker.DocsView(google.picker.ViewId.DOCS).setOwnedByMe(false).setIncludeFolders(false).setMimeTypes('application/json').setQuery('HisabKhata-Data');
+        new google.picker.PickerBuilder().setAppId(GD.cid.split('-')[0]).setOAuthToken(tok).setDeveloperKey(PK.key)
+          .addView(view).setTitle('Choose the books shared with you (HisabKhata-Data.json)').enableFeature(google.picker.Feature.NAV_HIDDEN)
+          .setCallback(function(d){
+            if(d.action===google.picker.Action.PICKED&&d.docs&&d.docs[0])done({id:d.docs[0].id});
+            else if(d.action===google.picker.Action.CANCEL)done({err:'cancel'});
+          }).build().setVisible(true);
+      })},function(){return {err:'net'}});
+    });
+  }
+  /* check the picked file and find the staff user for this Gmail */
+  function gdOpenShared(id,email){
+    return gdFetch(GD_DAPI+'/'+id+'?fields=id,name,owners(emailAddress)').then(gdJson).then(function(f){
+      if(!f)return {err:api.why==='net'?'net':'notshared'};
+      return gdFetch(GD_DAPI+'/'+id+'?alt=media').then(gdJson).then(function(j){
+        var us=null;try{us=JSON.parse(j&&j.data&&j.data['hisabkhata.users']||'null')}catch(e){}
+        var u=us&&Array.isArray(us.items)?us.items.filter(function(x){return String(x.gmail||'').toLowerCase()===email&&x.active!==false})[0]:null;
+        if(!j||!u)return {err:'notuser'};
+        gdSetIds({file:id,shared:true,user:u.name,owner:(f.owners&&f.owners[0]&&f.owners[0].emailAddress)||''});
+        return {user:u.name};
+      });
+    });
+  }
+  /* after Google sign-in: own books (admin) or books shared with this Gmail (staff) */
+  function gdChooseBooks(email){
+    var ids=gdIds();
+    if(ids.shared&&ids.file&&ids.user)return Promise.resolve({user:ids.user});
+    return gdOwnBooks().then(function(own){
+      if(own===null)return {err:api.why==='net'?'net':'drive'};
+      if(own)return {user:'admin'};
+      /* this Gmail already chose shared books on another device: the app can see that file now */
+      return gdList("name='"+gdQ(GD.FILE)+"' and not 'me' in owners and trashed=false",'id').then(function(j){
+        var f=j&&j.files&&j.files[0];
+        if(f)return gdOpenShared(f.id,email).then(function(r){return r.err==='notuser'?gdPickOrOwn(email):r});
+        return gdPickOrOwn(email);
+      });
+    });
+  }
+  function gdPickOrOwn(email){
+      if(!PK.key)return Promise.resolve({user:'admin'});
+      return gdAskBooks(email).then(function(a){
+        if(a!=='staff')return {user:'admin'};
+        return gdPickShared().then(function(p){return p.err?p:gdOpenShared(p.id,email)});
+      });
+  }
+  function gdAskBooks(email){
+    return new Promise(function(done){
+      var ov=document.createElement('div');ov.className='qr-modal';ov.id='booksAsk';
+      ov.innerHTML='<div class="qr-card" role="dialog" aria-modal="true" aria-labelledby="booksAskH"><h3 id="booksAskH">Welcome to Hisab Khata</h3>'+
+        '<p>There are no books in <b></b> yet. Which one are you?</p>'+
+        '<div class="qr-btns" style="flex-direction:column;align-items:stretch">'+
+        '<button type="button" class="sbtn" data-a="own">I am the owner: start my own books</button>'+
+        '<button type="button" class="sbtn" data-a="staff">I am staff: open books a business shared with me</button></div></div>';
+      ov.querySelector('b').textContent=email;
+      ov.addEventListener('click',function(e){var a=e.target&&e.target.getAttribute&&e.target.getAttribute('data-a');if(a){ov.remove();done(a)}});
+      document.body.appendChild(ov);
+      ov.querySelector('button').focus();
+    });
+  }
   /* stands in for api.php: same actions and replies */
   function gdApi(b){
     api.why='';api.status=0;api.snip='';
@@ -10108,6 +10244,7 @@ html{scroll-behavior:smooth}
   }
   function gdReason(){
     var w=api.why||'';
+    if(w==='shared')return 'the owner has removed your access to these books';
     if(w==='gauth')return gdIsAndroid()?'Google sign-in is needed (tap here)':'Google sign-in has expired (click here to sign in again)';
     if(w==='gwrong')return 'this device is signed in to a different Google account (tap here)';
     if(w==='gquota')return 'Google Drive is busy or full, trying again';
@@ -10140,6 +10277,13 @@ html{scroll-behavior:smooth}
   }
   /* staff and password logins on a device that is connected to Google Drive sync too */
   function gdAttach(){
+    if(GD.on&&gdEmail()&&gdShared()){
+      var ids=gdIds(),u=uFind(curUser);
+      if(curUser!==ids.user||!u||u.active===false||String(u.gmail||'').toLowerCase()!==gdEmail()){
+        setTimeout(function(){showLogin();showErr(u&&curUser===ids.user?'Your access to these books has been removed or turned off by the owner.':'On this device you can only log in as '+ids.user+' (with '+gdEmail()+').',$('gBtn'))},0);
+        return;
+      }
+    }
     if(!GD.on||!gdEmail()||SYNC.key)return;
     SYNC.key='gdrive';try{sessionStorage.setItem('hk.key','gdrive')}catch(e){}
     setTimeout(function(){if(lsGet('hisabkhata.dirty')==='1')pushNow(false);else syncPoll()},900);
@@ -10754,8 +10898,8 @@ html{scroll-behavior:smooth}
     if($('gEmail'))$('gEmail').textContent=em;
     if(t)t.textContent=em?'Continue with Google':'Sign in with Google';
   }
-  function gdEnter(){
-    clearErr();curUser='admin';loginUser='admin';
+  function gdEnter(user){
+    clearErr();curUser=user||'admin';loginUser=curUser;
     $('tCompany').value=$('lCompany').value;
     CURBR=$('lBranch').value||DEFBR;try{sessionStorage.setItem('hk.branch',CURBR)}catch(e){}
     showApp();
@@ -10779,10 +10923,14 @@ html{scroll-behavior:smooth}
       lsRaw('hk.gd.email',r.email);
       gdKeep(r.t,r.sec);GD.okTok=r.t;
       gdRenderAcct();
-      SYNC.key='gdrive';loginUser='admin';SYNC.fails=0;
-      try{sessionStorage.setItem('hk.key','gdrive')}catch(e){}
       syncSay('Opening your books from Google Drive…');
-      syncLoginKey('gdrive').then(function(st){if(st&&st.st==='reload')return;gdEnter()});
+      gdChooseBooks(r.email).then(function(c){
+        if(c.err){syncSay('');showErr(gdErrText(c.err),$('gBtn'));return}
+        var who=c.user||'admin';
+        SYNC.key='gdrive';loginUser=who;SYNC.fails=0;
+        try{sessionStorage.setItem('hk.key','gdrive')}catch(e){}
+        syncLoginKey('gdrive').then(function(st){if(st&&st.st==='reload')return;gdEnter(who)});
+      });
   }
   /* back from Google's sign-in page (browsers) */
   (function(){
@@ -10918,11 +11066,7 @@ html{scroll-behavior:smooth}
       if(prev!==em){try{localStorage.removeItem('hk.gd.ids.'+em)}catch(e){}}
       lsRaw('hk.gd.email',em);
       gdKeep(p.t,p.x);GD.okTok=p.t;
-      gdRenderAcct();
-      SYNC.key='gdrive';loginUser='admin';SYNC.fails=0;
-      try{sessionStorage.setItem('hk.key','gdrive')}catch(e){}
-      syncSay('Opening your books from Google Drive…');
-      syncLoginKey('gdrive').then(function(st){if(st&&st.st==='reload')return;gdEnter()});
+      gdFinishLogin({email:em,t:p.t,sec:p.x});
     });
   }
   /* computer: login screen box */
