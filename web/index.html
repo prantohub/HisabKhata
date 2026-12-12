@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-11.20">
+<meta name="hk-build" content="2026-12-12.1">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1442,6 +1442,14 @@ html{scroll-behavior:smooth}
 .sbtn.wa-btn svg{width:22px;height:22px;flex:none}
 .sbtn.wa-btn:hover{background:#effbf2}
 .sbtn.wa-btn:disabled{opacity:.6;cursor:wait}
+.qa-top{margin:6px 0 14px}
+.qa-all{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border:0;border-radius:14px;background:linear-gradient(135deg,#1f8a43,#2fb35a);color:#fff;font:800 17px Manrope,Arial,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(31,138,67,.28)}
+.qa-all svg{width:24px;height:24px}
+.qa-all:disabled{background:#c9c2bb;box-shadow:none;cursor:default}
+.sbtn.qa-btn{background:linear-gradient(135deg,#1f8a43,#2fb35a);color:#fff;border-color:transparent}
+td.qa-n{font-weight:800;color:#b3122e}
+.mini.qa-one{background:#1f8a43;color:#fff;border-color:#1f8a43}
+.link-btn{border:0;background:none;padding:0;color:var(--kr,#b3122e);font:inherit;font-weight:700;cursor:pointer;text-align:left}
 </style>
 </head>
 <body>
@@ -1840,6 +1848,7 @@ html{scroll-behavior:smooth}
     ]},
     {t:'Receive',c:['Store Wise Product Received','Branch Wise Product Received','Fund Received']},
     {t:'Approve',c:[
+      'Quick Approve',
       {t:'Account',c:['Credit Voucher Approve','Debit Voucher Approve','Journal Voucher']},
       {t:'Sales',c:['Sales','Sales Return']},
       {t:'Purchase',c:['Purchase','Purchase Return']},
@@ -2441,6 +2450,7 @@ html{scroll-behavior:smooth}
   function dashGate(){try{$('app').classList.toggle('dash-locked',curUser!=='admin'&&!canOpen('Dashboard'))}catch(e){}}
   function showDashboard(){dashGate();curKey='';showBranches();refreshDash();catPage.hidden=true;stPage.hidden=true;prPage.hidden=true;gPage.hidden=true;grid.hidden=false;setCrumb([])}
   function openScreen(path){
+    try{sugClose()}catch(e){}
     setCrumb(path);
     var key=path.join('>');
     if(!canOpen(key)){showDashboard();return}
@@ -3211,7 +3221,7 @@ html{scroll-behavior:smooth}
     'Task>Sales>Sales/Invoice Bill':['t','si'],'Task>Sales>Sales Return':['t','sr'],
     'Task>Sales>Sales Order':['t','so'],'Task>Sales>Sales Bill From Sales Order':['t','sf'],
     'Task>Sales>Sales Order Adjustment':['t','sa'],'Task>Challan>Challan':['t','ch'],'Accounts>Voucher Posting>Journal Voucher Posting':['a','jvp'],'Accounts>Voucher Posting>Debit Voucher Posting':['a','dvp'],'Accounts>Voucher Posting>Credit Voucher Posting':['a','cvp'],'Accounts>Accounts Information>General Accounts':['g','gl'],'Accounts>Accounts Information>Accounts Sub Ledger Group':['m','slgroup'],'Accounts>Accounts Information>Accounts Sub Ledger':['m','subledger'],'Accounts>Voucher Entry>Credit Voucher (Receive)':['v','cr'],'Accounts>Voucher Entry>Debit Voucher (Payment)':['v','dr'],'Task>Price & History>Serial History':['h','serial'],
-    'Approve>Account>Credit Voucher Approve':['a','cvr'],'Approve>Account>Debit Voucher Approve':['a','dvr'],
+    'Approve>Quick Approve':['qa'],'Approve>Account>Credit Voucher Approve':['a','cvr'],'Approve>Account>Debit Voucher Approve':['a','dvr'],
     'Approve>Account>Journal Voucher':['a','jvr'],
     'Approve>Sales>Sales':['a','sal'],'Approve>Sales>Sales Return':['a','sre'],
     'Approve>Purchase>Purchase':['a','pur'],'Approve>Purchase>Purchase Return':['a','pre'],
@@ -3231,6 +3241,7 @@ html{scroll-behavior:smooth}
     if(sc[0]==='is'){openInvStyle();return}
     if(sc[0]==='ob'){openOpening();return}
     if(sc[0]==='jv'){openJournal();return}
+    if(sc[0]==='qa'){openQuickApprove();return}
     if(sc[0]==='m')openMaster(MCFG[sc[1]]);else if(sc[0]==='a')openApprove(ACFG[sc[1]]);else if(sc[0]==='c')openControl(sc[1]);else openTx(TXCFG[sc[1]]);
   }
 
@@ -6632,7 +6643,8 @@ html{scroll-behavior:smooth}
     var empty=el('p','empty',c.empty||'Nothing is waiting for approval.');wrap.appendChild(empty);
     gBody.appendChild(wrap);
     var tb=el('div','st-tools'),bA=el('button','sbtn',btnL),bC=el('button','sbtn','Close');
-    bA.type='button';bC.type='button';tb.appendChild(bA);tb.appendChild(bC);gBody.appendChild(tb);
+    var bQ=el('button','sbtn qa-btn',c.verb==='posted'?'Quick Post All':'Quick Approve All');bQ.type='button';
+    bA.type='button';bC.type='button';tb.appendChild(bQ);tb.appendChild(bA);tb.appendChild(bC);gBody.appendChild(tb);
     var msg=el('p','note');msg.id='gMsg';msg.setAttribute('role','status');gBody.appendChild(msg);
     var pn=el('div','st-panel'),ph=el('div','st-panel-h'),hb=el('button','mini','Hide');
     pn.id='gPanel';pn.hidden=true;hb.type='button';hb.onclick=txPanelHide;
@@ -6693,8 +6705,51 @@ html{scroll-behavior:smooth}
       if(!S.checked.length){gmsg('Tick at least one row first, or use the button on a row.','bad');return}
       doApprove(S.checked.slice());
     };
+    bQ.onclick=function(){
+      var list=visible().slice();
+      if(!list.length){gmsg(c.empty||'Nothing is waiting for approval.','');return}
+      doApprove(list);
+    };
     bC.onclick=closeGen;
     load();
+  }
+  /* ----- Quick Approve: everything waiting, approved with one click ----- */
+  var QA_LIST=[['cvr','Account>Credit Voucher Approve','Credit Voucher'],['dvr','Account>Debit Voucher Approve','Debit Voucher'],['jvr','Account>Journal Voucher','Journal Voucher'],
+    ['sal','Sales>Sales','Sales'],['sre','Sales>Sales Return','Sales Return'],['pur','Purchase>Purchase','Purchase'],['pre','Purchase>Purchase Return','Purchase Return'],
+    ['bst','Transfer>Stock Transfer Br To Br','Stock Transfer Br To Br'],['sst','Transfer>Store Wise Stock Trans.','Store Wise Stock Transfer']];
+  function openQuickApprove(){
+    TS=null;G=null;
+    gLegend.textContent='Quick Approve';gBody.textContent='';
+    gBody.appendChild(el('p','note','Everything waiting for approval, in one place. Tap Approve All to approve all of it at once, or approve one kind at a time.'));
+    var top=el('div','qa-top'),big=el('button','qa-all','');big.type='button';top.appendChild(big);gBody.appendChild(top);
+    var wrap=el('div','st-grid'),t=el('table'),th=el('thead'),hr=el('tr');
+    ['SL','Approval','Waiting',''].forEach(function(h,i){hr.appendChild(el('th',i===2?'num':(i===3?'ctr':(i===0?'sl':null)),h))});
+    th.appendChild(hr);t.appendChild(th);var tbody=el('tbody');t.appendChild(tbody);wrap.appendChild(t);gBody.appendChild(wrap);
+    var tb=el('div','st-tools'),bC=el('button','sbtn','Close');bC.type='button';bC.onclick=closeGen;tb.appendChild(bC);gBody.appendChild(tb);
+    var msg=el('p','note');msg.id='gMsg';msg.setAttribute('role','status');gBody.appendChild(msg);
+    function allowed(q){return curUser==='admin'||canOpen('Approve>'+q[1])}
+    function approveKind(q){var r=approveRows(ACFG[q[0]]);r.forEach(function(x){x.done()});return r.length}
+    function render(){
+      tbody.textContent='';var total=0,n=0;
+      QA_LIST.forEach(function(q){
+        if(!allowed(q))return;
+        var cnt=approveRows(ACFG[q[0]]).length;total+=cnt;n++;
+        var tr=el('tr');tr.appendChild(el('td','sl',String(n)));
+        var nm=el('td');var a=el('button','link-btn',q[2]);a.type='button';a.onclick=function(){openScreen(('Approve>'+q[1]).split('>'))};nm.appendChild(a);tr.appendChild(nm);
+        tr.appendChild(el('td','num'+(cnt?' qa-n':''),String(cnt)));
+        var td=el('td','ctr'),b=el('button','mini'+(cnt?' qa-one':''),'Approve');b.type='button';b.disabled=!cnt;
+        b.onclick=function(){var k=approveKind(q);render();gmsg(k+' '+q[2]+' record(s) approved.','ok')};
+        td.appendChild(b);tr.appendChild(td);tbody.appendChild(tr);
+      });
+      big.disabled=!total;
+      big.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><span>'+(total?'Approve All ('+total+')':'Nothing is waiting')+'</span>';
+      return total;
+    }
+    big.onclick=function(){
+      var k=0;QA_LIST.forEach(function(q){if(allowed(q))k+=approveKind(q)});
+      render();gmsg(k?k+' record(s) approved.':'Nothing was waiting for approval.',k?'ok':'');
+    };
+    render();
   }
 
   /* ----- Transaction engine: core ----- */
@@ -10146,7 +10201,7 @@ html{scroll-behavior:smooth}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-11.20';
+  var HK_BUILD='2026-12-12.1';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;

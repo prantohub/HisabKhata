@@ -96,7 +96,7 @@ The repository variable `GOOGLE_CLIENT_ID` is used by `website.yml`.
   - Every signed build of `main` becomes GitHub Release `v1.0.N`, where N is the run number and also the versionCode, with asset `HisabKhata.apk`.
   - The app checks `releases/latest` at start, and on resume at most every 2 minutes.
   - When the API limit is hit, it falls back to the `releases/latest` redirect.
-- **Icon:** `res/drawable-nodpi/ic_launcher_art.png` on background colour `#A60201`.
+- **Icon:** `res/drawable-nodpi/ic_launcher_art.png` on background colour `#CD3E36`.
 
 ## 7. Workflows
 
