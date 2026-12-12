@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-12.1">
+<meta name="hk-build" content="2026-12-12.2">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1450,6 +1450,9 @@ html{scroll-behavior:smooth}
 td.qa-n{font-weight:800;color:#b3122e}
 .mini.qa-one{background:#1f8a43;color:#fff;border-color:#1f8a43}
 .link-btn{border:0;background:none;padding:0;color:var(--kr,#b3122e);font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.idle-set{margin-top:18px}
+.idle-set h3{margin:0 0 4px;color:var(--kr-d,#7a1f2b);font-size:16px}
+.idle-set select{min-width:220px}
 </style>
 </head>
 <body>
@@ -6401,6 +6404,18 @@ td.qa-n{font-weight:800;color:#b3122e}
       };
       up.onclick=go;
       [o,n,c].forEach(function(i){i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}})});
+      if(curUser==='admin'){
+        var ib=el('div','ctl-box idle-set');
+        ib.appendChild(el('h3',null,'Auto log out'));
+        ib.appendChild(el('p','note','Log out by itself when nobody uses the app for a while. “Never” keeps you signed in, even after the phone closes the app in the background.'));
+        var sel=document.createElement('select');sel.id='cp_idle';
+        [['0','Never (stay signed in)'],['15','After 15 minutes'],['30','After 30 minutes'],['60','After 1 hour'],['240','After 4 hours']].forEach(function(x){var op=document.createElement('option');op.value=x[0];op.textContent=x[1];sel.appendChild(op)});
+        sel.value=String(idleMs()/60000);if(!sel.value)sel.value='0';
+        var lb=el('label','lbl','No activity');lb.htmlFor='cp_idle';
+        var rw=el('div','st-r');rw.appendChild(lb);rw.appendChild(sel);ib.appendChild(rw);
+        sel.onchange=function(){try{localStorage.setItem('hisabkhata.idle',sel.value)}catch(e){}idleLast=Date.now();idleSave();gmsg(sel.value==='0'?'Auto log out is off. You stay signed in.':'You will be logged out after '+idleTxt()+' with no activity.','ok')};
+        gBody.appendChild(ib);
+      }
       o.focus();
       return;
     }
@@ -10201,7 +10216,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-12.1';
+  var HK_BUILD='2026-12-12.2';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -11073,18 +11088,21 @@ td.qa-n{font-weight:800;color:#b3122e}
   function showApp(){
     gdAttach();try{pwApplyPending()}catch(e){}
     if(!branchOk(curUser,CURBR)){var bn=CURBR;CURBR=DEFBR;try{sessionStorage.removeItem('hk.branch')}catch(e){}showLogin();showErr('You do not have access to the “'+bn+'” branch. Choose a branch you are allowed to use.',lUser);return}
-    idleLast=Date.now();idleSave();TXD={};loadTransfers();buildNav();setSess();bellCount();$('login').hidden=true;$('app').hidden=false;try{sessionStorage.setItem('hk.auto','1');sessionStorage.setItem('hk.user',curUser)}catch(e){}showDashboard();window.scrollTo(0,0);setTimeout(epAuto,4000)}
-  function showLogin(){fillSel($('lBranch'),branchList(),CURBR);SYNC.key=null;try{sessionStorage.removeItem('hk.key');sessionStorage.removeItem('hk.path');sessionStorage.removeItem('hk.auto');sessionStorage.removeItem('hk.user')}catch(e){}syncSay('');$('app').hidden=true;$('login').hidden=false;$('lPass').value='';$('lUser').value='';$('errRow').hidden=true;try{$('auPass').value='';auTab('in')}catch(e){}window.scrollTo(0,0);$('lUser').focus()}
+    idleLast=Date.now();idleSave();TXD={};loadTransfers();buildNav();setSess();bellCount();$('login').hidden=true;$('app').hidden=false;try{sessionStorage.setItem('hk.auto','1');sessionStorage.setItem('hk.user',curUser)}catch(e){}try{localStorage.setItem('hk.sess',JSON.stringify({u:curUser,k:SYNC.key||sessionStorage.getItem('hk.key')||'',b:CURBR,t:Date.now()}))}catch(e){}showDashboard();window.scrollTo(0,0);setTimeout(epAuto,4000)}
+  function showLogin(){fillSel($('lBranch'),branchList(),CURBR);SYNC.key=null;try{localStorage.removeItem('hk.sess')}catch(e){}try{sessionStorage.removeItem('hk.key');sessionStorage.removeItem('hk.path');sessionStorage.removeItem('hk.auto');sessionStorage.removeItem('hk.user')}catch(e){}syncSay('');$('app').hidden=true;$('login').hidden=false;$('lPass').value='';$('lUser').value='';$('errRow').hidden=true;try{$('auPass').value='';auTab('in')}catch(e){}window.scrollTo(0,0);$('lUser').focus()}
   var errRow=$('errRow'),lErr=$('lErr'),lUser=$('lUser'),lPass=$('lPass');
   /* ----- Auto log out after 30 minutes with no activity (admin, users and employees) ----- */
-  var IDLE_MS=30*60*1000,IDLE_WARN=60*1000,idleLast=Date.now(),idleBox=null,idleWhy='';
+  var IDLE_WARN=60*1000,idleLast=Date.now(),idleBox=null,idleWhy='';
+  /* auto log out after no activity: set in Control Panel › Change Password (owner). 0 = never (default) */
+  function idleMs(){var v=0;try{v=+localStorage.getItem('hisabkhata.idle')||0}catch(e){}return v>0?v*60000:0}
+  function idleTxt(){var m=idleMs()/60000;return m>=60?(m/60)+' hour'+(m===60?'':'s'):m+' minutes'}
   function idleIn(){return !$('app').hidden||!$('emp').hidden}
-  function idleSave(){try{sessionStorage.setItem('hk.lastAct',String(idleLast))}catch(e){}}
+  function idleSave(){try{sessionStorage.setItem('hk.lastAct',String(idleLast))}catch(e){}try{var o=JSON.parse(localStorage.getItem('hk.sess')||'null');if(o){o.t=idleLast;localStorage.setItem('hk.sess',JSON.stringify(o))}}catch(e){}}
   (function(){
     var t=0;try{t=+sessionStorage.getItem('hk.lastAct')||0}catch(e){}
-    if(t&&Date.now()-t>=IDLE_MS){
+    if(t&&idleMs()&&Date.now()-t>=idleMs()){
       ['hk.auto','hk.key','hk.path','hk.user','hk.etok','hk.epage','hk.lastAct'].forEach(function(k){try{sessionStorage.removeItem(k)}catch(e){}});
-      idleWhy='You were logged out after 30 minutes with no activity. Please log in again.';
+      idleWhy='You were logged out after '+idleTxt()+' with no activity. Please log in again.';
     }
   })();
   function idleHide(){if(idleBox){idleBox.remove();idleBox=null}}
@@ -11100,7 +11118,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   }
   function idleOut(){
     idleHide();
-    var msg='You were logged out after 30 minutes with no activity. Please log in again.';
+    var msg='You were logged out after '+idleTxt()+' with no activity. Please log in again.';
     if(!$('emp').hidden){var t=EM.tok;if(t)api({action:'elogout',token:t});emLeave(msg)}
     else{
       try{if(SYNC.key&&lsGet('hisabkhata.dirty')==='1'){SYNC.busy=false;pushNow(true)}}catch(e){}
@@ -11111,13 +11129,13 @@ td.qa-n{font-weight:800;color:#b3122e}
   }
   function idleTouch(force){
     var now=Date.now();
-    if(idleIn()&&now-idleLast>=IDLE_MS){idleOut();return}
+    if(idleIn()&&idleMs()&&now-idleLast>=idleMs()){idleOut();return}
     if(!force&&now-idleLast<5000)return;
     idleLast=now;idleSave();idleHide();
   }
   function idleCheck(){
-    if(!idleIn()){idleHide();return}
-    var left=IDLE_MS-(Date.now()-idleLast);
+    if(!idleIn()||!idleMs()){idleHide();return}
+    var left=idleMs()-(Date.now()-idleLast);
     if(left<=0)idleOut();else if(left<=IDLE_WARN)idleWarn(left);else idleHide();
   }
   ['mousedown','mousemove','keydown','touchstart','wheel','scroll','input'].forEach(function(ev){
@@ -12220,6 +12238,18 @@ td.qa-n{font-weight:800;color:#b3122e}
   }
 
   if(hkViewBoot())return;
+  /* the phone closed the app in the background: come back signed in (unless auto log out applies) */
+  try{
+    if(sessionStorage.getItem('hk.auto')!=='1'&&!sessionStorage.getItem('hk.etok')){
+      var hs=JSON.parse(localStorage.getItem('hk.sess')||'null');
+      if(hs&&hs.u&&!(idleMs()&&Date.now()-(hs.t||0)>=idleMs())){
+        sessionStorage.setItem('hk.auto','1');sessionStorage.setItem('hk.user',hs.u);
+        if(hs.k){sessionStorage.setItem('hk.key',hs.k);SYNC.key=hs.k}
+        if(hs.b&&branchList().indexOf(hs.b)>-1){CURBR=hs.b;sessionStorage.setItem('hk.branch',hs.b)}
+        idleLast=Date.now();
+      }else if(hs){localStorage.removeItem('hk.sess');if(idleMs())idleWhy='You were logged out after '+idleTxt()+' with no activity. Please log in again.'}
+    }
+  }catch(e){}
   fillSel($('lBranch'),branchList(),CURBR);
   try{
     if(sessionStorage.getItem('hk.etok')){EM.tok=sessionStorage.getItem('hk.etok');emStart(false)}
