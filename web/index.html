@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-12.3">
+<meta name="hk-build" content="2026-12-12.4">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -3034,6 +3034,16 @@ td.qa-n{font-weight:800;color:#b3122e}
       var other=cfg.ctype?mdata(cfg.key).items.filter(function(r){return r.id!==except&&lc(r.name)===lc(rec.name||'')})[0]:null;
       if(other&&custType(other)!==cfg.ctype)return {err:'“'+other.name+'” already exists as a '+custType(other).toLowerCase()+' customer. Use Customer Convert to change the type.',f:G.els.name};
       return {err:'This record already exists.',f:G.els[cfg.uniq[cfg.uniq.length-1]]};
+    }
+    /* one mobile number = one customer (main or secondary mobile, any format: 017…, +88017…) */
+    if(cfg.key==='customer'){
+      var t10=function(v){return String(v||'').replace(/\D/g,'').slice(-10)};
+      var mine=[['mobile',t10(rec.mobile)],['mobile2',t10(rec.mobile2)]].filter(function(x){return x[1].length>=10});
+      if(mine.length===2&&mine[0][1]===mine[1][1])return {err:'The main and secondary mobile are the same number.',f:G.els.mobile2};
+      for(var mi=0;mi<mine.length;mi++){
+        var hit=mdata('customer').items.filter(function(r){return r.id!==except&&(t10(r.mobile)===mine[mi][1]||t10(r.mobile2)===mine[mi][1])})[0];
+        if(hit)return {err:'This number already exists. ('+hit.name+')',f:G.els[mine[mi][0]]};
+      }
     }
     if(cfg.ctype){rec.ctype=cfg.ctype;if(cfg.ctype==='Cash')rec.opening=0}
     rec.logo=G.logo;rec.attach=G.attach;
@@ -10238,7 +10248,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-12.3';
+  var HK_BUILD='2026-12-12.4';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
