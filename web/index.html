@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-12.2">
+<meta name="hk-build" content="2026-12-12.3">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1453,6 +1453,12 @@ td.qa-n{font-weight:800;color:#b3122e}
 .idle-set{margin-top:18px}
 .idle-set h3{margin:0 0 4px;color:var(--kr-d,#7a1f2b);font-size:16px}
 .idle-set select{min-width:220px}
+.mob-pick{margin:6px 0 10px;padding:10px;border:1.5px solid var(--kr,#b3122e);border-radius:12px;background:#fff;box-shadow:0 8px 22px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:6px}
+.mob-pick p{margin:0 0 2px;font-weight:700;color:var(--kr-d,#7a1f2b)}
+.mob-pick-i{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 12px;border:1px solid #eadfd3;border-radius:10px;background:#fffaf3;cursor:pointer;text-align:left;font:inherit}
+.mob-pick-i:hover{background:#fdeee8;border-color:var(--kr,#b3122e)}
+.mob-pick-i small{color:#7a6f66}
+.mob-pick .mini{align-self:flex-end}
 </style>
 </head>
 <body>
@@ -8273,8 +8279,24 @@ td.qa-n{font-weight:800;color:#b3122e}
     }
     if(id==='mobSearch'){
       var mb=txv('mobile').replace(/\D/g,'');
-      var c=mb?mdata('customer').items.filter(function(x){return String(x.mobile||'').replace(/\D/g,'')===mb||String(x.mobile2||'').replace(/\D/g,'')===mb})[0]:null;
-      if(c){fillParty(c);gmsg('Found '+c.name+'.','ok')}else gmsg('No customer has that mobile number. Add one under Primary Setup › Trader Information › Credit Customer.','bad');
+      var tail=function(v){v=String(v||'').replace(/\D/g,'');return v.slice(-10)};
+      var all=mb?mdata('customer').items.filter(function(x){return x.active!==false&&mb.length>=6&&(tail(x.mobile)===tail(mb)||tail(x.mobile2)===tail(mb))}):[];
+      var old=document.getElementById('mobPick');if(old)old.remove();
+      if(all.length===1){fillParty(all[0]);gmsg('Found '+all[0].name+'.','ok');return}
+      if(!all.length){gmsg('No customer has that mobile number. Add one under Primary Setup › Trader Information › Credit Customer.','bad');return}
+      /* several customers share this number: let the user pick one */
+      var box=el('div','mob-pick');box.id='mobPick';box.setAttribute('role','listbox');
+      box.appendChild(el('p',null,all.length+' customers use this number. Choose one:'));
+      all.forEach(function(x){
+        var b=el('button','mob-pick-i');b.type='button';b.setAttribute('role','option');
+        b.appendChild(el('b',null,x.name));b.appendChild(el('small',null,[x.group,x.address].filter(Boolean).join(' · ')));
+        b.onclick=function(){fillParty(x);box.remove();gmsg('Selected '+x.name+'.','ok')};
+        box.appendChild(b);
+      });
+      var cl=el('button','mini','Cancel');cl.type='button';cl.onclick=function(){box.remove()};box.appendChild(cl);
+      var host=E.mobile&&E.mobile.closest('.st-r')||E.mobile&&E.mobile.parentNode;
+      if(host&&host.parentNode)host.parentNode.insertBefore(box,host.nextSibling);else gBody.insertBefore(box,gBody.firstChild);
+      gmsg('Choose the customer from the list.','');
       return;
     }
     if(id==='cust'){
@@ -10216,7 +10238,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-12.2';
+  var HK_BUILD='2026-12-12.3';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
