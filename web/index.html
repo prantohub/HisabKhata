@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-12.4">
+<meta name="hk-build" content="2026-12-13.01">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -4272,6 +4272,7 @@ td.qa-n{font-weight:800;color:#b3122e}
       +'.ac{margin:6px 0 8px;line-height:1.9}.ac b{display:inline-block;width:120px;font-size:14px}.ac strong{font-size:16px}'
       +'table.lg{width:100%;border-collapse:collapse;border:1px solid #999}.lg th,.lg td{border:1px solid #999;padding:3px 5px;text-align:left;vertical-align:top}.lg th{font-weight:700}.lg .r{text-align:right}'
       +'.gt{display:flex;justify-content:flex-end;gap:0;border:1px solid #999;border-top:0;padding:6px 0 2px}.gt div{text-align:right;padding:0 6px;font-weight:700;font-size:14px}'
+      +'.lg tfoot{display:table-row-group}.lg tfoot td{border:0;padding:6px 5px 2px;font-weight:700;font-size:14px;text-align:right}.lg tfoot td.dbl span{display:inline-block;min-width:60px;border-bottom:3px double #111}.lg tfoot tr.cb td{font-size:15px;padding-top:4px}'
       +'.nt{color:#1a237e;font-size:11.5px;margin:6px 0 24px}table.cq{width:100%;border-collapse:collapse;border-top:2px solid #111;border-bottom:2px solid #111}.cq th{text-align:left;padding:5px;border-bottom:2px solid #111}.cq td{padding:3px 5px}'
       +'.ft{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;color:#777;font-size:12px}@page{size:A4;margin:10mm}@media print{.bar{display:none}body{padding:0}.pg{page-break-after:always;margin:0}}';
     return css;
@@ -4297,9 +4298,9 @@ td.qa-n{font-weight:800;color:#b3122e}
         +'<h2>'+(p.money==='bank'?'Bank Ledger':(p.money==='cash'?'Cash Ledger':'Debtors Ledger'))+'</h2><div class="per">'+per+'</div>'
         +(p.money?(function(){var L0=mdata('ledger').items.filter(function(x){return lc(x.name)===lc(p.n)})[0]||{};return '<div class="ac"><div><b>Accounts Name:</b> <strong>'+hx(p.n)+'</strong></div><div>'+hx([p.money==='bank'?'Bank group: '+(L0.bgroup||'Bank Accounts'):'Cash in Hand',L0.accno?'A/C No: '+L0.accno:'',L0.branch?'Branch: '+L0.branch:'',L0.acctype||'',L0.routing?'Routing: '+L0.routing:''].filter(Boolean).join(' · '))+'</div></div>'})():'')
         +(p.money?'':'<div class="ac"><div><b>Accounts Name:</b> <strong>'+hx(p.n)+'</strong></div>'+(cu.id?'<div><b></b> #'+cu.id+'</div>':'')+'<div><b></b> '+hx(cu.address||'')+(cu.mobile?' '+hx(cu.mobile):'')+'</div></div>')
-        +'<table class="lg"><thead><tr><th>Date</th><th>Type</th><th>Transaction Mode</th><th>Ref No.</th><th>Voucher No.</th>'+(hasN?'<th>Narration</th>':'')+'<th class="r">Debit</th><th class="r">Credit</th><th class="r">Balance</th></tr></thead><tbody>'+rows+'</tbody></table>'
-        +'<div class="gt"><div>Grand Total :</div><div style="min-width:110px;border-bottom:3px double #111">'+money2(p.gd)+'</div><div style="min-width:110px;border-bottom:3px double #111">'+money2(p.gc)+'</div><div style="min-width:120px"></div></div>'
-        +'<div class="gt" style="border-top:0"><div style="font-size:15px">Closing Balance :</div><div style="min-width:130px;border-bottom:3px double #111;font-size:15px">'+money2(p.close)+'</div></div>'
+        +'<table class="lg"><thead><tr><th>Date</th><th>Type</th><th>Transaction Mode</th><th>Ref No.</th><th>Voucher No.</th>'+(hasN?'<th>Narration</th>':'')+'<th class="r">Debit</th><th class="r">Credit</th><th class="r">Balance</th></tr></thead><tbody>'+rows+'</tbody>'
+        +'<tfoot><tr><td colspan="'+(hasN?6:5)+'">Grand Total :</td><td class="dbl"><span>'+money2(p.gd)+'</span></td><td class="dbl"><span>'+money2(p.gc)+'</span></td><td></td></tr>'
+        +'<tr class="cb"><td colspan="'+(hasN?8:7)+'">Closing Balance :</td><td class="dbl"><span>'+money2(p.close)+'</span></td></tr></tfoot></table>'
         +(p.money?'<div class="nt"><b>Note: '+(p.money==='bank'?'Bank':'Cash')+' Ledger.</b> [Debit = money in, Credit = money out; Balance is the money '+(p.money==='bank'?'in this bank account':'in hand')+']</div>':'<div class="nt"><b>Note: Customer Ledger.</b> [if Balance is positive (+) then Receivable for '+hx(cm.name||'')+']</div>')
         +'<table class="cq"><thead><tr><th>VoucherNo</th><th>Entry Date</th><th>Description</th><th>Type</th><th>Chq. Date</th><th>Cheque No</th><th class="r">Amount</th></tr></thead><tbody>'+cq+'</tbody></table>'
         +'<div class="ft"><span>Print Date &amp; Time : &nbsp;&nbsp;&nbsp;&nbsp;'+hx(pr)+'</span><span>Page 1 of 1</span></div></div>';
@@ -4562,9 +4563,9 @@ td.qa-n{font-weight:800;color:#b3122e}
           +'<div class="ct"><div><b>Phone :</b> '+hx(cm.phone||cm.mobile||'')+'</div><div><b>Email :</b> '+hx(cm.email||'')+'</div></div></div>'
           +'<h2>Cash Book</h2><div class="per">'+hx(per)+'</div>'
           +'<div class="ac"><div><b>Accounts Name:</b> <strong>Cash</strong></div></div>'
-          +'<table class="lg"><thead><tr><th>Date</th><th>Type</th><th>Transaction Mode</th><th>A/C Name</th><th>Narration</th><th>Ref No.</th><th>Voucher No</th><th class="r">Debit</th><th class="r">Credit</th><th class="r">Balance</th></tr></thead><tbody>'+tb+'</tbody></table>'
-          +'<div class="gt" style="border:0"><div>Grand Total :</div><div style="min-width:110px;border-bottom:3px double #111">'+money2(tr)+'</div><div style="min-width:110px;border-bottom:3px double #111">'+money2(tp)+'</div><div style="min-width:120px"></div></div>'
-          +'<div class="gt" style="border:0"><div style="font-size:15px">Closing Balance :</div><div style="min-width:130px;border-bottom:3px double #111;font-size:15px">'+money2(bal)+'</div></div>'
+          +'<table class="lg"><thead><tr><th>Date</th><th>Type</th><th>Transaction Mode</th><th>A/C Name</th><th>Narration</th><th>Ref No.</th><th>Voucher No</th><th class="r">Debit</th><th class="r">Credit</th><th class="r">Balance</th></tr></thead><tbody>'+tb+'</tbody>'
+          +'<tfoot><tr><td colspan="7">Grand Total :</td><td class="dbl"><span>'+money2(tr)+'</span></td><td class="dbl"><span>'+money2(tp)+'</span></td><td></td></tr>'
+          +'<tr class="cb"><td colspan="9">Closing Balance :</td><td class="dbl"><span>'+money2(bal)+'</span></td></tr></tfoot></table>'
           +'<div class="ft"><span>Print Date &amp; Time : &nbsp;&nbsp;&nbsp;&nbsp;'+hx(pr)+'</span><span>Page 1 of 1</span></div></div>';
         return '<!doctype html><html><head><meta charset="utf-8"><title>Cash Book</title><style>'+LGCSS()+'.lg td,.lg th{font-size:12px}</style></head><body>'+body
           +(auto?'<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>':'')+'</body></html>';
@@ -10248,7 +10249,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-12.4';
+  var HK_BUILD='2026-12-13.01';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
