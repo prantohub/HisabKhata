@@ -75,7 +75,7 @@ An accounting / ERP web app for shops and companies: sales, purchase, returns, s
 - **OAuth web client:**
   - JavaScript origins: `https://prantohub.github.io` and `https://hisabkhatabd.site.je`.
   - Redirect URIs: `https://prantohub.github.io/HisabKhata/` and `https://hisabkhatabd.site.je/`.
-- **Android OAuth client:** package `com.hisabkhata.app`, using the SHA-1 of the release signing key.
+- **Android OAuth client:** package `com.prantohub.hisabkhata` (it was `com.hisabkhata.app` before 2026-12-18; that name is taken on Uptodown), using the SHA-1 of the release signing key.
 - **Picker key website restrictions:** the two sites above, each with `/*`.
 
 ## 5. GitHub secrets (names only)

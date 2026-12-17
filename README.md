@@ -34,7 +34,7 @@ Google sign-in only works after you register the app with Google. This is free.
    - *Authorized JavaScript origins*: the address where the website is hosted, e.g. `https://hisabkhatabd.site.je` (and `https://prantohub.github.io`), plus `http://localhost:8000` if you test on your computer.
    - Copy the **Client ID**, which looks like `1234-abc.apps.googleusercontent.com`.
 7. **Clients › Create client › Android**.
-   - Package name: `com.hisabkhata.app`
+   - Package name: `com.prantohub.hisabkhata`
    - SHA-1 certificate fingerprint of the release key: `0C:92:82:6D:1B:62:C3:73:AC:28:5F:D9:B8:FC:A1:25:E2:74:8D:03`
    - (If you ever publish on Google Play with Play App Signing, add a second Android client with the SHA-1 from Play Console › App signing.)
 8. In GitHub, go to **Settings › Secrets and variables › Actions › Variables** and add `GOOGLE_CLIENT_ID` = the **Web** Client ID from step 6.
