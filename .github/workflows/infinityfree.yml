@@ -18,6 +18,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       FTP_SERVER: ${{ secrets.FTP_SERVER }}
     steps:
@@ -41,6 +42,9 @@ jobs:
           protocol: ftp
           local-dir: ./web/
           server-dir: /htdocs/
+          # InfinityFree's FTP is slow; the default 30 s made the 1 MB index.html
+          # upload fail with "Timeout (data socket)" on Dec 17.
+          timeout: 120000
       - name: Skipped
         if: env.FTP_SERVER == ''
         run: echo "::notice::FTP secrets are not set, so nothing was uploaded to InfinityFree."
