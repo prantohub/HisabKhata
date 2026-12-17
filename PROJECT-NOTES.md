@@ -3,7 +3,7 @@
 Read this first when you pick up the project in a new chat or a new Claude account.
 It says what exists, where it lives and how the parts fit. **No passwords or keys are in this file.**
 
-Owner: Pranto Rahman (GitHub `prantohub`). Reply to him in **Bangla** for technical and setup work.
+Owner: Pranto Rahman (GitHub `prantohub`). Support e-mail: dailyhisabkhata@gmail.com. Reply to him in **Bangla** for technical and setup work.
 
 ---
 
