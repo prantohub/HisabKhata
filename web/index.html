@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-19.02">
+<meta name="hk-build" content="2026-12-19.03">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -10429,7 +10429,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-19.02';
+  var HK_BUILD='2026-12-19.03';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -11415,7 +11415,14 @@ td.qa-n{font-weight:800;color:#b3122e}
     var f=ADM.fb;
     if(!f||!admSid()||$('app').hidden)return Promise.resolve();
     return admDb('users/'+f.uid).then(function(u){
-      if(u)admPublic().then(function(){admSaveBookPlan(u)});
+      admPublic().then(function(){
+        if(String(curUser)==='admin'){if(u){var r=admPlanOf(u);ADM.live={trialEnd:r.trialEnd,prem:r.prem,em:gdEmail(),at:Date.now()};admSaveBookPlan(u)}return}
+        /* staff: read the owner's plan from the server (the copy in the books is only for offline use) */
+        var bp=admBookPlan();if(!bp||!bp.uid)return;
+        return Promise.all([admDb('users/'+bp.uid+'/first'),admDb('users/'+bp.uid+'/adm')]).then(function(x){
+          var r=admPlanOf({first:x[0],adm:x[1]||{}});ADM.live={trialEnd:r.trialEnd,prem:r.prem,em:gdEmail(),at:Date.now()};
+        });
+      }).catch(function(){});
       var a=u&&u.adm;
       if(!a||$('app').hidden)return;
       var sid=admSid();
@@ -11433,7 +11440,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   /* logging out: close this device's session */
   function admLeave(){
     var sid=admSid();
-    admClose();ADM.isAdmin=false;ADM.users=null;ADMN.list=[];if(ADMN.banner)ADMN.banner.hidden=true;try{admHelpClose()}catch(e){}
+    admClose();ADM.isAdmin=false;ADM.users=null;ADM.live=null;ADMN.list=[];if(ADMN.banner)ADMN.banner.hidden=true;try{admHelpClose()}catch(e){}
     var b=$('admBtn');if(b)b.hidden=true;
     try{sessionStorage.removeItem('hk.adm.seen')}catch(e){}
     if(!sid)return;
@@ -12049,15 +12056,15 @@ td.qa-n{font-weight:800;color:#b3122e}
   /* the plan of the books that are open (works for staff too) */
   function admBookPlan(){var p=null;try{p=JSON.parse(localStorage.getItem('hisabkhata.plan')||'null')}catch(e){}return p}
   function admBookState(){
-    var p=admBookPlan(),now=Date.now();
+    var p=(ADM.live&&ADM.live.em===gdEmail())?ADM.live:admBookPlan(),now=Date.now();
     if(!p||!p.trialEnd)return {st:'trial',unknown:true};
     return {st:p.prem>now?'premium':p.trialEnd>now?'trial':'free',trialEnd:p.trialEnd,prem:p.prem};
   }
   /* owner's device: save this account's plan into the books (only when it changed) */
   function admSaveBookPlan(u){
     if(String(curUser)!=='admin'||!u)return;
-    var r=admPlanOf(u),o={trialEnd:r.trialEnd,prem:r.prem,em:gdEmail()},old=admBookPlan();
-    if(old&&old.trialEnd===o.trialEnd&&old.prem===o.prem&&old.em===o.em)return;
+    var r=admPlanOf(u),o={trialEnd:r.trialEnd,prem:r.prem,em:gdEmail(),uid:ADM.fb&&ADM.fb.uid||''},old=admBookPlan();
+    if(old&&old.trialEnd===o.trialEnd&&old.prem===o.prem&&old.em===o.em&&old.uid===o.uid)return;
     try{localStorage.setItem('hisabkhata.plan',JSON.stringify(o))}catch(e){}
   }
   function admFeatName(k){for(var i=0;i<ADM_FEATS.length;i++)if(ADM_FEATS[i][0]===k)return ADM_FEATS[i][1];return k}
@@ -12692,15 +12699,19 @@ td.qa-n{font-weight:800;color:#b3122e}
         var iv=crypto.getRandomValues(new Uint8Array(12));
         var plain=new TextEncoder().encode(JSON.stringify({e:em,t:r.t,x:r.sec||3000}));
         return Promise.all([crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,plain),crypto.subtle.exportKey('raw',kp.publicKey)]).then(function(a){
-          return fetch(QR.relay+'/qr/'+sid+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({c:qrB64(a[0]),iv:qrB64(iv),pk:qrB64(a[1]),t:{'.sv':'timestamp'}})});
+          return admAuth().then(function(f){return f.id},function(){return ''}).then(function(tk){
+            return fetch(QR.relay+'/qr/'+sid+'.json'+(tk?'?auth='+encodeURIComponent(tk):''),{method:'PUT',headers:{'Content-Type':'application/json'},
+              body:JSON.stringify({c:qrB64(a[0]),iv:qrB64(iv),pk:qrB64(a[1]),t:{'.sv':'timestamp'}})});
+          });
         });
       });
     }).then(function(res){
+      if(res&&(res.status===401||res.status===403)&&admPlanCfg().features.qr)throw 'plan';
       if(!res||!res.ok)throw 'relay';
       gmsg('Done. The computer is opening your books.','ok');
       try{if(window.HKAndroid&&HKAndroid.toast)HKAndroid.toast('Computer logged in as '+em)}catch(e){}
     }).catch(function(e){
+      if(e==='plan'){admPremSheet('qr');return}
       alert(e==='token'?'Google sign-in on this phone needs to be renewed. Tap the sync line at the bottom, then scan again.'
         :'The computer could not be reached. Check the internet and scan the code again (it changes every 2 minutes).');
     });
