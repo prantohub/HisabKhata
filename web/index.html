@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-19.05">
+<meta name="hk-build" content="2026-12-19.06">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -10432,7 +10432,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-19.05';
+  var HK_BUILD='2026-12-19.06';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -12047,7 +12047,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     ['hr','HR (employees, attendance, salary)',['HR>']],
     ['backup','Database backup',['Control Panel>Database Backup']]
   ];
-  function admPlanCfg(){var p=(ADMP.cfg&&ADMP.cfg.plan)||{};return {trialDays:p.trialDays!=null?Number(p.trialDays):365,price:Number(p.price)||0,periodDays:Number(p.periodDays)||365,bkash:p.bkash||'',nagad:p.nagad||'',features:p.features||{},launch:Number(p.launch)||ADM_LAUNCH}}
+  function admPlanCfg(){var p=(ADMP.cfg&&ADMP.cfg.plan)||{};return {trialDays:p.trialDays!=null?Number(p.trialDays):365,price:Number(p.price)||0,periodDays:Number(p.periodDays)||365,bkash:p.bkash||'',nagad:p.nagad||'',bkashType:p.bkashType||'Send Money',nagadType:p.nagadType||'Send Money',features:p.features||{},launch:Number(p.launch)||ADM_LAUNCH}}
   /* trial end / Premium end for a user record (admin side, and the owner's own device) */
   function admPlanOf(u){
     var c=admPlanCfg(),a=(u&&u.adm)||{},now=Date.now();
@@ -12095,13 +12095,15 @@ td.qa-n{font-weight:800;color:#b3122e}
     if(c.price){var pr=el('div','prem-price');pr.innerHTML='<b>৳'+admEsc(c.price.toLocaleString('en-IN'))+'</b><span>/ '+(c.periodDays===30?'month · মাস':c.periodDays===365?'year · বছর':c.periodDays+' days · দিন')+'</span>';b.appendChild(pr)}
     if(owner){
       var how=el('div','prem-how');
-      var pay=[];if(c.bkash)pay.push('bKash: <b>'+admEsc(c.bkash)+'</b>');if(c.nagad)pay.push('Nagad: <b>'+admEsc(c.nagad)+'</b>');
-      how.innerHTML=(pay.length?'<p>Send Money '+(c.price?'৳'+admEsc(c.price)+' ':'')+'to '+pay.join(' or ')+'.</p><p>তারপর নিচের বোতাম চেপে TrxID পাঠান। যাচাই করে Premium চালু করে দেওয়া হবে।</p>'
+      var amt=c.price?'৳'+admEsc(c.price)+' ':'',pay=[];
+      if(c.bkash)pay.push('<p>bKash <b>'+admEsc(c.bkashType)+'</b> '+amt+'→ <b>'+admEsc(c.bkash)+'</b></p>');
+      if(c.nagad)pay.push('<p>Nagad <b>'+admEsc(c.nagadType)+'</b> '+amt+'→ <b>'+admEsc(c.nagad)+'</b></p>');
+      how.innerHTML=(pay.length?pay.join('')+'<p>তারপর নিচে TrxID পাঠান। যাচাই করে Premium চালু করে দেওয়া হবে।</p>'
         :'<p>To get Premium, send us a message. · Premium নিতে আমাদের বার্তা পাঠান।</p>');
       b.appendChild(how);
       if(pay.length&&ADM.fb){
         /* payment form right here: method, sender number, TrxID → a "payment" support message */
-        var pf=el('form','prem-pay'),me=el('select','adm-q');[c.bkash?['bKash','bKash']:null,c.nagad?['Nagad','Nagad']:null].filter(Boolean).forEach(function(x){var o=el('option',null,x[1]);o.value=x[0];me.appendChild(o)});me.setAttribute('aria-label','Paid with');
+        var pf=el('form','prem-pay'),me=el('select','adm-q');[c.bkash?['bKash','bKash · '+c.bkashType]:null,c.nagad?['Nagad','Nagad · '+c.nagadType]:null].filter(Boolean).forEach(function(x){var o=el('option',null,x[1]);o.value=x[0];me.appendChild(o)});me.setAttribute('aria-label','Paid with');
         var fr=el('input','adm-q');fr.placeholder='Your number · যে নম্বর থেকে পাঠিয়েছেন';fr.inputMode='tel';fr.maxLength=20;fr.required=true;fr.setAttribute('aria-label','Sender number');
         var tx=el('input','adm-q');tx.placeholder='TrxID (e.g. 9AB1CD2EFG)';tx.maxLength=30;tx.required=true;tx.autocapitalize='characters';tx.setAttribute('aria-label','TrxID');
         var go=el('button','adm-btn prem-go','Send TrxID · TrxID পাঠান');go.type='submit';var pn=el('p','adm-note');
@@ -12112,7 +12114,7 @@ td.qa-n{font-weight:800;color:#b3122e}
           if(!/^[A-Z0-9]{6,30}$/.test(t1)){pn.textContent='Enter the TrxID from the bKash/Nagad message.';tx.focus();return}
           go.disabled=true;pn.textContent='Sending…';
           var d=admDevice(),now=Date.now(),co='';try{co=$('tCompany').value||''}catch(x){}
-          var text='Premium payment · ৳'+(c.price||0)+' · '+me.value+' · from '+n1+' · TrxID '+t1;
+          var text='Premium payment · ৳'+(c.price||0)+' · '+me.value+' '+(me.value==='bKash'?c.bkashType:c.nagadType)+' to '+(me.value==='bKash'?c.bkash:c.nagad)+' · from '+n1+' · TrxID '+t1;
           admDb('tickets/'+ADM.fb.uid+'/'+admId(),'PUT',{type:'payment',text:text,at:now,last:now,status:'open',email:gdEmail(),company:co,ver:d.ver,plat:d.plat+(d.os?' · '+d.os:''),trx:t1}).then(function(){
             pf.innerHTML='';pf.appendChild(el('p','prem-ok','✓ TrxID পাঠানো হয়েছে। যাচাই করে Premium চালু হলে 🔔-তে জানানো হবে।'));pf.appendChild(el('p','adm-note','Sent. You will get a message in the 🔔 bell when Premium is on.'));
             ADMH.tickets=null;if(admHelpIsOpen())admHelpPage();
@@ -12160,8 +12162,12 @@ td.qa-n{font-weight:800;color:#b3122e}
       fld('Free trial (days)',td,'365 = 1 year. Lowering it shortens the trial of everyone now on trial.');
       var pr=el('input','adm-q');pr.type='number';pr.min='0';pr.value=c.price||'';pr.placeholder='e.g. 1200';fld('Premium price (৳)',pr);
       var pd=el('select','adm-q');[[30,'Monthly (30 days)'],[365,'Yearly (365 days)'],[180,'6 months (180 days)']].forEach(function(x){var o=el('option',null,x[1]);o.value=x[0];if(x[0]===c.periodDays)o.selected=true;pd.appendChild(o)});fld('Premium period',pd);
-      var bk=el('input','adm-q');bk.value=c.bkash;bk.placeholder='01XXXXXXXXX';bk.inputMode='tel';fld('bKash number (for payment)',bk);
-      var ng=el('input','adm-q');ng.value=c.nagad;ng.placeholder='01XXXXXXXXX';ng.inputMode='tel';fld('Nagad number (for payment)',ng);
+      var PT=['Send Money','Payment','Cash Out'];
+      function ptSel(v){var x=el('select','adm-q');PT.forEach(function(t){var o=el('option',null,t);o.value=t;if(t===v)o.selected=true;x.appendChild(o)});return x}
+      var bk=el('input','adm-q');bk.value=c.bkash;bk.placeholder='01XXXXXXXXX';bk.inputMode='tel';fld('bKash number (empty = not used)',bk);
+      var bt=ptSel(c.bkashType);fld('bKash: how users pay',bt,'Send Money for a personal number, Payment for a merchant number, Cash Out for an agent number.');
+      var ng=el('input','adm-q');ng.value=c.nagad;ng.placeholder='01XXXXXXXXX';ng.inputMode='tel';fld('Nagad number (empty = not used)',ng);
+      var nty=ptSel(c.nagadType);fld('Nagad: how users pay',nty);
       sc.appendChild(f);
       sc.appendChild(el('h3',null,'Premium features'));
       sc.appendChild(el('p','adm-note','Ticked features need Premium after the free trial. Untick to open them for everyone.'));
@@ -12173,7 +12179,7 @@ td.qa-n{font-weight:800;color:#b3122e}
         var tdv=Math.round(Number(td.value));if(!(tdv>=0&&tdv<=3650)){nt.textContent='Trial days must be 0 to 3650.';td.focus();return}
         if(tdv<c.trialDays&&!confirm('Shorten the free trial to '+tdv+' days?\n\nUsers whose trial is now older than that move to the Free plan.'))return;
         var feats={};Object.keys(boxes).forEach(function(k){if(boxes[k].checked)feats[k]=true});
-        var p={trialDays:tdv,price:Math.max(0,Number(pr.value)||0),periodDays:Number(pd.value),bkash:bk.value.trim(),nagad:ng.value.trim(),features:feats,launch:c.launch};
+        var p={trialDays:tdv,price:Math.max(0,Number(pr.value)||0),periodDays:Number(pd.value),bkash:bk.value.trim(),nagad:ng.value.trim(),bkashType:bt.value,nagadType:nty.value,features:feats,launch:c.launch};
         sb.disabled=true;nt.textContent='Saving…';
         admDb('config/public/plan','PUT',p).then(function(){sb.disabled=false;ADMP.cfg=null;nt.textContent='Saved '+admTime(Date.now());admPublic(true)},function(er){sb.disabled=false;nt.textContent='Could not save: '+(er&&er.message||er)});
       };
