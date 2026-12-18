@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-19.04">
+<meta name="hk-build" content="2026-12-19.05">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1633,6 +1633,9 @@ td.qa-n{font-weight:800;color:#b3122e}
 .prem-ck{display:flex;align-items:center;gap:8px;font-size:14.5px;padding:6px 0;cursor:pointer}
 .prem-ck input{width:18px;height:18px;accent-color:#e9402f}
 .prem-days{width:90px;min-width:0;flex:none}
+.prem-pay{display:flex;flex-direction:column;gap:8px;margin-top:6px;text-align:left}
+.prem-pay .adm-q{min-width:0;width:100%;box-sizing:border-box}
+.prem-ok{font-weight:700;color:#16794a;margin:6px 0 0;text-align:center}
 </style>
 </head>
 <body>
@@ -10429,7 +10432,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-19.04';
+  var HK_BUILD='2026-12-19.05';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -12085,9 +12088,10 @@ td.qa-n{font-weight:800;color:#b3122e}
   function admPremSheet(f){
     var c=admPlanCfg(),s=admBookState(),owner=String(curUser)==='admin';
     var bg=el('div','prem-bg'),b=el('div','prem');b.setAttribute('role','dialog');b.setAttribute('aria-label','Premium feature');bg.appendChild(b);
-    b.innerHTML='<div class="prem-crown" aria-hidden="true">👑</div><h2>Premium feature</h2>';
-    b.appendChild(el('p','prem-f',admFeatName(f)+' is part of Hisab Khata Premium.'));
-    b.appendChild(el('p','prem-bn',admFeatName(f)+' প্রিমিয়াম ফিচার।'+(s.trialEnd?' আপনার ফ্রি ট্রায়াল শেষ হয়েছে '+admDate(s.trialEnd)+'।':'')));
+    b.innerHTML='<div class="prem-crown" aria-hidden="true">👑</div><h2>'+(f?'Premium feature':'Hisab Khata Premium')+'</h2>';
+    if(f)b.appendChild(el('p','prem-f',admFeatName(f)+' is part of Hisab Khata Premium.'));
+    var ended=s.trialEnd&&s.trialEnd<=Date.now();
+    b.appendChild(el('p','prem-bn',(f?admFeatName(f)+' প্রিমিয়াম ফিচার। ':'')+(s.trialEnd?(ended?'আপনার ফ্রি ট্রায়াল শেষ হয়েছে '+admDate(s.trialEnd)+'।':'ফ্রি ট্রায়াল চলবে '+admTime(s.trialEnd)+' পর্যন্ত।'):'')));
     if(c.price){var pr=el('div','prem-price');pr.innerHTML='<b>৳'+admEsc(c.price.toLocaleString('en-IN'))+'</b><span>/ '+(c.periodDays===30?'month · মাস':c.periodDays===365?'year · বছর':c.periodDays+' days · দিন')+'</span>';b.appendChild(pr)}
     if(owner){
       var how=el('div','prem-how');
@@ -12095,8 +12099,30 @@ td.qa-n{font-weight:800;color:#b3122e}
       how.innerHTML=(pay.length?'<p>Send Money '+(c.price?'৳'+admEsc(c.price)+' ':'')+'to '+pay.join(' or ')+'.</p><p>তারপর নিচের বোতাম চেপে TrxID পাঠান। যাচাই করে Premium চালু করে দেওয়া হবে।</p>'
         :'<p>To get Premium, send us a message. · Premium নিতে আমাদের বার্তা পাঠান।</p>');
       b.appendChild(how);
-      var go=el('button','adm-btn prem-go',pay.length?'Send TrxID · TrxID পাঠান':'Message us · বার্তা পাঠান');go.type='button';
-      go.onclick=function(){bg.remove();admHelpOpen('payment')};b.appendChild(go);
+      if(pay.length&&ADM.fb){
+        /* payment form right here: method, sender number, TrxID → a "payment" support message */
+        var pf=el('form','prem-pay'),me=el('select','adm-q');[c.bkash?['bKash','bKash']:null,c.nagad?['Nagad','Nagad']:null].filter(Boolean).forEach(function(x){var o=el('option',null,x[1]);o.value=x[0];me.appendChild(o)});me.setAttribute('aria-label','Paid with');
+        var fr=el('input','adm-q');fr.placeholder='Your number · যে নম্বর থেকে পাঠিয়েছেন';fr.inputMode='tel';fr.maxLength=20;fr.required=true;fr.setAttribute('aria-label','Sender number');
+        var tx=el('input','adm-q');tx.placeholder='TrxID (e.g. 9AB1CD2EFG)';tx.maxLength=30;tx.required=true;tx.autocapitalize='characters';tx.setAttribute('aria-label','TrxID');
+        var go=el('button','adm-btn prem-go','Send TrxID · TrxID পাঠান');go.type='submit';var pn=el('p','adm-note');
+        [me,fr,tx,go,pn].forEach(function(x){pf.appendChild(x)});b.appendChild(pf);
+        pf.onsubmit=function(e){
+          e.preventDefault();var t1=tx.value.trim().toUpperCase(),n1=fr.value.trim();
+          if(!/^[0-9+\-\s]{6,20}$/.test(n1)){pn.textContent='Enter the number you sent money from.';fr.focus();return}
+          if(!/^[A-Z0-9]{6,30}$/.test(t1)){pn.textContent='Enter the TrxID from the bKash/Nagad message.';tx.focus();return}
+          go.disabled=true;pn.textContent='Sending…';
+          var d=admDevice(),now=Date.now(),co='';try{co=$('tCompany').value||''}catch(x){}
+          var text='Premium payment · ৳'+(c.price||0)+' · '+me.value+' · from '+n1+' · TrxID '+t1;
+          admDb('tickets/'+ADM.fb.uid+'/'+admId(),'PUT',{type:'payment',text:text,at:now,last:now,status:'open',email:gdEmail(),company:co,ver:d.ver,plat:d.plat+(d.os?' · '+d.os:''),trx:t1}).then(function(){
+            pf.innerHTML='';pf.appendChild(el('p','prem-ok','✓ TrxID পাঠানো হয়েছে। যাচাই করে Premium চালু হলে 🔔-তে জানানো হবে।'));pf.appendChild(el('p','adm-note','Sent. You will get a message in the 🔔 bell when Premium is on.'));
+            ADMH.tickets=null;if(admHelpIsOpen())admHelpPage();
+          },function(er){go.disabled=false;pn.textContent='Could not send ('+(er&&er.message||er)+'). Check the internet and try again.'});
+        };
+      }else{
+        var go2=el('button','adm-btn prem-go','Message us · বার্তা পাঠান');go2.type='button';
+        go2.onclick=function(){bg.remove();admHelpOpen('payment')};b.appendChild(go2);
+        if(pay.length&&!ADM.fb)b.appendChild(el('p','adm-note','Sign in with Google to send the TrxID, or write to '+ADM.owner+'.'));
+      }
     }else b.appendChild(el('p','prem-how','Ask the owner of these books to get Premium. · প্রিমিয়াম নিতে খাতার মালিককে বলুন।'));
     var x=el('button','prem-x','Close · বন্ধ');x.type='button';x.onclick=function(){bg.remove()};b.appendChild(x);
     bg.onclick=function(e){if(e.target===bg)bg.remove()};
@@ -12113,7 +12139,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     c.appendChild(el('p','prem-line',line));
     var cf=admPlanCfg(),lk=ADM_FEATS.filter(function(f){return cf.features[f[0]]}).map(function(f){return f[1]});
     if(lk.length)c.appendChild(el('p','adm-note','Premium features: '+lk.join(', ')+'.'));
-    if(s.st!=='premium'&&String(curUser)==='admin'&&lk.length){var b=el('button','adm-btn small','Get Premium');b.type='button';b.onclick=function(){admPremSheet(lk.length?ADM_FEATS.filter(function(f){return cf.features[f[0]]})[0][0]:'')};c.appendChild(b)}
+    if(s.st!=='premium'&&String(curUser)==='admin'&&lk.length){var b=el('button','adm-btn small','👑 Get Premium');b.type='button';b.onclick=function(){admPremSheet('')};c.appendChild(b)}
     m.insertBefore(c,m.firstChild);
   }
 
