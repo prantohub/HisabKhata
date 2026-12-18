@@ -826,6 +826,16 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public void pullDone() { runOnUiThread(() -> { web.removeCallbacks(pullStop); pullStop.run(); }); }
 
+        /** Firebase sign-in of this user, so the background check can also show messages sent to them. Empty = signed out. */
+        @JavascriptInterface
+        public void setFirebase(String refreshToken, String uid, String apiKey) {
+            getSharedPreferences("hk_notice", MODE_PRIVATE).edit()
+                    .putString("rt", refreshToken == null ? "" : refreshToken)
+                    .putString("uid", uid == null ? "" : uid)
+                    .putString("key", apiKey == null ? "" : apiKey)
+                    .apply();
+        }
+
         @JavascriptInterface
         public void toast(String msg) {
             runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show());

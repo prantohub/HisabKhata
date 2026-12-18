@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-19.07">
+<meta name="hk-build" content="2026-12-19.08">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -10432,7 +10432,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-19.07';
+  var HK_BUILD='2026-12-19.08';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -11411,7 +11411,7 @@ td.qa-n{font-weight:800;color:#b3122e}
         if(r[2]==null)admDb('users/'+f.uid+'/first','PUT',now).catch(function(){});
         return admCheck();
       });
-    }).catch(function(e){ADM.err=String(e&&e.message||e);try{console.warn('[Hisab Khata] admin:',ADM.err)}catch(x){}}).then(function(){if(!$('app').hidden){admRole();admNtcLoad()}});
+    }).catch(function(e){ADM.err=String(e&&e.message||e);try{console.warn('[Hisab Khata] admin:',ADM.err)}catch(x){}}).then(function(){if(!$('app').hidden){admRole();admNtcLoad();admStream()}});
   }
   /* blocked Gmail, or this device signed out from the Admin panel */
   function admCheck(){
@@ -11443,7 +11443,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   /* logging out: close this device's session */
   function admLeave(){
     var sid=admSid();
-    admClose();ADM.isAdmin=false;ADM.users=null;ADM.live=null;ADM.liveSrc=null;ADMN.list=[];if(ADMN.banner)ADMN.banner.hidden=true;try{admHelpClose()}catch(e){}
+    admClose();ADM.isAdmin=false;ADM.users=null;ADM.live=null;ADM.liveSrc=null;try{admStreamStop();if(window.HKAndroid&&HKAndroid.setFirebase)HKAndroid.setFirebase('','','')}catch(e){}ADMN.list=[];if(ADMN.banner)ADMN.banner.hidden=true;try{admHelpClose()}catch(e){}
     var b=$('admBtn');if(b)b.hidden=true;
     try{sessionStorage.removeItem('hk.adm.seen')}catch(e){}
     if(!sid)return;
@@ -11790,6 +11790,41 @@ td.qa-n{font-weight:800;color:#b3122e}
     box.insertBefore(wrap,box.children[1]||null);
     admNtcMarkSeen();
   }
+
+
+  /* ----- live updates while the app is open: messages, Premium, block / sign-out ----- */
+  var ADMS={es:[],t:null,n:0};
+  function admStreamStop(){ADMS.es.forEach(function(e){try{e.close()}catch(x){}});ADMS.es=[];clearTimeout(ADMS.t)}
+  function admStream(){
+    admStreamStop();
+    if(!admOn()||!window.EventSource||$('app').hidden||!ADM.fb)return;
+    admAuth().then(function(f){
+      if($('app').hidden)return;
+      try{if(window.HKAndroid&&HKAndroid.setFirebase)HKAndroid.setFirebase(f.rt||'',f.uid,ADM.key)}catch(e){}
+      var q='&orderBy=%22%24key%22&limitToLast=1',a='?auth='+encodeURIComponent(f.id);
+      var timers={};
+      function on(path,fn){
+        var es;try{es=new EventSource(ADM.db+'/'+path+'.json'+a+(path.indexOf('notices')===0?q:''))}catch(e){return}
+        var first=true;
+        var h=function(){if(first){first=false;return}clearTimeout(timers[path]);timers[path]=setTimeout(fn,400)};
+        es.addEventListener('put',h);es.addEventListener('patch',h);
+        es.addEventListener('auth_revoked',function(){admStreamRetry(1000)});
+        es.addEventListener('cancel',function(){try{es.close()}catch(e){}});
+        es.onerror=function(){if(es.readyState===2)admStreamRetry(15000)};
+        ADMS.es.push(es);
+      }
+      on('notices/all',admNtcLoad);
+      on('notices/u/'+f.uid,admNtcLoad);
+      on('users/'+f.uid+'/adm',function(){admCheck()});
+      ADMS.n=0;
+    },function(){admStreamRetry(30000)});
+  }
+  function admStreamRetry(ms){
+    admStreamStop();if($('app').hidden||ADMS.n>20)return;ADMS.n++;
+    ADMS.t=setTimeout(function(){if(ADM.fb)ADM.fb.exp=Math.min(ADM.fb.exp,Date.now()+30000);admStream()},ms);
+  }
+  /* a fresh Firebase token every 50 minutes keeps the live connection open */
+  setInterval(function(){if(ADMS.es.length&&!$('app').hidden){if(ADM.fb)ADM.fb.exp=0;admStream()}},50*60000);
 
   /* ----- Help & Support (users) ----- */
   var ADMH={box:null,tickets:null};
