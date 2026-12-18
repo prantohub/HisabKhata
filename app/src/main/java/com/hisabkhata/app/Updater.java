@@ -105,12 +105,12 @@ final class Updater {
         });
     }
 
-    private static final class Release {
+    static final class Release {
         int versionCode;
         String name, url, notes;
     }
 
-    private Release fetchLatest() throws Exception {
+    private static Release fetchLatest() throws Exception {
         URL u = new URL("https://api.github.com/repos/" + BuildConfig.UPDATE_REPO + "/releases/latest");
         HttpURLConnection c = (HttpURLConnection) u.openConnection();
         c.setConnectTimeout(15000);
@@ -140,7 +140,7 @@ final class Updater {
 
     /** Fallback when the GitHub API refuses (it allows only 60 checks an hour per network):
      *  github.com/<repo>/releases/latest redirects to .../releases/tag/v1.0.N, which needs no API. */
-    private Release fetchLatestByRedirect() throws Exception {
+    private static Release fetchLatestByRedirect() throws Exception {
         URL u = new URL("https://github.com/" + BuildConfig.UPDATE_REPO + "/releases/latest");
         HttpURLConnection c = (HttpURLConnection) u.openConnection();
         c.setInstanceFollowRedirects(false);
@@ -167,6 +167,14 @@ final class Updater {
         } finally {
             c.disconnect();
         }
+    }
+
+    /** Newest release on GitHub, or null (no internet). Used by the background update check too. */
+    static Release latest() {
+        Release r = null;
+        try { r = fetchLatest(); } catch (Exception ignored) { }
+        if (r == null) try { r = fetchLatestByRedirect(); } catch (Exception ignored) { }
+        return r;
     }
 
     private static String read(InputStream in) throws Exception {

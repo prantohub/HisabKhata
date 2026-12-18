@@ -10603,6 +10603,23 @@ td.qa-n{font-weight:800;color:#b3122e}
     if(need&&gdEmail()&&!gdIsAndroid()&&qrRenew())return;
     gdSyncClickGoogle();
   }
+  /* Android app: pull down on the page to sync with Google Drive and refresh what is on screen */
+  window.hkPullRefresh=function(){
+    var done=function(){try{if(window.HKAndroid&&HKAndroid.pullDone)HKAndroid.pullDone()}catch(e){}};
+    if($('app').hidden){location.reload();return}
+    syncSay('Syncing…');
+    var p=(SYNC.key&&lsGet('hisabkhata.dirty')==='1')?pushNow(false):Promise.resolve(null);
+    p.then(function(){
+      SYNC.lastGet=0;SYNC.busy=false;
+      try{syncPoll()}catch(e){}
+      setTimeout(function(){
+        try{if(!curKey&&!$('grid').hidden)showDashboard()}catch(e){}
+        if(!SYNC.key)syncSay('Refreshed.');
+        else syncSay('Up to date · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
+        done();
+      },1200);
+    },function(){done()});
+  };
   function gdSyncClickGoogle(){
     if(!gdEmail()){syncSay('Not connected to Google Drive. Log out, then use "Sign in with Google".',true);return}
     var need=!(GD.tok&&Date.now()<GD.exp)||api.why==='gauth'||api.why==='gwrong';

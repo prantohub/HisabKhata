@@ -149,3 +149,21 @@
     return w;
   };
 })();
+
+/* pull to refresh: allowed only at the top of the page and not inside a scrolled list, menu or dialog */
+(function () {
+  if (!window.HKAndroid || !HKAndroid.setPull) return;
+  function scrolledInside(el) {
+    for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+      if (el.id === 'nav' || el.getAttribute && el.getAttribute('role') === 'dialog') return true;
+      var oy = getComputedStyle(el).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 2 && el.scrollTop > 0) return true;
+    }
+    return false;
+  }
+  function navOpen() { var n = document.getElementById('nav'); return !!(n && n.classList.contains('m-open')); }
+  document.addEventListener('touchstart', function (e) {
+    var ok = (window.scrollY || document.documentElement.scrollTop || 0) <= 0 && !navOpen() && !scrolledInside(e.target);
+    try { HKAndroid.setPull(ok); } catch (x) {}
+  }, { passive: true, capture: true });
+})();

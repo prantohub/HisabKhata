@@ -24,6 +24,7 @@ import android.util.Base64;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
@@ -62,6 +63,7 @@ import androidx.credentials.exceptions.NoCredentialException;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
@@ -104,6 +106,10 @@ import java.util.Locale;
  * tokens, report/invoice pop-ups, printing and Save as PDF, downloads, file uploads, camera and location.
  */
 public class MainActivity extends AppCompatActivity {
+    private ActivityResultLauncher<String> notifLauncher;
+    private SwipeRefreshLayout swipe;
+    private volatile boolean pullOk = true;
+    private final Runnable pullStop = () -> { if (swipe != null) swipe.setRefreshing(false); };
 
     /** The bundled web files are served from this (virtual, on-device) https address. */
     private static final String ASSET_HOST = "appassets.androidplatform.net";
@@ -160,6 +166,7 @@ public class MainActivity extends AppCompatActivity {
             fileCallback.onReceiveValue(result);
             fileCallback = null;
         });
+        notifLauncher = registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> { });
         permLauncher = registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), res -> {
             boolean ok = !res.isEmpty() && !res.containsValue(false);
             Runnable g = permGranted, d = permDenied;
@@ -204,6 +211,9 @@ public class MainActivity extends AppCompatActivity {
         buildUi();
         updater = new Updater(this);
         updater.onStart();
+        UpdateWorker.schedule(this);
+        askNotificationPermission();
+        if (getIntent() != null && getIntent().getBooleanExtra(UpdateWorker.EXTRA_UPDATE, false)) updater.check(true);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { goBack(); }
@@ -212,6 +222,23 @@ public class MainActivity extends AppCompatActivity {
         siteOrigin = "https://" + ASSET_HOST;
         installStartScript();
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(START_URL);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null && intent.getBooleanExtra(UpdateWorker.EXTRA_UPDATE, false) && updater != null) updater.check(true);
+    }
+
+    /** Android 13+: ask once so update notifications can be shown. */
+    private void askNotificationPermission() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        if (ContextCompat.checkSelfPermission(this, "android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED) return;
+        android.content.SharedPreferences sp = getSharedPreferences("hk_update", MODE_PRIVATE);
+        if (sp.getBoolean("asked_notif", false)) return;
+        sp.edit().putBoolean("asked_notif", true).apply();
+        try { notifLauncher.launch("android.permission.POST_NOTIFICATIONS"); } catch (Exception ignored) { }
     }
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
@@ -250,7 +277,17 @@ public class MainActivity extends AppCompatActivity {
         web = new WebView(this);
         web.setBackgroundColor(Color.WHITE);
         setupWebView(web, false);
-        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        swipe = new SwipeRefreshLayout(this);
+        swipe.setColorSchemeColors(brand, 0xFFF5A623);
+        swipe.addView(web, new ViewGroup.LayoutParams(-1, -1));
+        // only when the page is at the very top and the finger is not inside a scrolled list or menu
+        swipe.setOnChildScrollUpCallback((parent, child) -> web.getScrollY() > 0 || !pullOk);
+        swipe.setOnRefreshListener(() -> {
+            web.evaluateJavascript("window.hkPullRefresh?hkPullRefresh():location.reload()", null);
+            web.removeCallbacks(pullStop);
+            web.postDelayed(pullStop, 10000);
+        });
+        root.addView(swipe, new FrameLayout.LayoutParams(-1, -1));
 
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
@@ -677,6 +714,14 @@ public class MainActivity extends AppCompatActivity {
                 runOnUiThread(() -> Toast.makeText(MainActivity.this, "Could not prepare the PDF: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
         }
+
+        /** The page says whether a pull down may refresh (false inside scrolled lists, menus and dialogs). */
+        @JavascriptInterface
+        public void setPull(boolean ok) { pullOk = ok; }
+
+        /** The page finished a pull-to-refresh sync. */
+        @JavascriptInterface
+        public void pullDone() { runOnUiThread(() -> { web.removeCallbacks(pullStop); pullStop.run(); }); }
 
         @JavascriptInterface
         public void toast(String msg) {
