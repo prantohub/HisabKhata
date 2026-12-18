@@ -108,6 +108,8 @@ import java.util.Locale;
 public class MainActivity extends AppCompatActivity {
     private ActivityResultLauncher<String> notifLauncher;
     private SwipeRefreshLayout swipe;
+    private View splash;
+    private long splashAt;
     private volatile boolean pullOk = true;
     private final Runnable pullStop = () -> { if (swipe != null) swipe.setRefreshing(false); };
 
@@ -221,6 +223,7 @@ public class MainActivity extends AppCompatActivity {
 
         siteOrigin = "https://" + ASSET_HOST;
         installStartScript();
+        if (savedInstanceState == null) showSplash();
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(START_URL);
     }
 
@@ -239,6 +242,104 @@ public class MainActivity extends AppCompatActivity {
         if (sp.getBoolean("asked_notif", false)) return;
         sp.edit().putBoolean("asked_notif", true).apply();
         try { notifLauncher.launch("android.permission.POST_NOTIFICATIONS"); } catch (Exception ignored) { }
+    }
+
+    // ------------------------------------------------------------------ splash screen
+    /** Full-screen splash: 3D icon on the red–orange gradient, name and tagline. Gone when the page has loaded. */
+    private void showSplash() {
+        android.widget.FrameLayout box = new android.widget.FrameLayout(this);
+        box.setBackgroundResource(R.drawable.splash_bg);
+        box.setClickable(true);
+
+        android.widget.LinearLayout col = new android.widget.LinearLayout(this);
+        col.setOrientation(android.widget.LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER_HORIZONTAL);
+
+        android.widget.ImageView icon = new android.widget.ImageView(this);
+        icon.setImageResource(R.drawable.splash_icon);
+        icon.setContentDescription("Hisab Khata");
+        col.addView(icon, new android.widget.LinearLayout.LayoutParams(dp(220), dp(220)));
+
+        android.widget.TextView name = new android.widget.TextView(this);
+        android.text.SpannableString sp = new android.text.SpannableString("Hisab Khata");
+        sp.setSpan(new android.text.style.ForegroundColorSpan(0xFFFFD278), 6, 11, 0);
+        name.setText(sp);
+        name.setTextColor(Color.WHITE);
+        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 36);
+        name.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+        name.setGravity(Gravity.CENTER);
+        name.setShadowLayer(dp(6), 0, dp(2), 0x55600010);
+        android.widget.LinearLayout.LayoutParams np = new android.widget.LinearLayout.LayoutParams(-2, -2);
+        np.topMargin = dp(6);
+        col.addView(name, np);
+
+        android.widget.TextView tag = new android.widget.TextView(this);
+        tag.setText("Smart Accounting. Easy Business.");
+        tag.setTextColor(0xFFFFECE4);
+        tag.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        tag.setGravity(Gravity.CENTER);
+        tag.setLetterSpacing(0.02f);
+        android.widget.LinearLayout.LayoutParams tp = new android.widget.LinearLayout.LayoutParams(-2, -2);
+        tp.topMargin = dp(8);
+        col.addView(tag, tp);
+
+        android.widget.LinearLayout dots = new android.widget.LinearLayout(this);
+        dots.setGravity(Gravity.CENTER);
+        for (int i = 0; i < 3; i++) {
+            View d = new View(this);
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+            g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            g.setColor(Color.WHITE);
+            d.setBackground(g);
+            android.widget.LinearLayout.LayoutParams dlp = new android.widget.LinearLayout.LayoutParams(dp(8), dp(8));
+            dlp.setMargins(dp(5), 0, dp(5), 0);
+            dots.addView(d, dlp);
+            android.animation.ObjectAnimator a = android.animation.ObjectAnimator.ofFloat(d, "alpha", 1f, 0.25f);
+            a.setDuration(520);
+            a.setStartDelay(i * 170L);
+            a.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+            a.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+            a.start();
+        }
+        android.widget.LinearLayout.LayoutParams dp2 = new android.widget.LinearLayout.LayoutParams(-2, -2);
+        dp2.topMargin = dp(34);
+        col.addView(dots, dp2);
+
+        box.addView(col, new android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+
+        android.widget.TextView by = new android.widget.TextView(this);
+        by.setText("by PrantoHub");
+        by.setTextColor(0xFFFFE1D7);
+        by.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        android.widget.FrameLayout.LayoutParams bp = new android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        bp.bottomMargin = dp(48);
+        box.addView(by, bp);
+
+        // gentle entrance: the icon rises and settles, the words fade in
+        icon.setScaleX(0.82f); icon.setScaleY(0.82f); icon.setAlpha(0f);
+        icon.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(650)
+                .setInterpolator(new android.view.animation.OvershootInterpolator(1.4f)).start();
+        name.setAlpha(0f); name.setTranslationY(dp(12));
+        name.animate().alpha(1f).translationY(0).setStartDelay(250).setDuration(450).start();
+        tag.setAlpha(0f);
+        tag.animate().alpha(1f).setStartDelay(450).setDuration(450).start();
+
+        ((ViewGroup) getWindow().getDecorView()).addView(box, new ViewGroup.LayoutParams(-1, -1));
+        splash = box;
+        splashAt = System.currentTimeMillis();
+        root.postDelayed(this::hideSplash, 8000);   // never stay longer than this
+    }
+
+    private void hideSplash() {
+        final View s = splash;
+        if (s == null) return;
+        long wait = 1400 - (System.currentTimeMillis() - splashAt);   // show it long enough to be seen
+        if (wait > 0) { root.postDelayed(this::hideSplash, wait); return; }
+        splash = null;
+        s.animate().alpha(0f).setDuration(350).withEndAction(() -> {
+            ViewGroup p = (ViewGroup) s.getParent();
+            if (p != null) p.removeView(s);
+        }).start();
     }
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
@@ -422,6 +523,7 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public void onPageFinished(WebView view, String url) {
             if (view == web) {
+                hideSplash();
                 progress.setVisibility(View.GONE);
                 if (!mainError) errorView.setVisibility(View.GONE);
                 if (!startScriptInstalled && pageTrusted) view.evaluateJavascript(bridgeJs, null);

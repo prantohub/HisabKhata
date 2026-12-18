@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Premium red–orange splash background -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="linear" android:angle="270"
+                android:startColor="#FF7A45" android:centerColor="#E9402F" android:endColor="#960E28" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:gradientRadius="70%p"
+                android:centerX="0.2" android:centerY="0.08"
+                android:startColor="#40FFDCAA" android:endColor="#00FFDCAA" />
+        </shape>
+    </item>
+</layer-list>
