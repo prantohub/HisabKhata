@@ -1,9 +1,12 @@
 {
   "rules": {
+    ".read": false,
+    ".write": false,
     "qr": {
       "$sid": {
-        ".read": true,
-        ".write": true
+        ".read": "$sid.length >= 32",
+        ".write": "$sid.length >= 32 && (!data.exists() || !newData.exists())",
+        ".validate": "!newData.exists() || (newData.hasChildren(['c','iv','pk','t']) && newData.child('c').isString() && newData.child('c').val().length < 8000 && newData.child('t').val() <= now + 60000)"
       }
     },
     "admins": {
@@ -17,19 +20,48 @@
       ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'dailyhisabkhata@gmail.com' || root.child('admins').child(auth.token.email.replace('.', ',')).exists())",
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",
-        "email": { ".write": "auth != null && auth.uid == $uid", ".validate": "newData.val() == auth.token.email" },
-        "first": { ".write": "auth != null && auth.uid == $uid && !data.exists()", ".validate": "newData.isNumber()" },
-        "last": { ".write": "auth != null && auth.uid == $uid", ".validate": "newData.isNumber()" },
-        "company": { ".write": "auth != null && auth.uid == $uid", ".validate": "newData.isString() && newData.val().length <= 120" },
-        "login": { ".write": "auth != null && auth.uid == $uid", ".validate": "newData.isString() && newData.val().length <= 60" },
-        "plat": { ".write": "auth != null && auth.uid == $uid", ".validate": "newData.isString() && newData.val().length <= 60" },
-        "dev": { ".write": "auth != null && auth.uid == $uid", ".validate": "newData.isString() && newData.val().length <= 80" },
-        "os": { ".write": "auth != null && auth.uid == $uid", ".validate": "newData.isString() && newData.val().length <= 40" },
-        "ver": { ".write": "auth != null && auth.uid == $uid", ".validate": "newData.isString() && newData.val().length <= 40" },
+        "email": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "newData.val() == auth.token.email"
+        },
+        "first": {
+          ".write": "auth != null && auth.uid == $uid && !data.exists()",
+          ".validate": "newData.isNumber()"
+        },
+        "last": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "newData.isNumber()"
+        },
+        "company": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "login": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "plat": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "dev": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "os": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "ver": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
         "adm": {
           ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'dailyhisabkhata@gmail.com' || root.child('admins').child(auth.token.email.replace('.', ',')).exists())"
         },
-        "$other": { ".validate": false }
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "sessions": {
