@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-19.03">
+<meta name="hk-build" content="2026-12-19.04">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -10429,7 +10429,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-19.03';
+  var HK_BUILD='2026-12-19.04';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -11415,12 +11415,12 @@ td.qa-n{font-weight:800;color:#b3122e}
     var f=ADM.fb;
     if(!f||!admSid()||$('app').hidden)return Promise.resolve();
     return admDb('users/'+f.uid).then(function(u){
-      admPublic().then(function(){
-        if(String(curUser)==='admin'){if(u){var r=admPlanOf(u);ADM.live={trialEnd:r.trialEnd,prem:r.prem,em:gdEmail(),at:Date.now()};admSaveBookPlan(u)}return}
+      admPublic(true).then(function(){
+        if(String(curUser)==='admin'){if(u){ADM.liveSrc={u:u,em:gdEmail(),own:true};admLiveCalc()}return}
         /* staff: read the owner's plan from the server (the copy in the books is only for offline use) */
         var bp=admBookPlan();if(!bp||!bp.uid)return;
         return Promise.all([admDb('users/'+bp.uid+'/first'),admDb('users/'+bp.uid+'/adm')]).then(function(x){
-          var r=admPlanOf({first:x[0],adm:x[1]||{}});ADM.live={trialEnd:r.trialEnd,prem:r.prem,em:gdEmail(),at:Date.now()};
+          ADM.liveSrc={u:{first:x[0],adm:x[1]||{}},em:gdEmail(),own:false};admLiveCalc();
         });
       }).catch(function(){});
       var a=u&&u.adm;
@@ -11440,7 +11440,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   /* logging out: close this device's session */
   function admLeave(){
     var sid=admSid();
-    admClose();ADM.isAdmin=false;ADM.users=null;ADM.live=null;ADMN.list=[];if(ADMN.banner)ADMN.banner.hidden=true;try{admHelpClose()}catch(e){}
+    admClose();ADM.isAdmin=false;ADM.users=null;ADM.live=null;ADM.liveSrc=null;ADMN.list=[];if(ADMN.banner)ADMN.banner.hidden=true;try{admHelpClose()}catch(e){}
     var b=$('admBtn');if(b)b.hidden=true;
     try{sessionStorage.removeItem('hk.adm.seen')}catch(e){}
     if(!sid)return;
@@ -11714,7 +11714,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   function admPublic(force){
     if(!ADM.db)return Promise.resolve(null);
     if(ADMP.cfg&&!force)return Promise.resolve(ADMP.cfg);
-    return fetch(ADM.db+'/config/public.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){ADMP.cfg=j||{};admMaint();return ADMP.cfg},function(){return ADMP.cfg});
+    return fetch(ADM.db+'/config/public.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){ADMP.cfg=j||{};admMaint();try{admLiveCalc()}catch(e){}return ADMP.cfg},function(){return ADMP.cfg});
   }
   function admMaint(){
     var m=ADMP.cfg&&ADMP.cfg.maint,on=!!(m&&m.on);
@@ -11809,7 +11809,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   function admHelpPage(){
     var m=ADMH.box.querySelector('.adm-main');m.textContent='';m.scrollTop=0;
     /* FAQ */
-    admPublic().then(function(){admPlanCard(m)});
+    admPublic(true).then(function(){admPlanCard(m)});
     var fc=el('section','adm-card');fc.appendChild(el('h3',null,'Common questions · সাধারণ প্রশ্ন'));var fl=el('div','hk-faq');fl.appendChild(el('p','adm-note','Loading…'));fc.appendChild(fl);m.appendChild(fc);
     admPublic(true).then(function(cfg){
       fl.textContent='';var qs=admFaq(cfg&&cfg.faq);
@@ -12067,6 +12067,12 @@ td.qa-n{font-weight:800;color:#b3122e}
     if(old&&old.trialEnd===o.trialEnd&&old.prem===o.prem&&old.em===o.em&&old.uid===o.uid)return;
     try{localStorage.setItem('hisabkhata.plan',JSON.stringify(o))}catch(e){}
   }
+  /* plan from the server record + the newest plan settings */
+  function admLiveCalc(){
+    var s=ADM.liveSrc;if(!s||s.em!==gdEmail()||$('app').hidden)return;
+    var r=admPlanOf(s.u);ADM.live={trialEnd:r.trialEnd,prem:r.prem,em:s.em,at:Date.now()};
+    if(s.own)admSaveBookPlan(s.u);
+  }
   function admFeatName(k){for(var i=0;i<ADM_FEATS.length;i++)if(ADM_FEATS[i][0]===k)return ADM_FEATS[i][1];return k}
   function admFeatOfScreen(key){
     for(var i=0;i<ADM_FEATS.length;i++){var ps=ADM_FEATS[i][2];if(!ps)continue;
@@ -12102,7 +12108,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     var c=el('section','adm-card prem-card'),now=Date.now();
     c.appendChild(el('h3',null,'Your plan · আপনার প্ল্যান'));
     var line=s.st==='premium'?'👑 Premium until '+admDate(s.prem)+' ('+Math.ceil((s.prem-now)/86400000)+' days left)'
-      :s.st==='trial'?'Free trial: '+Math.ceil((s.trialEnd-now)/86400000)+' days left (until '+admDate(s.trialEnd)+') · সব ফিচার খোলা'
+      :s.st==='trial'?'Free trial: '+(s.trialEnd-now<86400000?'ends today, '+admTime(s.trialEnd):Math.floor((s.trialEnd-now)/86400000)+' days left (until '+admDate(s.trialEnd)+')')+' · সব ফিচার খোলা'
       :'Free plan · Free trial ended '+admDate(s.trialEnd);
     c.appendChild(el('p','prem-line',line));
     var cf=admPlanCfg(),lk=ADM_FEATS.filter(function(f){return cf.features[f[0]]}).map(function(f){return f[1]});
