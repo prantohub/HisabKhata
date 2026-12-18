@@ -121,3 +121,12 @@ Android download: https://github.com/prantohub/HisabKhata/releases/latest/downlo
 - The Google Drive of `orponpranto@gmail.com` was full (storageQuotaExceeded). Saving fails until space is freed.
 - The Windows app has no code-signing certificate. Windows SmartScreen asks: More info › Run anyway.
 - WhatsApp sending still needs the user to tap **Send**. Fully automatic sending would need the paid WhatsApp Business API and a server.
+
+## Admin panel (Phase 1, 2026-12-18)
+- Code: `web/index.html`, block "Admin panel (Firebase)" (functions `adm*`), styles `.adm-*`, topbar button `#admBtn`.
+- Owner: dailyhisabkhata@gmail.com. Admins added by the owner live in RTDB `admins/<email with . as ,>`.
+- Firebase sign-in: Google access token → `accounts:signInWithIdp` (key in meta `hk-fb-key`), token cached in localStorage `hk.fb`.
+- Data: `users/<uid>` (email, company, login, first, last, plat, dev, os, ver, `adm/{blocked, revoked/<sid>}`), `sessions/<uid>/<sid>` (start, seen, out, device).
+- Rules: `firebase-rules.json` (paste into Firebase console › Realtime Database › Rules). Users write only their own entries; `adm` and `admins` are admin-only.
+- Blocked / signed-out devices are checked on entry, every 5 minutes and when the app comes back to the front.
+- Next: Phase 2 (notifications, support tickets, FAQ/Terms/Privacy, maintenance mode, error logs, CSV), Phase 3 (Trial 1 year, Premium price, premium feature switches).

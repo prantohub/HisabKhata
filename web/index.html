@@ -13,11 +13,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-13.01">
+<meta name="hk-build" content="2026-12-18.02">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
 <meta name="hk-picker-key" content="AIzaSyC5uwAQuEivBdt2JjA6rS9SFTnmpzJRy98">
+<!-- Firebase Web API key: signs users in to Firebase for the Admin panel (see firebase-rules.json). -->
+<meta name="hk-fb-key" content="AIzaSyC5uwAQuEivBdt2JjA6rS9SFTnmpzJRy98">
 <meta name="hk-relay-url" content="https://hisab-khata-517317-default-rtdb.asia-southeast1.firebasedatabase.app">
 <meta name="hk-google-client-id" content="1035027153778-2ej7ps37velrdtg7mg2bmql326q39348.apps.googleusercontent.com">
 <style>
@@ -1459,6 +1461,96 @@ td.qa-n{font-weight:800;color:#b3122e}
 .mob-pick-i:hover{background:#fdeee8;border-color:var(--kr,#b3122e)}
 .mob-pick-i small{color:#7a6f66}
 .mob-pick .mini{align-self:flex-end}
+/* ===== Admin panel ===== */
+.adm-on,.adm-on body{overflow:hidden}
+.adm{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;background:#f5f6fa;color:#1d2433;font-family:inherit}
+.adm[hidden]{display:none}
+.adm-top{display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(120deg,#ff7a45,#e9402f 55%,#960e28);color:#fff;box-shadow:0 2px 10px rgba(150,14,40,.25)}
+.adm-brand{display:flex;align-items:center;gap:8px;font-size:17px;white-space:nowrap}
+.adm-brand span:last-child{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.2);padding:3px 8px;border-radius:999px}
+.adm-shield svg{width:22px;height:22px;display:block}
+.adm-who{flex:1;min-width:0;text-align:right;font-size:13px;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-close{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:14px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.adm-close:hover{background:rgba(255,255,255,.26)}
+.adm-body{flex:1;display:flex;min-height:0}
+.adm-nav{width:190px;flex:none;padding:14px 10px;background:#fff;border-right:1px solid #e6e8ef;display:flex;flex-direction:column;gap:4px}
+.adm-tab{border:0;background:none;font:inherit;font-size:15px;text-align:left;padding:10px 14px;border-radius:10px;color:#3a4256;cursor:pointer}
+.adm-tab:hover{background:#f3f4f8}
+.adm-tab.on{background:#fff0ea;color:#c2321f;font-weight:700}
+.adm-main{flex:1;overflow:auto;padding:20px 22px 40px;-webkit-overflow-scrolling:touch;outline:none}
+.adm-main>*{max-width:1000px}
+.adm-h{margin:0 0 16px}
+.adm-h h2{margin:0;font-size:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;word-break:break-all}
+.adm-h p{margin:4px 0 0;color:#6a7286;font-size:13px;overflow-wrap:anywhere}
+.adm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.adm-tile{background:#fff;border:1px solid #e6e8ef;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.adm-tl{font-size:13px;color:#6a7286}
+.adm-tv{font-size:28px;line-height:1.2;color:#1d2433}
+.adm-ts{font-size:11.5px;color:#8a91a3}
+.adm-card{background:#fff;border:1px solid #e6e8ef;border-radius:14px;padding:16px;margin-bottom:16px}
+.adm-card h3{margin:0 0 12px;font-size:15px}
+.adm-chart{width:100%;height:auto;display:block}
+.adm-chart .adm-bar{fill:#e9402f}
+.adm-chart .adm-bar:hover{fill:#960e28}
+.adm-chart .adm-grid{stroke:#eceef3;stroke-width:1}
+.adm-chart .adm-base{stroke:#c9ccd6;stroke-width:1}
+.adm-chart .adm-ax{font-size:11px;fill:#8a91a3}
+.adm-health{display:flex;flex-wrap:wrap;gap:10px}
+.adm-hi{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:#f5f6fa;font-size:14px}
+.adm-hi i{width:10px;height:10px;border-radius:50%;background:#c9ccd6}
+.adm-hi.ok i{background:#1f9d55}.adm-hi.bad i{background:#d9383a}
+.adm-hi.wait i{animation:admPulse 1s infinite alternate}
+@keyframes admPulse{to{opacity:.3}}
+.adm-list{display:flex;flex-direction:column;gap:6px}
+.adm-row{display:flex;align-items:center;gap:12px;width:100%;border:1px solid #e6e8ef;background:#fff;border-radius:12px;padding:10px 12px;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.adm-row:hover{border-color:#f0a58d;background:#fffaf8}
+.adm-av{flex:none;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#ff7a45,#e9402f);color:#fff;font-weight:700;display:grid;place-items:center}
+.adm-rt{flex:1;min-width:0;display:flex;flex-direction:column}
+.adm-rt b,.adm-rt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-rt span{font-size:12.5px;color:#6a7286}
+.adm-rs{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
+.adm-ago{font-size:12px;color:#8a91a3}
+.adm-badge{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.adm-badge.active{background:#e3f6ea;color:#16794a}
+.adm-badge.inactive{background:#eef0f4;color:#5b6377}
+.adm-badge.blocked{background:#fde8e8;color:#b42318}
+.adm-bar2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.adm-q{flex:1;min-width:220px;font:inherit;font-size:15px;padding:10px 14px;border:1px solid #d5d8e1;border-radius:10px;background:#fff}
+.adm-q:focus{outline:2px solid #ffb59a;border-color:#e9402f}
+.adm-chips{display:flex;gap:6px;flex-wrap:wrap}
+.adm-chip{border:1px solid #d5d8e1;background:#fff;font:inherit;font-size:13.5px;padding:7px 13px;border-radius:999px;cursor:pointer;color:#3a4256}
+.adm-chip.on{background:#e9402f;border-color:#e9402f;color:#fff}
+.adm-count{font-size:13px;color:#6a7286;margin:4px 0 10px}
+.adm-note{color:#6a7286;font-size:14px;margin:6px 0}
+.adm-note.bad{color:#b42318}
+.adm-back{border:0;background:none;font:inherit;color:#c2321f;font-weight:600;padding:4px 0;margin-bottom:8px;cursor:pointer}
+.adm-kv{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;font-size:14px}
+.adm-k{color:#6a7286}
+.adm-v{word-break:break-word}
+.adm-btn{border:0;background:#1d2433;color:#fff;font:inherit;font-size:14px;font-weight:600;padding:9px 16px;border-radius:10px;cursor:pointer}
+.adm-btn.danger{background:#d9383a}
+.adm-btn.small{padding:6px 12px;font-size:13px;flex:none}
+.adm-btn:disabled{opacity:.5;cursor:default}
+.adm-sess{display:flex;flex-direction:column}
+.adm-srow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eef0f4}
+.adm-srow:first-child{border-top:0}
+.adm-sl{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.adm-sl span{font-size:12.5px;color:#6a7286}
+.adm-add{display:flex;gap:10px;flex-wrap:wrap}
+.topbar .adm-open{border:0;background:linear-gradient(120deg,#ff7a45,#e9402f);color:#fff;font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;margin-right:6px;display:inline-flex;align-items:center;gap:5px}
+.topbar .adm-open svg{width:14px;height:14px}
+.topbar .adm-open[hidden]{display:none}
+@media (max-width:760px){
+  .adm-body{flex-direction:column}
+  .adm-nav{width:auto;flex-direction:row;padding:8px 10px;border-right:0;border-bottom:1px solid #e6e8ef;overflow-x:auto}
+  .adm-tab{padding:8px 14px;white-space:nowrap}
+  .adm-main{padding:16px 14px 40px}
+  .adm-who{display:none}
+  .adm-brand{flex:1}
+  .adm-kv{grid-template-columns:1fr;gap:2px}
+  .adm-kv .adm-v{margin-bottom:8px}
+  .adm-tv{font-size:24px}
+}
 </style>
 </head>
 <body>
@@ -1615,6 +1707,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     </div>
     <div class="right">
       <span class="sess" id="sessTxt">User: Pranto | Company: HISAB KHATA | Branch 1</span>
+      <button type="button" class="adm-open" id="admBtn" hidden title="Admin panel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>Admin</button>
       <button class="bell" id="bellBtn" type="button" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" style="position:relative">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5-6.7V3a2 2 0 0 0-4 0v1.3A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/></svg>
       <span class="bell-n" id="bellN" hidden>0</span>
@@ -10251,7 +10344,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-13.01';
+  var HK_BUILD='2026-12-18.02';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -10607,6 +10700,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   window.hkPullRefresh=function(){
     var done=function(){try{if(window.HKAndroid&&HKAndroid.pullDone)HKAndroid.pullDone()}catch(e){}};
     if($('app').hidden){location.reload();return}
+    if(admIsOpen()){admRefresh().then(done,done);return}
     syncSay('Syncing…');
     var p=(SYNC.key&&lsGet('hisabkhata.dirty')==='1')?pushNow(false):Promise.resolve(null);
     p.then(function(){
@@ -11136,12 +11230,366 @@ td.qa-n{font-weight:800;color:#b3122e}
     });
   }
 
+  /* ===== Admin panel (Firebase) =====
+     Each Google sign-in is recorded in the Firebase Realtime Database: users/<uid> (Gmail, company,
+     first and last login, device) and sessions/<uid>/<id> (one entry per signed-in device).
+     The owner (dailyhisabkhata@gmail.com) and the admins they add see an Admin panel: user counts,
+     search, block / unblock, login history and "sign this device out". Firebase sign-in reuses the
+     same Google token as Drive (accounts:signInWithIdp), and the database rules (firebase-rules.json)
+     let each user write only their own entries. The books themselves are never sent to Firebase. */
+  function admMeta(n){var m=document.querySelector('meta[name="'+n+'"]');return m?String(m.content||'').trim().replace(/\/+$/,''):''}
+  var ADM={owner:'dailyhisabkhata@gmail.com',key:admMeta('hk-fb-key'),db:admMeta('hk-relay-url'),
+    fb:null,isAdmin:false,isOwner:false,box:null,page:'over',users:null,filter:'all',q:'',err:''};
+  function admOn(){return !!(ADM.key&&ADM.db&&window.fetch)}
+  function admKey(em){return String(em||'').toLowerCase().replace(/\./g,',')}
+  function admLoadFb(){try{var o=JSON.parse(localStorage.getItem('hk.fb')||'null');if(o&&o.id&&o.em===gdEmail())return o}catch(e){}return null}
+  function admSaveFb(o){ADM.fb=o;try{if(o)localStorage.setItem('hk.fb',JSON.stringify(o));else localStorage.removeItem('hk.fb')}catch(e){}}
+  function admPost(url,body,form){
+    return fetch(url,{method:'POST',headers:{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},body:body}).then(function(r){
+      return r.json().then(null,function(){return {}}).then(function(j){
+        if(!r.ok)throw new Error((j&&j.error&&(j.error.message||j.error))||('HTTP '+r.status));
+        return j;
+      });
+    });
+  }
+  /* a working Firebase ID token for the Google account that is signed in */
+  function admAuth(){
+    if(!admOn())return Promise.reject(new Error('off'));
+    if(!gdEmail())return Promise.reject(new Error('nogoogle'));
+    var f=(ADM.fb&&ADM.fb.em===gdEmail())?ADM.fb:admLoadFb();
+    if(f&&f.exp>Date.now()+60000){ADM.fb=f;return Promise.resolve(f)}
+    if(f&&f.rt){
+      return admPost('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(ADM.key),'grant_type=refresh_token&refresh_token='+encodeURIComponent(f.rt),true).then(function(j){
+        var n={id:j.id_token,rt:j.refresh_token,uid:j.user_id,em:f.em,exp:Date.now()+(Number(j.expires_in)||3600)*1000};
+        admSaveFb(n);return n;
+      },function(){admSaveFb(null);return admSignIn()});
+    }
+    return admSignIn();
+  }
+  function admSignIn(){
+    return gdToken(false).then(function(tok){
+      if(!tok)throw new Error('google');
+      return admPost('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key='+encodeURIComponent(ADM.key),
+        JSON.stringify({postBody:'access_token='+encodeURIComponent(tok)+'&providerId=google.com',requestUri:'http://localhost',returnSecureToken:true,returnIdpCredential:false}));
+    }).then(function(j){
+      var em=String(j.email||'').toLowerCase();
+      if(!j.idToken||em!==gdEmail())throw new Error('email');
+      var f={id:j.idToken,rt:j.refreshToken,uid:j.localId,em:em,exp:Date.now()+(Number(j.expiresIn)||3600)*1000};
+      admSaveFb(f);return f;
+    });
+  }
+  /* Realtime Database REST call as the signed-in user */
+  function admDb(path,method,body,query){
+    return admAuth().then(function(f){
+      var o={method:method||'GET',cache:'no-store'};
+      if(body!==undefined){o.body=JSON.stringify(body);o.headers={'Content-Type':'application/json'}}
+      return fetch(ADM.db+'/'+path+'.json?auth='+encodeURIComponent(f.id)+(query?'&'+query:''),o).then(function(r){
+        return r.json().then(null,function(){return null}).then(function(j){
+          if(!r.ok){if(r.status===401&&ADM.fb)ADM.fb.exp=0;throw new Error((j&&j.error)||('HTTP '+r.status))}
+          return j;
+        });
+      });
+    });
+  }
+  function admDevice(){
+    var ua=navigator.userAgent||'',m,dev='',os='',plat='Website',ver=HK_BUILD;
+    if((m=/HisabKhataAndroid\/([\w.\-]+)/.exec(ua))){plat='Android app';ver=m[1]}
+    else if(window.chrome&&window.chrome.webview)plat='Windows app';
+    if((m=/Android ([\d.]+)/.exec(ua)))os='Android '+m[1];
+    else if(/Windows NT 10/.test(ua))os='Windows 10/11';
+    else if(/Windows/.test(ua))os='Windows';
+    else if(/iPhone|iPad/.test(ua))os='iOS';
+    else if(/Mac OS X/.test(ua))os='macOS';
+    if((m=/Android [\d.]+; ([^;)]+)/.exec(ua)))dev=m[1].replace(/\s*Build\/.*$/,'').trim();
+    if(!dev||dev==='K')dev=/Android/.test(ua)?'Android phone':/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Windows/.test(ua)?'Windows PC':/Mac OS X/.test(ua)?'Mac':'Computer';
+    var br=/Edg\//.test(ua)?'Edge':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'';
+    if(plat==='Website'&&br)plat='Website · '+br;
+    return {plat:plat,dev:dev,os:os,ver:ver};
+  }
+  function admSid(){try{var o=JSON.parse(localStorage.getItem('hk.adm.sid')||'null');if(o&&o.em===gdEmail())return o.id}catch(e){}return ''}
+  /* after every entry into the books (sign-in or reopening the app) */
+  function admEnter(){
+    if(!admOn()||SYNC.key!=='gdrive'||!gdEmail())return;
+    var em=gdEmail();
+    admAuth().then(function(f){
+      var now=Date.now(),d=admDevice(),sid=admSid(),fresh=!sid,co='';
+      try{co=$('tCompany').value||''}catch(e){}
+      if(fresh){sid=now.toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem('hk.adm.sid',JSON.stringify({id:sid,em:em}))}catch(e){}}
+      var u={email:em,last:now,plat:d.plat,dev:d.dev,os:d.os,ver:d.ver,company:co,login:String(curUser||'')};
+      var s=fresh?{start:now,seen:now,plat:d.plat,dev:d.dev,os:d.os,ver:d.ver,login:String(curUser||'')}:{seen:now,ver:d.ver};
+      return Promise.all([admDb('users/'+f.uid,'PATCH',u),admDb('sessions/'+f.uid+'/'+sid,'PATCH',s),admDb('users/'+f.uid+'/first')]).then(function(r){
+        if(r[2]==null)admDb('users/'+f.uid+'/first','PUT',now).catch(function(){});
+        return admCheck();
+      });
+    }).catch(function(e){ADM.err=String(e&&e.message||e);try{console.warn('[Hisab Khata] admin:',ADM.err)}catch(x){}});
+    admRole();
+  }
+  /* blocked Gmail, or this device signed out from the Admin panel */
+  function admCheck(){
+    var f=ADM.fb;
+    if(!f||!admSid()||$('app').hidden)return Promise.resolve();
+    return admDb('users/'+f.uid+'/adm').then(function(a){
+      if(!a||$('app').hidden)return;
+      var sid=admSid();
+      if(a.blocked&&gdEmail()!==ADM.owner)admKick('This Gmail has been blocked. For help, write to '+ADM.owner+'.');
+      else if(sid&&a.revoked&&a.revoked[sid])admKick('This device was signed out by the Hisab Khata admin. Please sign in again.');
+    }).catch(function(){});
+  }
+  function admKick(msg){
+    try{if(SYNC.key&&lsGet('hisabkhata.dirty')==='1'){SYNC.busy=false;pushNow(true)}}catch(e){}
+    try{closeAll()}catch(e){}
+    showLogin();showErr(msg,$('gBtn'));
+  }
+  setInterval(function(){if(!document.hidden)admCheck()},5*60000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&ADM.fb)admCheck()});
+  /* logging out: close this device's session */
+  function admLeave(){
+    var sid=admSid();
+    admClose();ADM.isAdmin=false;ADM.users=null;
+    var b=$('admBtn');if(b)b.hidden=true;
+    try{sessionStorage.removeItem('hk.adm.seen')}catch(e){}
+    if(!sid)return;
+    try{localStorage.removeItem('hk.adm.sid')}catch(e){}
+    var f=ADM.fb||admLoadFb();
+    if(f&&admOn())admDb('sessions/'+f.uid+'/'+sid,'PATCH',{out:Date.now()}).catch(function(){});
+  }
+  function admRole(){
+    var em=gdEmail();
+    ADM.isOwner=(em===ADM.owner);
+    var p=ADM.isOwner?Promise.resolve(true):admDb('admins/'+admKey(em)).then(function(v){return !!v},function(){return false});
+    p.then(function(ok){
+      ADM.isAdmin=ok;
+      var b=$('admBtn');if(b)b.hidden=!ok;
+      var seen=false;try{seen=sessionStorage.getItem('hk.adm.seen')==='1'}catch(e){}
+      if(ok&&!seen){try{sessionStorage.setItem('hk.adm.seen','1')}catch(e){}admOpen()}
+    });
+  }
+
+  /* ----- the panel ----- */
+  var ADM_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function admDate(t){if(!t)return '—';var d=new Date(t);return d.getDate()+' '+ADM_MON[d.getMonth()]+' '+d.getFullYear()}
+  function admTime(t){if(!t)return '—';var d=new Date(t),h=d.getHours(),m=d.getMinutes();return admDate(t)+', '+((h%12)||12)+':'+(m<10?'0':'')+m+(h<12?' AM':' PM')}
+  function admAgo(t){
+    if(!t)return 'never';var s=Math.max(0,(Date.now()-t)/1000);
+    if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';
+    var d=Math.floor(s/86400);return d===1?'yesterday':d<30?d+' days ago':admDate(t);
+  }
+  function admActive(u){return !!(u.last&&Date.now()-u.last<30*86400000)}
+  function admStatus(u){return u.adm&&u.adm.blocked?'blocked':admActive(u)?'active':'inactive'}
+  function admOpen(page){
+    if(!ADM.isAdmin)return;
+    if(!ADM.box){
+      var b=el('div','adm');b.id='admPanel';b.setAttribute('role','dialog');b.setAttribute('aria-label','Admin panel');
+      b.innerHTML='<header class="adm-top"><div class="adm-brand"><span class="adm-shield" aria-hidden="true">'
+        +'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg></span>'
+        +'<b>Hisab Khata</b><span>Admin</span></div><span class="adm-who"></span>'
+        +'<button type="button" class="adm-close">My books</button></header>'
+        +'<div class="adm-body"><nav class="adm-nav"></nav><main class="adm-main" tabindex="-1"></main></div>';
+      document.body.appendChild(b);ADM.box=b;
+      b.querySelector('.adm-close').onclick=admClose;
+      b.addEventListener('keydown',function(e){if(e.key==='Escape')admClose()});
+    }
+    ADM.box.querySelector('.adm-who').textContent=gdEmail();
+    var nav=ADM.box.querySelector('.adm-nav');nav.textContent='';
+    var items=[['over','Overview'],['users','Users']];if(ADM.isOwner)items.push(['admins','Admins']);
+    items.forEach(function(it){var a=el('button','adm-tab',it[1]);a.type='button';a.dataset.p=it[0];a.onclick=function(){admGo(it[0])};nav.appendChild(a)});
+    ADM.box.hidden=false;document.documentElement.classList.add('adm-on');
+    admGo(page||ADM.page||'over');
+  }
+  (function(){var b=document.getElementById('admBtn');if(b)b.onclick=function(){admOpen()}})();
+  function admClose(){if(ADM.box){ADM.box.hidden=true;document.documentElement.classList.remove('adm-on')}}
+  function admIsOpen(){return !!(ADM.box&&!ADM.box.hidden)}
+  function admGo(p){
+    ADM.page=p;
+    Array.prototype.forEach.call(ADM.box.querySelectorAll('.adm-tab'),function(a){a.classList.toggle('on',a.dataset.p===p)});
+    var m=ADM.box.querySelector('.adm-main');m.scrollTop=0;
+    if(p==='users')admUsersPage(m);else if(p==='admins')admAdminsPage(m);else admOverPage(m);
+  }
+  function admRefresh(){ADM.users=null;if(admIsOpen())admGo(ADM.page);return admLoadUsers().catch(function(){})}
+  function admLoadUsers(force){
+    if(ADM.users&&!force)return Promise.resolve(ADM.users);
+    return admDb('users').then(function(j){
+      var a=[];Object.keys(j||{}).forEach(function(k){var u=j[k]||{};u.uid=k;if(u.email)a.push(u)});
+      a.sort(function(x,y){return (y.last||0)-(x.last||0)});
+      ADM.users=a;return a;
+    });
+  }
+  function admMsg(m,t,bad){m.textContent='';var p=el('p','adm-note'+(bad?' bad':''),t);m.appendChild(p);return p}
+  function admFail(m,e){
+    var t=String(e&&e.message||e);
+    admMsg(m,/permission|denied|401/i.test(t)?'Firebase refused the request. Check that the database rules from firebase-rules.json are published.'
+      :/off/.test(t)?'The Firebase key is not set (hk-fb-key in index.html).'
+      :'Could not load the data ('+t+'). Check the internet connection and pull down to try again.',true);
+  }
+  function admH(m,t,sub){var h=el('div','adm-h');h.appendChild(el('h2',null,t));if(sub)h.appendChild(el('p',null,sub));m.appendChild(h);return h}
+
+  /* Overview */
+  function admOverPage(m){
+    admMsg(m,'Loading…');
+    admLoadUsers(true).then(function(us){
+      m.textContent='';
+      admH(m,'Overview','Updated '+admTime(Date.now()));
+      var now=Date.now(),d0=new Date();d0.setHours(0,0,0,0);var today=d0.getTime();
+      var mo=new Date(d0.getFullYear(),d0.getMonth(),1).getTime();
+      var act=us.filter(admActive).length,blk=us.filter(function(u){return u.adm&&u.adm.blocked}).length;
+      var tiles=[['Total users',us.length,''],['Active',act,'signed in within 30 days'],['Inactive',us.length-act,'no sign-in for 30+ days'],
+        ['Signed in today',us.filter(function(u){return u.last>=today}).length,''],['New this month',us.filter(function(u){return u.first>=mo}).length,''],['Blocked',blk,'']];
+      var g=el('div','adm-tiles');
+      tiles.forEach(function(t){var c=el('div','adm-tile');c.appendChild(el('span','adm-tl',t[0]));c.appendChild(el('b','adm-tv',String(t[1])));if(t[2])c.appendChild(el('span','adm-ts',t[2]));g.appendChild(c)});
+      m.appendChild(g);
+      /* new users per day, last 30 days */
+      var days=[],i;for(i=29;i>=0;i--){var t=new Date(d0);t.setDate(t.getDate()-i);days.push({t:t.getTime(),n:0})}
+      us.forEach(function(u){var j=u.first?Math.floor((u.first-days[0].t)/86400000):-1;if(j>=0&&j<30)days[j].n++});
+      var card=el('section','adm-card');card.appendChild(el('h3',null,'New users · last 30 days'));m.appendChild(card);
+      var mx=Math.max(1,Math.max.apply(null,days.map(function(x){return x.n}))),W=Math.max(280,card.clientWidth-34),H=W<500?120:160,bw=W/30;
+      var svg='<svg viewBox="0 0 '+W+' '+(H+22)+'" class="adm-chart" role="img" aria-label="New users per day for the last 30 days">';
+      [0.5,1].forEach(function(f){var y=H-f*(H-10);svg+='<line x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'" class="adm-grid"/><text x="2" y="'+(y+12)+'" class="adm-ax">'+(f===1?mx:'')+'</text>'});
+      days.forEach(function(x,j){var h=x.n?Math.max(3,(x.n/mx)*(H-10)):0;
+        svg+='<rect x="'+(j*bw+2)+'" y="'+(H-h)+'" width="'+(bw-4)+'" height="'+h+'" rx="2" class="adm-bar"><title>'+admDate(x.t)+': '+x.n+'</title></rect>';
+        if(j%7===1)svg+='<text x="'+(j===1?2:j===29?W-2:j*bw+bw/2)+'" y="'+(H+16)+'" text-anchor="'+(j===1?'start':j===29?'end':'middle')+'" class="adm-ax">'+new Date(x.t).getDate()+' '+ADM_MON[new Date(x.t).getMonth()]+'</text>'});
+      svg+='<line x1="0" x2="'+W+'" y1="'+H+'" y2="'+H+'" class="adm-base"/></svg>';
+      card.insertAdjacentHTML('beforeend',svg);
+      /* system health */
+      var hc=el('section','adm-card');hc.appendChild(el('h3',null,'System health'));var hl=el('div','adm-health');hc.appendChild(hl);m.appendChild(hc);
+      function dot(name,p){var r=el('span','adm-hi wait');r.appendChild(el('i'));r.appendChild(document.createTextNode(name));hl.appendChild(r);
+        p.then(function(ok){r.className='adm-hi '+(ok?'ok':'bad');r.title=ok?'Working':'Not responding'},function(){r.className='adm-hi bad'})}
+      dot('Firebase',Promise.resolve(true));
+      dot('Google Drive',gdFetch('https://www.googleapis.com/drive/v3/about?fields=user').then(function(r){return !!(r&&r.ok)}));
+      dot('Update server',fetch('https://api.github.com/repos/prantohub/HisabKhata/releases/latest',{cache:'no-store'}).then(function(r){return r.ok||r.status===403}));
+      /* recent sign-ins */
+      var rc=el('section','adm-card');rc.appendChild(el('h3',null,'Recent sign-ins'));
+      var lst=el('div','adm-list');us.slice(0,8).forEach(function(u){lst.appendChild(admRow(u))});
+      if(!us.length)lst.appendChild(el('p','adm-note','No sign-ins recorded yet. Users appear here after they sign in with Google.'));
+      rc.appendChild(lst);m.appendChild(rc);
+    },function(e){admFail(m,e)});
+  }
+  function admRow(u){
+    var r=el('button','adm-row');r.type='button';
+    var a=el('span','adm-av',(u.email||'?').charAt(0).toUpperCase());r.appendChild(a);
+    var t=el('span','adm-rt');t.appendChild(el('b',null,u.email));t.appendChild(el('span',null,(u.company||'—')+' · '+(u.plat||'')));r.appendChild(t);
+    var s=admStatus(u),w=el('span','adm-rs');w.appendChild(el('span','adm-badge '+s,s==='active'?'Active':s==='blocked'?'Blocked':'Inactive'));w.appendChild(el('span','adm-ago',admAgo(u.last)));r.appendChild(w);
+    r.onclick=function(){admUser(u)};
+    return r;
+  }
+
+  /* Users */
+  function admUsersPage(m){
+    m.textContent='';
+    admH(m,'Users');
+    var bar=el('div','adm-bar2'),q=el('input','adm-q');q.type='search';q.placeholder='Search by Gmail, company or user ID';q.value=ADM.q;q.setAttribute('aria-label','Search users');
+    bar.appendChild(q);
+    var chips=el('div','adm-chips');
+    [['all','All'],['active','Active'],['inactive','Inactive'],['blocked','Blocked']].forEach(function(c){
+      var b=el('button','adm-chip'+(ADM.filter===c[0]?' on':''),c[1]);b.type='button';
+      b.onclick=function(){ADM.filter=c[0];Array.prototype.forEach.call(chips.children,function(x){x.classList.toggle('on',x===b)});draw()};chips.appendChild(b)});
+    bar.appendChild(chips);m.appendChild(bar);
+    var cnt=el('p','adm-count'),lst=el('div','adm-list');m.appendChild(cnt);m.appendChild(lst);
+    var tm=null;q.oninput=function(){clearTimeout(tm);tm=setTimeout(function(){ADM.q=q.value;draw()},150)};
+    function draw(){
+      if(!ADM.users)return;
+      var s=ADM.q.trim().toLowerCase(),a=ADM.users.filter(function(u){
+        if(ADM.filter!=='all'&&admStatus(u)!==ADM.filter)return false;
+        return !s||String(u.email).indexOf(s)>=0||String(u.company||'').toLowerCase().indexOf(s)>=0||String(u.uid).toLowerCase()===s;
+      });
+      cnt.textContent=a.length+' of '+ADM.users.length+' users';
+      lst.textContent='';a.slice(0,300).forEach(function(u){lst.appendChild(admRow(u))});
+      if(!a.length)lst.appendChild(el('p','adm-note','No users match.'));
+    }
+    lst.appendChild(el('p','adm-note','Loading…'));
+    admLoadUsers().then(draw,function(e){admFail(lst,e)});
+  }
+  function admUser(u){
+    if(ADM.page!=='users'){ADM.page='users';Array.prototype.forEach.call(ADM.box.querySelectorAll('.adm-tab'),function(a){a.classList.toggle('on',a.dataset.p==='users')})}
+    var m=ADM.box.querySelector('.adm-main');m.textContent='';m.scrollTop=0;
+    var back=el('button','adm-back','‹ All users');back.type='button';back.onclick=function(){admGo('users')};m.appendChild(back);
+    var h=admH(m,u.email,'User ID: '+u.uid);
+    var st=admStatus(u);h.querySelector('h2').appendChild(el('span','adm-badge '+st,st==='active'?'Active':st==='blocked'?'Blocked':'Inactive'));
+    var info=el('section','adm-card adm-kv');
+    [['Company',u.company||'—'],['Signs in as',u.login||'—'],['First sign-in',admTime(u.first)],['Last sign-in',admTime(u.last)+' ('+admAgo(u.last)+')'],
+     ['Last device',(u.dev||'—')+(u.os?' · '+u.os:'')],['App',(u.plat||'—')+(u.ver?' · '+u.ver:'')]].forEach(function(r){
+      info.appendChild(el('span','adm-k',r[0]));info.appendChild(el('span','adm-v',r[1]))});
+    m.appendChild(info);
+    /* block / unblock */
+    var ac=el('section','adm-card');ac.appendChild(el('h3',null,'Access'));
+    var blocked=!!(u.adm&&u.adm.blocked),isOwner=u.email===ADM.owner;
+    var p=el('p','adm-note',isOwner?'This is the owner account. It cannot be blocked.':blocked?'This Gmail is blocked. It is signed out the next time the app opens or checks in (within 5 minutes).':'Blocking signs this Gmail out on every device and stops it from signing in. Their books in Google Drive are not touched.');
+    ac.appendChild(p);
+    if(!isOwner){
+      var bb=el('button','adm-btn'+(blocked?'':' danger'),blocked?'Unblock':'Block this Gmail');bb.type='button';
+      bb.onclick=function(){
+        if(!blocked&&!confirm('Block '+u.email+'?\n\nThey will be signed out on all devices and cannot sign in until you unblock them.'))return;
+        bb.disabled=true;
+        admDb('users/'+u.uid+'/adm/blocked','PUT',blocked?null:true).then(function(){
+          u.adm=u.adm||{};if(blocked)delete u.adm.blocked;else u.adm.blocked=true;admUser(u);
+        },function(e){bb.disabled=false;alert('Could not save: '+(e&&e.message||e))});
+      };
+      ac.appendChild(bb);
+    }
+    m.appendChild(ac);
+    /* login history */
+    var hc=el('section','adm-card');hc.appendChild(el('h3',null,'Login history'));var hl=el('div','adm-sess');hl.appendChild(el('p','adm-note','Loading…'));hc.appendChild(hl);m.appendChild(hc);
+    admDb('sessions/'+u.uid,'GET',undefined,'orderBy=%22%24key%22&limitToLast=40').then(function(j){
+      hl.textContent='';
+      var rv=(u.adm&&u.adm.revoked)||{},ks=Object.keys(j||{}).sort(function(a,b){return ((j[b]||{}).start||0)-((j[a]||{}).start||0)});
+      if(!ks.length){hl.appendChild(el('p','adm-note','No sign-ins recorded yet.'));return}
+      ks.forEach(function(k){
+        var s=j[k]||{},row=el('div','adm-srow'),live=!s.out&&!rv[k];
+        var l=el('div','adm-sl');l.appendChild(el('b',null,(s.dev||'Device')+(s.os?' · '+s.os:'')));
+        l.appendChild(el('span',null,(s.plat||'')+(s.ver?' · '+s.ver:'')+(s.login?' · as '+s.login:'')));
+        l.appendChild(el('span',null,'Signed in '+admTime(s.start)+(s.out?' · logged out '+admTime(s.out):rv[k]?' · signed out by admin':' · last seen '+admAgo(s.seen))));
+        row.appendChild(l);
+        if(live){
+          var b=el('button','adm-btn small','Sign out');b.type='button';b.title='Sign this device out';
+          b.onclick=function(){
+            if(!confirm('Sign '+u.email+' out on this device ('+(s.dev||'device')+')?'))return;
+            b.disabled=true;
+            admDb('users/'+u.uid+'/adm/revoked/'+k,'PUT',true).then(function(){u.adm=u.adm||{};u.adm.revoked=u.adm.revoked||{};u.adm.revoked[k]=true;b.replaceWith(el('span','adm-badge inactive','Signing out'))},
+              function(e){b.disabled=false;alert('Could not save: '+(e&&e.message||e))});
+          };
+          row.appendChild(b);
+        }else row.appendChild(el('span','adm-badge '+(rv[k]&&!s.out?'blocked':'inactive'),s.out?'Logged out':'Signed out'));
+        hl.appendChild(row);
+      });
+    },function(e){admFail(hl,e)});
+  }
+
+  /* Admins (owner only) */
+  function admAdminsPage(m){
+    m.textContent='';
+    admH(m,'Admins','Admins can open this panel, see users, block them and sign devices out. Only '+ADM.owner+' can add or remove admins.');
+    var add=el('section','adm-card');add.appendChild(el('h3',null,'Add an admin'));
+    var f=el('form','adm-add'),inp=el('input','adm-q');inp.type='email';inp.placeholder='name@gmail.com';inp.required=true;inp.setAttribute('aria-label','Gmail address');
+    var sb=el('button','adm-btn','Add');sb.type='submit';f.appendChild(inp);f.appendChild(sb);add.appendChild(f);var note=el('p','adm-note');add.appendChild(note);m.appendChild(add);
+    var lc=el('section','adm-card');lc.appendChild(el('h3',null,'Current admins'));var lst=el('div','adm-sess');lc.appendChild(lst);m.appendChild(lc);
+    function load(){
+      lst.textContent='';
+      var o=el('div','adm-srow');var l=el('div','adm-sl');l.appendChild(el('b',null,ADM.owner));l.appendChild(el('span',null,'Owner'));o.appendChild(l);lst.appendChild(o);
+      admDb('admins').then(function(j){
+        Object.keys(j||{}).forEach(function(k){
+          var a=j[k]||{},r=el('div','adm-srow'),l2=el('div','adm-sl');l2.appendChild(el('b',null,a.email||k.replace(/,/g,'.')));l2.appendChild(el('span',null,'Added '+admDate(a.added)));r.appendChild(l2);
+          var b=el('button','adm-btn small danger','Remove');b.type='button';
+          b.onclick=function(){if(!confirm('Remove '+(a.email||k)+' as admin?'))return;b.disabled=true;admDb('admins/'+k,'DELETE').then(load,function(e){b.disabled=false;alert('Could not remove: '+(e&&e.message||e))})};
+          r.appendChild(b);lst.appendChild(r);
+        });
+      },function(e){admFail(lst,e)});
+    }
+    f.onsubmit=function(e){
+      e.preventDefault();var em=inp.value.trim().toLowerCase();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){note.textContent='Enter a valid Gmail address.';return}
+      if(em===ADM.owner){note.textContent='That is the owner account.';return}
+      sb.disabled=true;
+      admDb('admins/'+admKey(em),'PUT',{email:em,added:Date.now()}).then(function(){sb.disabled=false;inp.value='';note.textContent=em+' is now an admin. They see the panel the next time they sign in.';load()},
+        function(er){sb.disabled=false;note.textContent='Could not add: '+(er&&er.message||er)});
+    };
+    load();
+  }
+
   /* Screen switching */
   function showApp(){
     gdAttach();try{pwApplyPending()}catch(e){}
     if(!branchOk(curUser,CURBR)){var bn=CURBR;CURBR=DEFBR;try{sessionStorage.removeItem('hk.branch')}catch(e){}showLogin();showErr('You do not have access to the “'+bn+'” branch. Choose a branch you are allowed to use.',lUser);return}
-    idleLast=Date.now();idleSave();TXD={};loadTransfers();buildNav();setSess();bellCount();$('login').hidden=true;$('app').hidden=false;try{sessionStorage.setItem('hk.auto','1');sessionStorage.setItem('hk.user',curUser)}catch(e){}try{localStorage.setItem('hk.sess',JSON.stringify({u:curUser,k:SYNC.key||sessionStorage.getItem('hk.key')||'',b:CURBR,t:Date.now()}))}catch(e){}showDashboard();window.scrollTo(0,0);setTimeout(epAuto,4000)}
-  function showLogin(){fillSel($('lBranch'),branchList(),CURBR);SYNC.key=null;try{localStorage.removeItem('hk.sess')}catch(e){}try{sessionStorage.removeItem('hk.key');sessionStorage.removeItem('hk.path');sessionStorage.removeItem('hk.auto');sessionStorage.removeItem('hk.user')}catch(e){}syncSay('');$('app').hidden=true;$('login').hidden=false;$('lPass').value='';$('lUser').value='';$('errRow').hidden=true;try{$('auPass').value='';auTab('in')}catch(e){}window.scrollTo(0,0);$('lUser').focus()}
+    idleLast=Date.now();idleSave();TXD={};loadTransfers();buildNav();setSess();bellCount();$('login').hidden=true;$('app').hidden=false;try{sessionStorage.setItem('hk.auto','1');sessionStorage.setItem('hk.user',curUser)}catch(e){}try{localStorage.setItem('hk.sess',JSON.stringify({u:curUser,k:SYNC.key||sessionStorage.getItem('hk.key')||'',b:CURBR,t:Date.now()}))}catch(e){}showDashboard();window.scrollTo(0,0);setTimeout(epAuto,4000);try{admEnter()}catch(e){}}
+  function showLogin(){try{admLeave()}catch(e){}fillSel($('lBranch'),branchList(),CURBR);SYNC.key=null;try{localStorage.removeItem('hk.sess')}catch(e){}try{sessionStorage.removeItem('hk.key');sessionStorage.removeItem('hk.path');sessionStorage.removeItem('hk.auto');sessionStorage.removeItem('hk.user')}catch(e){}syncSay('');$('app').hidden=true;$('login').hidden=false;$('lPass').value='';$('lUser').value='';$('errRow').hidden=true;try{$('auPass').value='';auTab('in')}catch(e){}window.scrollTo(0,0);$('lUser').focus()}
   var errRow=$('errRow'),lErr=$('lErr'),lUser=$('lUser'),lPass=$('lPass');
   /* ----- Auto log out after 30 minutes with no activity (admin, users and employees) ----- */
   var IDLE_WARN=60*1000,idleLast=Date.now(),idleBox=null,idleWhy='';
