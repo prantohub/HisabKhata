@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-19.01">
+<meta name="hk-build" content="2026-12-19.02">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1609,6 +1609,30 @@ td.qa-n{font-weight:800;color:#b3122e}
 .bell-ntc-i.new{background:#fff0ea}
 .bell-ntc-i p{margin:2px 0;white-space:pre-wrap}
 .bell-ntc-i small{color:#8a91a3}
+/* admin phase 3: plans */
+.prem-bg{position:fixed;inset:0;z-index:9700;background:rgba(20,10,10,.55);display:grid;place-items:center;padding:16px}
+.prem{width:min(420px,100%);background:#fff;color:#1d2433;border-radius:20px;padding:24px 22px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);max-height:90vh;overflow:auto}
+.prem-crown{width:64px;height:64px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:32px;background:linear-gradient(135deg,#ffd278,#ff7a45)}
+.prem h2{margin:0 0 6px;font-size:21px}
+.prem-f{margin:0;font-weight:600}
+.prem-bn{margin:4px 0 10px;color:#6a7286;font-size:14px}
+.prem-price{margin:8px 0;display:flex;justify-content:center;align-items:baseline;gap:6px}
+.prem-price b{font-size:30px;color:#c2321f}
+.prem-price span{color:#6a7286}
+.prem-how{font-size:14px;color:#3a4256;background:#fff7f2;border-radius:12px;padding:8px 12px;margin:8px 0;text-align:left}
+.prem-how p{margin:4px 0}
+.prem-go{width:100%;margin-top:6px;background:linear-gradient(120deg,#ff7a45,#e9402f)}
+.prem-x{display:block;margin:10px auto 0;border:0;background:none;font:inherit;color:#6a7286;cursor:pointer;padding:6px}
+.prem-line{font-weight:600;margin:0 0 6px}
+.prem-card{border-color:#f5c7b4;background:#fffaf8}
+.prem-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.prem-fld{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:#3a4256}
+.prem-fld .adm-q{min-width:0}
+.prem-fld small{color:#8a91a3;font-size:12px}
+.prem-feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px;margin-bottom:6px}
+.prem-ck{display:flex;align-items:center;gap:8px;font-size:14.5px;padding:6px 0;cursor:pointer}
+.prem-ck input{width:18px;height:18px;accent-color:#e9402f}
+.prem-days{width:90px;min-width:0;flex:none}
 </style>
 </head>
 <body>
@@ -2616,6 +2640,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     setCrumb(path);
     var key=path.join('>');
     if(!canOpen(key)){showDashboard();return}
+    var pf=admFeatOfScreen(key);if(pf&&!admPremOk(pf)){showDashboard();return}
     curKey=key;markActive();
     catPage.hidden=true;stPage.hidden=true;prPage.hidden=true;gPage.hidden=true;grid.hidden=true;
     if(key==='Primary Setup>Product Information>Product Category'){
@@ -6366,6 +6391,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     /* give or take a Gmail's access to the owner's books in Google Drive */
     function share(email,on,done){
       if(!email){done('');return}
+      if(on&&!admPremOk('staff')){done(' Staff Gmail access needs Premium, so the Gmail was saved but not given access.');return}
       if(!GD.on||!gdEmail()||gdShared()){done(on?' The Gmail is saved, but Google Drive is not connected, so it could not be given access yet.':'');return}
       gdShareWith(email,on).then(function(){
         done(on?' '+email+' can now sign in with Google and will see only the screens you allow.':' '+email+' no longer has access.');
@@ -8258,6 +8284,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   function u8b64(u){var s='',CH=0x8000;for(var i=0;i<u.length;i+=CH)s+=String.fromCharCode.apply(null,u.subarray(i,i+CH));return btoa(s)}
   function txWhatsApp(){
     if(!TS||!TS.cur)return;
+    if(!admPremOk('wa'))return;
     var cur=TS.cur,cfg=TS.cfg;cur.h=readH();
     if(!cur.lines.length){gmsg('Add at least one line before sending the invoice.','bad');return}
     var h=cur.h,sup=cfg.party==='supplier',who=sup?'supplier':'customer';
@@ -10402,7 +10429,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-19.01';
+  var HK_BUILD='2026-12-19.02';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -11142,7 +11169,7 @@ td.qa-n{font-weight:800;color:#b3122e}
 
   /* ===== Activity log (notification bell) ===== */
   var ACT_KEY='hisabkhata.activity';
-  var ACT_SKIP={'hisabkhata.activity':1,'hisabkhata.syncTs':1,'hisabkhata.dirty':1,'hisabkhata.auth':1};
+  var ACT_SKIP={'hisabkhata.plan':1,'hisabkhata.activity':1,'hisabkhata.syncTs':1,'hisabkhata.dirty':1,'hisabkhata.auth':1};
   var TXT={pu:'Purchase',pr:'Purchase Return',si:'Sales Invoice',sr:'Sales Return',so:'Sales Order',sf:'Sales From Order',sa:'Sales Order Adjustment',ch:'Challan'};
   function actTitle(k){
     var n=k.replace('hisabkhata.','').replace(/@.*$/,'');
@@ -11387,7 +11414,9 @@ td.qa-n{font-weight:800;color:#b3122e}
   function admCheck(){
     var f=ADM.fb;
     if(!f||!admSid()||$('app').hidden)return Promise.resolve();
-    return admDb('users/'+f.uid+'/adm').then(function(a){
+    return admDb('users/'+f.uid).then(function(u){
+      if(u)admPublic().then(function(){admSaveBookPlan(u)});
+      var a=u&&u.adm;
       if(!a||$('app').hidden)return;
       var sid=admSid();
       if(a.blocked&&gdEmail()!==ADM.owner)admKick('This Gmail has been blocked. For help, write to '+ADM.owner+'.');
@@ -11450,7 +11479,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     }
     ADM.box.querySelector('.adm-who').textContent=gdEmail();
     var nav=ADM.box.querySelector('.adm-nav');nav.textContent='';
-    var items=[['over','Overview'],['users','Users'],['ntc','Notifications'],['support','Support'],['settings','Settings']];if(ADM.isOwner)items.push(['admins','Admins']);
+    var items=[['over','Overview'],['users','Users'],['plans','Plans'],['ntc','Notifications'],['support','Support'],['settings','Settings']];if(ADM.isOwner)items.push(['admins','Admins']);
     items.forEach(function(it){var a=el('button','adm-tab',it[1]);a.type='button';a.dataset.p=it[0];a.onclick=function(){admGo(it[0])};nav.appendChild(a)});
     ADM.box.hidden=false;document.documentElement.classList.add('adm-on');
     admGo(page||ADM.page||'over');
@@ -11462,7 +11491,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     ADM.page=p;
     Array.prototype.forEach.call(ADM.box.querySelectorAll('.adm-tab'),function(a){a.classList.toggle('on',a.dataset.p===p)});
     var m=ADM.box.querySelector('.adm-main');m.scrollTop=0;
-    if(p==='users')admUsersPage(m);else if(p==='admins')admAdminsPage(m);else if(p==='ntc')admNtcPage(m);else if(p==='support')admSupportPage(m);else if(p==='settings')admSettingsPage(m);else admOverPage(m);
+    if(p==='users')admUsersPage(m);else if(p==='admins')admAdminsPage(m);else if(p==='ntc')admNtcPage(m);else if(p==='support')admSupportPage(m);else if(p==='settings')admSettingsPage(m);else if(p==='plans')admPlansPage(m);else admOverPage(m);
   }
   function admRefresh(){ADM.users=null;if(admIsOpen())admGo(ADM.page);return admLoadUsers().catch(function(){})}
   function admLoadUsers(force){
@@ -11525,7 +11554,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   function admRow(u){
     var r=el('button','adm-row');r.type='button';
     var a=el('span','adm-av',(u.email||'?').charAt(0).toUpperCase());r.appendChild(a);
-    var t=el('span','adm-rt');t.appendChild(el('b',null,u.email));t.appendChild(el('span',null,(u.company||'—')+' · '+(u.plat||'')));r.appendChild(t);
+    var t=el('span','adm-rt');t.appendChild(el('b',null,u.email));t.appendChild(el('span',null,(u.company||'—')+' · '+admPlanName(admPlanOf(u).st)+' · '+(u.plat||'')));r.appendChild(t);
     var s=admStatus(u),w=el('span','adm-rs');w.appendChild(el('span','adm-badge '+s,s==='active'?'Active':s==='blocked'?'Blocked':'Inactive'));w.appendChild(el('span','adm-ago',admAgo(u.last)));r.appendChild(w);
     r.onclick=function(){admUser(u)};
     return r;
@@ -11585,6 +11614,7 @@ td.qa-n{font-weight:800;color:#b3122e}
       ac.appendChild(bb);
     }
     m.appendChild(ac);
+    admUserPlan(m,u);
     /* login history */
     var hc=el('section','adm-card');hc.appendChild(el('h3',null,'Login history'));var hl=el('div','adm-sess');hl.appendChild(el('p','adm-note','Loading…'));hc.appendChild(hl);m.appendChild(hc);
     admDb('sessions/'+u.uid,'GET',undefined,'orderBy=%22%24key%22&limitToLast=40').then(function(j){
@@ -11753,7 +11783,7 @@ td.qa-n{font-weight:800;color:#b3122e}
 
   /* ----- Help & Support (users) ----- */
   var ADMH={box:null,tickets:null};
-  function admHelpOpen(){
+  function admHelpOpen(type){ADMH.type=type||'';
     if(!ADMH.box){
       var b=el('div','adm hk-help');b.setAttribute('role','dialog');b.setAttribute('aria-label','Help and support');
       b.innerHTML='<header class="adm-top"><div class="adm-brand"><span class="adm-shield" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2zm2.1-7.7-.9.9c-.7.7-1.2 1.3-1.2 2.8h-2v-.5c0-1.1.5-2.1 1.2-2.8l1.2-1.3a2 2 0 1 0-3.4-1.4H8a4 4 0 1 1 7.1 2.3z"/></svg></span><b>Help &amp; Support</b></div><span class="adm-who"></span><button type="button" class="adm-close">Close</button></header><div class="adm-body"><main class="adm-main" tabindex="-1"></main></div>';
@@ -11772,6 +11802,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   function admHelpPage(){
     var m=ADMH.box.querySelector('.adm-main');m.textContent='';m.scrollTop=0;
     /* FAQ */
+    admPublic().then(function(){admPlanCard(m)});
     var fc=el('section','adm-card');fc.appendChild(el('h3',null,'Common questions · সাধারণ প্রশ্ন'));var fl=el('div','hk-faq');fl.appendChild(el('p','adm-note','Loading…'));fc.appendChild(fl);m.appendChild(fc);
     admPublic(true).then(function(cfg){
       fl.textContent='';var qs=admFaq(cfg&&cfg.faq);
@@ -11782,7 +11813,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     /* new request */
     var nc=el('section','adm-card');nc.appendChild(el('h3',null,'Send a message · বার্তা পাঠান'));
     if(!ADM.fb){nc.appendChild(el('p','adm-note','Sign in with Google to send a message. You can also write to '+ADM.owner+'.'));m.appendChild(nc);return}
-    var f=el('form','hk-new'),sel=el('select','adm-q');ADM_TYPES.forEach(function(t){var o=el('option',null,t[1]);o.value=t[0];sel.appendChild(o)});sel.setAttribute('aria-label','Type');
+    var f=el('form','hk-new'),sel=el('select','adm-q');ADM_TYPES.forEach(function(t){var o=el('option',null,t[1]);o.value=t[0];if(t[0]===ADMH.type)o.selected=true;sel.appendChild(o)});sel.setAttribute('aria-label','Type');
     var ta=el('textarea','adm-q');ta.rows=5;ta.maxLength=4000;ta.placeholder='Write your problem, the bug, or your idea. For a payment, write the bKash/Nagad number and TrxID.';ta.required=true;ta.setAttribute('aria-label','Message');
     var shot=el('label','hk-shot'),fi=el('input');fi.type='file';fi.accept='image/*';shot.appendChild(fi);var stx=el('span',null,'＋ Add a screenshot (optional)');shot.appendChild(stx);
     var img='';fi.onchange=function(){var file=fi.files&&fi.files[0];if(!file)return;stx.textContent='Preparing…';admShrink(file).then(function(d){img=d;stx.textContent='✓ Screenshot added (tap to change)'},function(){img='';stx.textContent='Could not read that picture. Try another.'})};
@@ -11835,7 +11866,13 @@ td.qa-n{font-weight:800;color:#b3122e}
     if(asAdmin){
       var tb=el('div','adm-tkbar'),rb=el('button','adm-btn small'+(st==='open'?'':' ghost'),st==='open'?'Mark resolved':'Reopen');rb.type='button';
       rb.onclick=function(){rb.disabled=true;var ns=st==='open'?'resolved':'open';admDb('tickets/'+uid+'/'+k+'/status','PUT',ns).then(function(){t.status=ns;var nv=admTicketView(t,k,uid,asAdmin,true,onChange);d.replaceWith(nv);if(onChange)onChange()},function(er){rb.disabled=false;alert('Could not save: '+(er&&er.message||er))})};
-      tb.appendChild(rb);body.appendChild(tb);
+      tb.appendChild(rb);
+      if(t.type==='payment'){var pb=el('button','adm-btn small','👑 Activate Premium');pb.type='button';
+        pb.onclick=function(){pb.disabled=true;admLoadUsers().then(function(us){var u=us.filter(function(x){return x.uid===uid})[0];if(!u)throw new Error('user not found');var d=admPlanCfg().periodDays;
+          if(!confirm('Give '+(u.email)+' Premium for '+d+' days?')){pb.disabled=false;return}
+          return admGivePremium(u,d).then(function(){pb.textContent='✓ Premium until '+admDate(u.adm.premUntil)})}).catch(function(er){pb.disabled=false;alert('Could not save: '+(er&&er.message||er))})};
+        tb.appendChild(pb)}
+      body.appendChild(tb);
     }
     d.appendChild(body);
     return d;
@@ -11981,6 +12018,168 @@ td.qa-n{font-weight:800;color:#b3122e}
     var csv='\ufeff'+rows.map(function(r){return r.map(q).join(',')}).join('\r\n'),name='HisabKhata-users-'+isoToday()+'.csv';
     try{if(window.HKAndroid&&HKAndroid.saveDataUrl){HKAndroid.saveDataUrl('data:text/csv;base64,'+btoa(unescape(encodeURIComponent(csv))),name);return}}catch(e){}
     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
+  }
+
+  /* ===== Admin panel, phase 3: free trial, Premium price, Premium features =====
+     config/public/plan {trialDays, price, periodDays, bkash, nagad, features:{key:true}, launch}
+     users/<uid>/adm {trialDays (this user only), premUntil}. The trial starts at the first sign-in
+     (users who were already there: the day the plans started). The owner's device writes the
+     result into the books (hisabkhata.plan), so staff who open those books get the same plan. */
+  var ADM_LAUNCH=Date.UTC(2026,11,18,18,0,0);   /* 19 Dec 2026, 00:00 in Dhaka */
+  var ADM_FEATS=[
+    ['wa','WhatsApp invoice (PDF)',null],
+    ['staff','Staff Gmail access',null],
+    ['qr','QR login on a computer',null],
+    ['qa','Quick Approve',['Approve>Quick Approve']],
+    ['accounts','Accounts & vouchers',['Accounts>','Approve>Account>']],
+    ['reports','Reports',['Reports>']],
+    ['transfer','Stock transfer',['Transfer>','Approve>Transfer>']],
+    ['hr','HR (employees, attendance, salary)',['HR>']],
+    ['backup','Database backup',['Control Panel>Database Backup']]
+  ];
+  function admPlanCfg(){var p=(ADMP.cfg&&ADMP.cfg.plan)||{};return {trialDays:p.trialDays!=null?Number(p.trialDays):365,price:Number(p.price)||0,periodDays:Number(p.periodDays)||365,bkash:p.bkash||'',nagad:p.nagad||'',features:p.features||{},launch:Number(p.launch)||ADM_LAUNCH}}
+  /* trial end / Premium end for a user record (admin side, and the owner's own device) */
+  function admPlanOf(u){
+    var c=admPlanCfg(),a=(u&&u.adm)||{},now=Date.now();
+    var start=Math.max(Number(u&&u.first)||now,c.launch),days=a.trialDays!=null?Number(a.trialDays):c.trialDays;
+    var trialEnd=start+days*86400000,prem=Number(a.premUntil)||0;
+    return {trialEnd:trialEnd,prem:prem,st:prem>now?'premium':trialEnd>now?'trial':'free',custom:a.trialDays!=null};
+  }
+  function admPlanName(st){return st==='premium'?'Premium':st==='trial'?'Free trial':'Free'}
+  /* the plan of the books that are open (works for staff too) */
+  function admBookPlan(){var p=null;try{p=JSON.parse(localStorage.getItem('hisabkhata.plan')||'null')}catch(e){}return p}
+  function admBookState(){
+    var p=admBookPlan(),now=Date.now();
+    if(!p||!p.trialEnd)return {st:'trial',unknown:true};
+    return {st:p.prem>now?'premium':p.trialEnd>now?'trial':'free',trialEnd:p.trialEnd,prem:p.prem};
+  }
+  /* owner's device: save this account's plan into the books (only when it changed) */
+  function admSaveBookPlan(u){
+    if(String(curUser)!=='admin'||!u)return;
+    var r=admPlanOf(u),o={trialEnd:r.trialEnd,prem:r.prem,em:gdEmail()},old=admBookPlan();
+    if(old&&old.trialEnd===o.trialEnd&&old.prem===o.prem&&old.em===o.em)return;
+    try{localStorage.setItem('hisabkhata.plan',JSON.stringify(o))}catch(e){}
+  }
+  function admFeatName(k){for(var i=0;i<ADM_FEATS.length;i++)if(ADM_FEATS[i][0]===k)return ADM_FEATS[i][1];return k}
+  function admFeatOfScreen(key){
+    for(var i=0;i<ADM_FEATS.length;i++){var ps=ADM_FEATS[i][2];if(!ps)continue;
+      for(var j=0;j<ps.length;j++){var p=ps[j];if(p.slice(-1)==='>'?key.indexOf(p)===0:key===p)return ADM_FEATS[i][0]}}
+    return '';
+  }
+  function admLocked(f){if(!f)return false;var c=admPlanCfg();if(!c.features[f])return false;return admBookState().st==='free'}
+  /* call before a Premium feature: true = go ahead, false = the Premium sheet was shown */
+  function admPremOk(f){if(!admLocked(f))return true;admPremSheet(f);return false}
+  function admPremSheet(f){
+    var c=admPlanCfg(),s=admBookState(),owner=String(curUser)==='admin';
+    var bg=el('div','prem-bg'),b=el('div','prem');b.setAttribute('role','dialog');b.setAttribute('aria-label','Premium feature');bg.appendChild(b);
+    b.innerHTML='<div class="prem-crown" aria-hidden="true">👑</div><h2>Premium feature</h2>';
+    b.appendChild(el('p','prem-f',admFeatName(f)+' is part of Hisab Khata Premium.'));
+    b.appendChild(el('p','prem-bn',admFeatName(f)+' প্রিমিয়াম ফিচার।'+(s.trialEnd?' আপনার ফ্রি ট্রায়াল শেষ হয়েছে '+admDate(s.trialEnd)+'।':'')));
+    if(c.price){var pr=el('div','prem-price');pr.innerHTML='<b>৳'+admEsc(c.price.toLocaleString('en-IN'))+'</b><span>/ '+(c.periodDays===30?'month · মাস':c.periodDays===365?'year · বছর':c.periodDays+' days · দিন')+'</span>';b.appendChild(pr)}
+    if(owner){
+      var how=el('div','prem-how');
+      var pay=[];if(c.bkash)pay.push('bKash: <b>'+admEsc(c.bkash)+'</b>');if(c.nagad)pay.push('Nagad: <b>'+admEsc(c.nagad)+'</b>');
+      how.innerHTML=(pay.length?'<p>Send Money '+(c.price?'৳'+admEsc(c.price)+' ':'')+'to '+pay.join(' or ')+'.</p><p>তারপর নিচের বোতাম চেপে TrxID পাঠান। যাচাই করে Premium চালু করে দেওয়া হবে।</p>'
+        :'<p>To get Premium, send us a message. · Premium নিতে আমাদের বার্তা পাঠান।</p>');
+      b.appendChild(how);
+      var go=el('button','adm-btn prem-go',pay.length?'Send TrxID · TrxID পাঠান':'Message us · বার্তা পাঠান');go.type='button';
+      go.onclick=function(){bg.remove();admHelpOpen('payment')};b.appendChild(go);
+    }else b.appendChild(el('p','prem-how','Ask the owner of these books to get Premium. · প্রিমিয়াম নিতে খাতার মালিককে বলুন।'));
+    var x=el('button','prem-x','Close · বন্ধ');x.type='button';x.onclick=function(){bg.remove()};b.appendChild(x);
+    bg.onclick=function(e){if(e.target===bg)bg.remove()};
+    document.body.appendChild(bg);x.focus();
+  }
+  /* the plan line on the Help & Support page */
+  function admPlanCard(m){
+    var s=admBookState();if(s.unknown)return;
+    var c=el('section','adm-card prem-card'),now=Date.now();
+    c.appendChild(el('h3',null,'Your plan · আপনার প্ল্যান'));
+    var line=s.st==='premium'?'👑 Premium until '+admDate(s.prem)+' ('+Math.ceil((s.prem-now)/86400000)+' days left)'
+      :s.st==='trial'?'Free trial: '+Math.ceil((s.trialEnd-now)/86400000)+' days left (until '+admDate(s.trialEnd)+') · সব ফিচার খোলা'
+      :'Free plan · Free trial ended '+admDate(s.trialEnd);
+    c.appendChild(el('p','prem-line',line));
+    var cf=admPlanCfg(),lk=ADM_FEATS.filter(function(f){return cf.features[f[0]]}).map(function(f){return f[1]});
+    if(lk.length)c.appendChild(el('p','adm-note','Premium features: '+lk.join(', ')+'.'));
+    if(s.st!=='premium'&&String(curUser)==='admin'&&lk.length){var b=el('button','adm-btn small','Get Premium');b.type='button';b.onclick=function(){admPremSheet(lk.length?ADM_FEATS.filter(function(f){return cf.features[f[0]]})[0][0]:'')};c.appendChild(b)}
+    m.insertBefore(c,m.firstChild);
+  }
+
+  /* ----- admin: Plans page ----- */
+  function admPlansPage(m){
+    m.textContent='';admH(m,'Plans','Free trial for everyone, then Premium for the features you choose. Changes reach the apps the next time they open.');
+    var note0=admMsg(m,'Loading…');
+    Promise.all([admPublic(true),admLoadUsers(true)]).then(function(r){
+      note0.remove();var c=admPlanCfg(),us=r[1]||[];
+      /* summary */
+      var cnt={trial:0,premium:0,free:0};us.forEach(function(u){cnt[admPlanOf(u).st]++});
+      var g=el('div','adm-tiles');[['Free trial',cnt.trial],['Premium',cnt.premium],['Free (trial over)',cnt.free]].forEach(function(t){var x=el('div','adm-tile');x.appendChild(el('span','adm-tl',t[0]));x.appendChild(el('b','adm-tv',String(t[1])));g.appendChild(x)});m.appendChild(g);
+      /* settings */
+      var sc=el('section','adm-card');sc.appendChild(el('h3',null,'Trial and price'));
+      var f=el('div','prem-form');
+      function fld(lbl,inp,hint){var w=el('label','prem-fld');w.appendChild(el('span',null,lbl));w.appendChild(inp);if(hint)w.appendChild(el('small',null,hint));f.appendChild(w);return inp}
+      var td=el('input','adm-q');td.type='number';td.min='0';td.max='3650';td.value=c.trialDays;
+      fld('Free trial (days)',td,'365 = 1 year. Lowering it shortens the trial of everyone now on trial.');
+      var pr=el('input','adm-q');pr.type='number';pr.min='0';pr.value=c.price||'';pr.placeholder='e.g. 1200';fld('Premium price (৳)',pr);
+      var pd=el('select','adm-q');[[30,'Monthly (30 days)'],[365,'Yearly (365 days)'],[180,'6 months (180 days)']].forEach(function(x){var o=el('option',null,x[1]);o.value=x[0];if(x[0]===c.periodDays)o.selected=true;pd.appendChild(o)});fld('Premium period',pd);
+      var bk=el('input','adm-q');bk.value=c.bkash;bk.placeholder='01XXXXXXXXX';bk.inputMode='tel';fld('bKash number (for payment)',bk);
+      var ng=el('input','adm-q');ng.value=c.nagad;ng.placeholder='01XXXXXXXXX';ng.inputMode='tel';fld('Nagad number (for payment)',ng);
+      sc.appendChild(f);
+      sc.appendChild(el('h3',null,'Premium features'));
+      sc.appendChild(el('p','adm-note','Ticked features need Premium after the free trial. Untick to open them for everyone.'));
+      var fl=el('div','prem-feats'),boxes={};
+      ADM_FEATS.forEach(function(x){var l=el('label','prem-ck'),cb=el('input');cb.type='checkbox';cb.checked=!!c.features[x[0]];boxes[x[0]]=cb;l.appendChild(cb);l.appendChild(el('span',null,x[1]));fl.appendChild(l)});
+      sc.appendChild(fl);
+      var row=el('div','adm-tkbar'),sb=el('button','adm-btn','Save');sb.type='button';var nt=el('span','adm-note');row.appendChild(sb);row.appendChild(nt);sc.appendChild(row);
+      sb.onclick=function(){
+        var tdv=Math.round(Number(td.value));if(!(tdv>=0&&tdv<=3650)){nt.textContent='Trial days must be 0 to 3650.';td.focus();return}
+        if(tdv<c.trialDays&&!confirm('Shorten the free trial to '+tdv+' days?\n\nUsers whose trial is now older than that move to the Free plan.'))return;
+        var feats={};Object.keys(boxes).forEach(function(k){if(boxes[k].checked)feats[k]=true});
+        var p={trialDays:tdv,price:Math.max(0,Number(pr.value)||0),periodDays:Number(pd.value),bkash:bk.value.trim(),nagad:ng.value.trim(),features:feats,launch:c.launch};
+        sb.disabled=true;nt.textContent='Saving…';
+        admDb('config/public/plan','PUT',p).then(function(){sb.disabled=false;ADMP.cfg=null;nt.textContent='Saved '+admTime(Date.now());admPublic(true)},function(er){sb.disabled=false;nt.textContent='Could not save: '+(er&&er.message||er)});
+      };
+      m.appendChild(sc);
+      /* ending soon */
+      var now=Date.now(),soon=now+30*86400000;
+      [['Free trial ending in 30 days',function(p){return p.st==='trial'&&p.trialEnd<soon},function(p){return p.trialEnd}],
+       ['Premium ending in 30 days',function(p){return p.st==='premium'&&p.prem<soon},function(p){return p.prem}],
+       ['Premium',function(p){return p.st==='premium'},function(p){return p.prem}],
+       ['Free (trial over)',function(p){return p.st==='free'},function(p){return p.trialEnd}]].forEach(function(sec){
+        var a=us.map(function(u){return {u:u,p:admPlanOf(u)}}).filter(function(x){return sec[1](x.p)}).sort(function(x,y){return sec[2](x.p)-sec[2](y.p)});
+        var lc=el('section','adm-card');lc.appendChild(el('h3',null,sec[0]+' ('+a.length+')'));
+        if(!a.length)lc.appendChild(el('p','adm-note','None.'));
+        var l=el('div','adm-list');a.slice(0,50).forEach(function(x){var r2=admRow(x.u);var sp=r2.querySelector('.adm-rt span');if(sp)sp.textContent=admPlanName(x.p.st)+' · ends '+admDate(sec[2](x.p));l.appendChild(r2)});lc.appendChild(l);m.appendChild(lc);
+      });
+    },function(e){note0.remove();admFail(m,e)});
+  }
+  /* admin: the Plan card on a user's page */
+  function admUserPlan(m,u){
+    var c=el('section','adm-card');c.appendChild(el('h3',null,'Plan'));
+    var draw=function(){
+      c.querySelectorAll('.prem-dyn').forEach(function(x){x.remove()});
+      var p=admPlanOf(u),cf=admPlanCfg(),box=el('div','prem-dyn');
+      var kv=el('div','adm-kv');[['Plan',admPlanName(p.st)],['Free trial',(p.trialEnd>Date.now()?'until ':'ended ')+admDate(p.trialEnd)+(p.custom?' (custom: '+u.adm.trialDays+' days)':'')],['Premium',p.prem?(p.prem>Date.now()?'until ':'ended ')+admDate(p.prem):'—']].forEach(function(r){kv.appendChild(el('span','adm-k',r[0]));kv.appendChild(el('span','adm-v',r[1]))});box.appendChild(kv);
+      var row=el('div','adm-tkbar'),dd=el('input','adm-q prem-days');dd.type='number';dd.min='1';dd.value=cf.periodDays;dd.setAttribute('aria-label','Days of Premium');
+      var gb=el('button','adm-btn small',p.st==='premium'?'Extend Premium':'Give Premium');gb.type='button';
+      gb.onclick=function(){var d=Math.round(Number(dd.value));if(!(d>0)){dd.focus();return}gb.disabled=true;admGivePremium(u,d).then(draw,function(er){gb.disabled=false;alert('Could not save: '+(er&&er.message||er))})};
+      row.appendChild(dd);row.appendChild(el('span','adm-note','days'));row.appendChild(gb);
+      if(p.prem>Date.now()){var rb=el('button','adm-btn small ghost','Remove Premium');rb.type='button';rb.onclick=function(){if(!confirm('Remove Premium from '+u.email+'?'))return;rb.disabled=true;admDb('users/'+u.uid+'/adm/premUntil','DELETE').then(function(){delete u.adm.premUntil;draw()},function(er){rb.disabled=false;alert(er&&er.message||er)})};row.appendChild(rb)}
+      box.appendChild(row);
+      var r2=el('div','adm-tkbar'),ti=el('input','adm-q prem-days');ti.type='number';ti.min='0';ti.placeholder=String(cf.trialDays);ti.value=p.custom?u.adm.trialDays:'';ti.setAttribute('aria-label','Trial days for this user');
+      var ts=el('button','adm-btn small ghost','Save trial');ts.type='button';
+      ts.onclick=function(){var v=ti.value.trim();ts.disabled=true;admDb('users/'+u.uid+'/adm/trialDays',v===''?'DELETE':'PUT',v===''?undefined:Math.max(0,Math.round(Number(v)))).then(function(){u.adm=u.adm||{};if(v==='')delete u.adm.trialDays;else u.adm.trialDays=Math.max(0,Math.round(Number(v)));draw()},function(er){ts.disabled=false;alert(er&&er.message||er)})};
+      r2.appendChild(el('span','adm-note','Trial days for this user (empty = '+cf.trialDays+'):'));r2.appendChild(ti);r2.appendChild(ts);box.appendChild(r2);
+      c.appendChild(box);
+    };
+    m.appendChild(c);
+    admPublic().then(draw,draw);
+  }
+  function admGivePremium(u,days){
+    var p=admPlanOf(u),from=Math.max(Date.now(),p.prem||0),until=from+days*86400000;
+    return admDb('users/'+u.uid+'/adm/premUntil','PUT',until).then(function(){
+      u.adm=u.adm||{};u.adm.premUntil=until;
+      admDb('notices/u/'+u.uid+'/'+admId(),'PUT',{title:'👑 Premium is on',body:'Thank you! Hisab Khata Premium is active until '+admDate(until)+'. · প্রিমিয়াম চালু হয়েছে, মেয়াদ '+admDate(until)+' পর্যন্ত।',at:Date.now(),by:gdEmail()}).catch(function(){});
+    });
   }
 
   /* Screen switching */
@@ -12514,6 +12713,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     b.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm9-2h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h3v2h-3v-2zm-4 4h2v2h-2v-2zm4 0h3v4h-2v-2h-1v-2zm-2 2h2v2h-2v-2z"/></svg>';
     b.onclick=function(){
       if(!gdEmail()){alert('Sign in with Google on this phone first.');return}
+      if(!admPremOk('qr'))return;
       window.HKAndroid.scanQr('qr'+Date.now());
     };
     bell.parentNode.insertBefore(b,bell);
