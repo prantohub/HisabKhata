@@ -214,6 +214,7 @@ public class MainActivity extends AppCompatActivity {
         updater = new Updater(this);
         updater.onStart();
         UpdateWorker.schedule(this);
+        NoticeWorker.schedule(this);
         askNotificationPermission();
         if (getIntent() != null && getIntent().getBooleanExtra(UpdateWorker.EXTRA_UPDATE, false)) updater.check(true);
 

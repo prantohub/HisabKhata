@@ -129,4 +129,5 @@ Android download: https://github.com/prantohub/HisabKhata/releases/latest/downlo
 - Data: `users/<uid>` (email, company, login, first, last, plat, dev, os, ver, `adm/{blocked, revoked/<sid>}`), `sessions/<uid>/<sid>` (start, seen, out, device).
 - Rules: `firebase-rules.json` (paste into Firebase console › Realtime Database › Rules). Users write only their own entries; `adm` and `admins` are admin-only.
 - Blocked / signed-out devices are checked on entry, every 5 minutes and when the app comes back to the front.
-- Next: Phase 2 (notifications, support tickets, FAQ/Terms/Privacy, maintenance mode, error logs, CSV), Phase 3 (Trial 1 year, Premium price, premium feature switches).
+- Phase 2 (2026-12-19): notices/all + notices/u/<uid> (bell + banner; NoticeWorker shows broadcasts on Android hourly), tickets/<uid>/<id> (Help & Support in the bell, Support tab), config/public {faq,terms,privacy,maint} (Settings tab; terms.html and privacy.html read it), logs (window errors, 30-day cleanup), CSV export.
+- Next: Phase 3 (Trial 1 year, Premium price, premium feature switches).

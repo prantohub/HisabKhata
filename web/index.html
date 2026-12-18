@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-18.04">
+<meta name="hk-build" content="2026-12-19.01">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1551,6 +1551,64 @@ td.qa-n{font-weight:800;color:#b3122e}
   .adm-kv .adm-v{margin-bottom:8px}
   .adm-tv{font-size:24px}
 }
+/* admin phase 2 */
+.adm-btn.ghost{background:#fff;color:#1d2433;border:1px solid #d5d8e1}
+.adm-ta{width:100%;box-sizing:border-box;font-size:14px;line-height:1.5;resize:vertical}
+.hk-new{display:flex;flex-direction:column;gap:10px}
+.hk-new .adm-q{min-width:0;width:100%;box-sizing:border-box}
+.hk-new textarea{resize:vertical}
+.hk-new .adm-btn{align-self:flex-start}
+.hk-shot{display:flex;align-items:center;gap:8px;font-size:14px;color:#c2321f;cursor:pointer}
+.hk-shot input{position:absolute;opacity:0;width:1px;height:1px}
+.hk-faq details{border-top:1px solid #eef0f4;padding:10px 0}
+.hk-faq details:first-child{border-top:0}
+.hk-faq summary{font-weight:600;cursor:pointer}
+.hk-faq-a{color:#3a4256;font-size:14px;padding-top:6px}
+.hk-faq-a p{margin:4px 0}
+.adm-tk{border:1px solid #e6e8ef;border-radius:12px;background:#fff;margin-bottom:8px}
+.adm-tk>summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;cursor:pointer;list-style:none}
+.adm-tk>summary::-webkit-details-marker{display:none}
+.adm-tk>summary b{flex:1;min-width:120px}
+.adm-tke{width:100%;font-size:12.5px;color:#6a7286;overflow-wrap:anywhere}
+.adm-tkb{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.adm-msg{max-width:85%;padding:8px 12px;border-radius:12px;background:#f3f4f8;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.adm-msg.a{align-self:flex-end;background:#fff0ea}
+.adm-msg-w{display:block;font-size:11.5px;font-weight:700;color:#6a7286;margin-bottom:2px}
+.adm-msg small{display:block;font-size:11px;color:#8a91a3;margin-top:3px}
+.adm-shot{max-width:220px;max-height:260px;border-radius:10px;border:1px solid #e6e8ef;cursor:zoom-in;object-fit:contain;align-self:flex-start}
+.adm-reply{display:flex;gap:8px;align-items:flex-end}
+.adm-reply .adm-q{min-width:0;font-size:14px;resize:vertical}
+.adm-tkbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.adm-err{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+.hk-maint{position:fixed;inset:0;z-index:9800;background:linear-gradient(150deg,#ff7a45,#e9402f 50%,#960e28);display:grid;place-items:center;padding:24px;color:#fff;text-align:center}
+.hk-maint[hidden]{display:none}
+.hk-maint-in{max-width:440px}
+.hk-maint-ic{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.hk-maint-ic svg{width:36px;height:36px}
+.hk-maint h2{margin:0;font-size:26px}
+.hk-maint-en{margin:4px 0 12px;opacity:.9}
+.hk-maint-msg{font-size:17px;font-weight:600;margin:0 0 12px}
+.hk-maint-msg:empty{display:none}
+.hk-maint-note{font-size:14px;opacity:.9;line-height:1.6}
+.hk-maint button{display:block;margin:12px auto 0;font:inherit;border-radius:999px;cursor:pointer}
+.hk-maint-retry{background:#fff;color:#c2321f;border:0;font-weight:700;padding:10px 20px}
+.hk-maint-adm{background:none;border:0;color:#fff;opacity:.75;text-decoration:underline;font-size:13px}
+.hk-maint-adm[hidden]{display:none}
+.ntc-banner{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:960;width:min(520px,calc(100vw - 24px));display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-radius:14px;background:#1d2433;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer;animation:ntcIn .3s ease-out}
+.ntc-banner[hidden]{display:none}
+@keyframes ntcIn{from{opacity:0;transform:translate(-50%,12px)}}
+.ntc-ic{font-size:20px}
+.ntc-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.ntc-tx span{font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ntc-x{border:0;background:rgba(255,255,255,.15);color:#fff;width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer;flex:none}
+.bell-ntc{border-bottom:2px solid #f0d6cc;background:#fffaf8}
+.bell-ntc-h{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;font-weight:700;color:#c2321f}
+.bell-help{border:0;background:#e9402f;color:#fff;font:inherit;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;cursor:pointer}
+.bell-ntc-e{padding:2px 10px 9px;color:#6a7286}
+.bell-ntc-i{padding:7px 10px;border-top:1px solid #f3e4de}
+.bell-ntc-i.new{background:#fff0ea}
+.bell-ntc-i p{margin:2px 0;white-space:pre-wrap}
+.bell-ntc-i small{color:#8a91a3}
 </style>
 </head>
 <body>
@@ -1642,7 +1700,7 @@ td.qa-n{font-weight:800;color:#b3122e}
         <div class="au-or"><span>or continue with</span></div>
         <button type="button" class="g-btn" id="gBtn"><svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span class="g-sep" aria-hidden="true"></span><span id="gBtnTxt">Continue with Google</span></button>
         <p class="g-acct" id="gAcct" hidden>Connected: <b id="gEmail"></b><br><button type="button" class="g-link" id="gSwitch">Use another account</button> · <button type="button" class="g-link" id="gOut">Disconnect</button></p>
-        <p class="g-note">Your books are saved in a <b>Hisab Khata</b> folder in your own Google Drive. <a href="privacy.html">Privacy Policy</a></p>
+        <p class="g-note">Your books are saved in a <b>Hisab Khata</b> folder in your own Google Drive. <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a></p>
         <div class="qr-box" id="qrBox" hidden>
           <div class="qr-img" id="qrImg" aria-label="QR code for logging in with the phone app"></div>
           <div class="qr-txt"><b>Log in with your phone</b><span>Open the Hisab Khata app, tap the <b>QR</b> button at the top, and scan this code.</span><span class="qr-msg" id="qrMsg"></span></div>
@@ -10344,7 +10402,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-18.04';
+  var HK_BUILD='2026-12-19.01';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -10701,6 +10759,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     var done=function(){try{if(window.HKAndroid&&HKAndroid.pullDone)HKAndroid.pullDone()}catch(e){}};
     if($('app').hidden){location.reload();return}
     if(admIsOpen()){admRefresh().then(done,done);return}
+    if(admHelpIsOpen()){admHelpPage();setTimeout(done,800);return}
     syncSay('Syncing…');
     var p=(SYNC.key&&lsGet('hisabkhata.dirty')==='1')?pushNow(false):Promise.resolve(null);
     p.then(function(){
@@ -11152,7 +11211,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   function bellCount(){
     var n=$('bellN');if(!n)return;
     var seen=0;try{seen=Number(localStorage.getItem(seenKey()))||0}catch(e){}
-    var c=actVisible().filter(function(e){return e.ts>seen}).length;
+    var c=actVisible().filter(function(e){return e.ts>seen}).length;try{c+=admNtcUnread()}catch(e){}
     n.textContent=c>99?'99+':String(c);n.hidden=!c;
   }
   var bellBox=document.createElement('div');bellBox.className='bell-box';bellBox.id='bellBox';bellBox.hidden=true;
@@ -11177,6 +11236,7 @@ td.qa-n{font-weight:800;color:#b3122e}
       l.appendChild(d);
     });
     bellBox.appendChild(l);
+    try{admBellTop(bellBox)}catch(e){}
   }
   function bellClose(){bellBox.hidden=true;var b=$('bellBtn');if(b)b.setAttribute('aria-expanded','false')}
   function bellToggle(){
@@ -11321,7 +11381,7 @@ td.qa-n{font-weight:800;color:#b3122e}
         if(r[2]==null)admDb('users/'+f.uid+'/first','PUT',now).catch(function(){});
         return admCheck();
       });
-    }).catch(function(e){ADM.err=String(e&&e.message||e);try{console.warn('[Hisab Khata] admin:',ADM.err)}catch(x){}}).then(function(){if(!$('app').hidden)admRole()});
+    }).catch(function(e){ADM.err=String(e&&e.message||e);try{console.warn('[Hisab Khata] admin:',ADM.err)}catch(x){}}).then(function(){if(!$('app').hidden){admRole();admNtcLoad()}});
   }
   /* blocked Gmail, or this device signed out from the Admin panel */
   function admCheck(){
@@ -11344,7 +11404,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   /* logging out: close this device's session */
   function admLeave(){
     var sid=admSid();
-    admClose();ADM.isAdmin=false;ADM.users=null;
+    admClose();ADM.isAdmin=false;ADM.users=null;ADMN.list=[];if(ADMN.banner)ADMN.banner.hidden=true;try{admHelpClose()}catch(e){}
     var b=$('admBtn');if(b)b.hidden=true;
     try{sessionStorage.removeItem('hk.adm.seen')}catch(e){}
     if(!sid)return;
@@ -11357,7 +11417,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     ADM.isOwner=(em===ADM.owner);
     var p=ADM.isOwner?Promise.resolve(true):admDb('admins/'+admKey(em)).then(function(v){return !!v},function(){return false});
     p.then(function(ok){
-      ADM.isAdmin=ok;
+      ADM.isAdmin=ok;try{admMaint()}catch(e){}
       var b=$('admBtn');if(b)b.hidden=!ok;
       var seen=false;try{seen=sessionStorage.getItem('hk.adm.seen')==='1'}catch(e){}
       if(ok&&!seen){try{sessionStorage.setItem('hk.adm.seen','1')}catch(e){}admOpen()}
@@ -11390,7 +11450,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     }
     ADM.box.querySelector('.adm-who').textContent=gdEmail();
     var nav=ADM.box.querySelector('.adm-nav');nav.textContent='';
-    var items=[['over','Overview'],['users','Users']];if(ADM.isOwner)items.push(['admins','Admins']);
+    var items=[['over','Overview'],['users','Users'],['ntc','Notifications'],['support','Support'],['settings','Settings']];if(ADM.isOwner)items.push(['admins','Admins']);
     items.forEach(function(it){var a=el('button','adm-tab',it[1]);a.type='button';a.dataset.p=it[0];a.onclick=function(){admGo(it[0])};nav.appendChild(a)});
     ADM.box.hidden=false;document.documentElement.classList.add('adm-on');
     admGo(page||ADM.page||'over');
@@ -11402,7 +11462,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     ADM.page=p;
     Array.prototype.forEach.call(ADM.box.querySelectorAll('.adm-tab'),function(a){a.classList.toggle('on',a.dataset.p===p)});
     var m=ADM.box.querySelector('.adm-main');m.scrollTop=0;
-    if(p==='users')admUsersPage(m);else if(p==='admins')admAdminsPage(m);else admOverPage(m);
+    if(p==='users')admUsersPage(m);else if(p==='admins')admAdminsPage(m);else if(p==='ntc')admNtcPage(m);else if(p==='support')admSupportPage(m);else if(p==='settings')admSettingsPage(m);else admOverPage(m);
   }
   function admRefresh(){ADM.users=null;if(admIsOpen())admGo(ADM.page);return admLoadUsers().catch(function(){})}
   function admLoadUsers(force){
@@ -11581,6 +11641,346 @@ td.qa-n{font-weight:800;color:#b3122e}
         function(er){sb.disabled=false;note.textContent='Could not add: '+(er&&er.message||er)});
     };
     load();
+  }
+
+  /* ===== Admin panel, phase 2: messages, support, public settings, error log =====
+     Firebase paths: config/public {faq,terms,privacy,maint:{on,msg},at} (anyone can read),
+     notices/all/<id> (all users) and notices/u/<uid>/<id> (one user), tickets/<uid>/<id>
+     {type,text,img,at,last,status,email,company,ver,plat,msgs/<id>{by:'u'|'a',text,at}},
+     logs/<id> {at,msg,src,ver,plat,email}. Ids start with the time, so they sort by date. */
+  function admId(){return String(Date.now())+Math.random().toString(36).slice(2,6)}
+  function admEsc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  /* plain text → HTML: "## heading", "- item", blank line = new paragraph */
+  function admTextHtml(t){
+    var out='',list=false;
+    String(t||'').replace(/\r/g,'').split(/\n{2,}/).forEach(function(b){
+      b.split('\n').forEach(function(l){
+        var s=l.trim();if(!s)return;
+        if(/^- /.test(s)){if(!list){out+='<ul>';list=true}out+='<li>'+admEsc(s.slice(2))+'</li>';return}
+        if(list){out+='</ul>';list=false}
+        if(/^## /.test(s))out+='<h2>'+admEsc(s.slice(3))+'</h2>';else out+='<p>'+admEsc(s)+'</p>';
+      });
+      if(list){out+='</ul>';list=false}
+    });
+    return out;
+  }
+  /* FAQ text: blocks split by a blank line, the first line of each block is the question */
+  function admFaq(t){
+    return String(t||'').replace(/\r/g,'').split(/\n{2,}/).map(function(b){
+      var ls=b.split('\n').map(function(x){return x.trim()}).filter(Boolean);
+      return ls.length?{q:ls[0].replace(/^(Q|প্রশ্ন)\s*[:：.]\s*/i,''),a:ls.slice(1).join('\n').replace(/^(A|উত্তর)\s*[:：.]\s*/i,'')}:null;
+    }).filter(Boolean);
+  }
+
+  /* ----- public settings (no sign-in needed) and maintenance mode ----- */
+  var ADMP={cfg:null,maintSkip:false,box:null};
+  function admPublic(force){
+    if(!ADM.db)return Promise.resolve(null);
+    if(ADMP.cfg&&!force)return Promise.resolve(ADMP.cfg);
+    return fetch(ADM.db+'/config/public.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){ADMP.cfg=j||{};admMaint();return ADMP.cfg},function(){return ADMP.cfg});
+  }
+  function admMaint(){
+    var m=ADMP.cfg&&ADMP.cfg.maint,on=!!(m&&m.on);
+    var inApp=!$('app').hidden,admin=inApp&&ADM.isAdmin;
+    if(!on||admin||(!inApp&&ADMP.maintSkip)){if(ADMP.box)ADMP.box.hidden=true;return}
+    if(!ADMP.box){
+      var b=el('div','hk-maint');b.setAttribute('role','alertdialog');b.setAttribute('aria-live','assertive');
+      b.innerHTML='<div class="hk-maint-in"><div class="hk-maint-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.7 19 13.6 9.9c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></div>'
+        +'<h2>রক্ষণাবেক্ষণ চলছে</h2><p class="hk-maint-en">Hisab Khata is under maintenance</p><p class="hk-maint-msg"></p>'
+        +'<p class="hk-maint-note">আপনার হিসাব আপনার Google Drive-এ নিরাপদে আছে। একটু পরে আবার চেষ্টা করুন।<br>Your books are safe in your Google Drive. Please try again a little later.</p>'
+        +'<button type="button" class="hk-maint-retry">আবার চেষ্টা করুন · Try again</button><button type="button" class="hk-maint-adm">Admin sign in</button></div>';
+      document.body.appendChild(b);ADMP.box=b;
+      b.querySelector('.hk-maint-retry').onclick=function(){admPublic(true)};
+      b.querySelector('.hk-maint-adm').onclick=function(){ADMP.maintSkip=true;b.hidden=true};
+    }
+    ADMP.box.querySelector('.hk-maint-msg').textContent=(m&&m.msg)||'';
+    ADMP.box.querySelector('.hk-maint-adm').hidden=inApp;
+    ADMP.box.hidden=false;
+  }
+  setTimeout(function(){admPublic(true)},800);
+  setInterval(function(){if(!document.hidden)admPublic(true)},5*60000);
+
+  /* ----- messages from Hisab Khata (bell + banner) ----- */
+  var ADMN={list:[],t:0,banner:null};
+  function admSeenKey(){return 'hk.ntc.seen.'+gdEmail()}
+  function admSeen(){try{return Number(localStorage.getItem(admSeenKey()))||0}catch(e){return 0}}
+  function admNtcUnread(){if(!ADMN.list.length)return 0;var s=admSeen();return ADMN.list.filter(function(n){return n.at>s}).length}
+  function admNtcLoad(){
+    if(!admOn()||!ADM.fb||$('app').hidden)return Promise.resolve();
+    var q='orderBy=%22%24key%22&limitToLast=30';
+    return Promise.all([admDb('notices/all','GET',undefined,q).catch(function(){return null}),admDb('notices/u/'+ADM.fb.uid,'GET',undefined,q).catch(function(){return null})]).then(function(r){
+      var a=[],first=0;
+      try{first=Number(localStorage.getItem('hk.ntc.first.'+gdEmail()))||0;if(!first){first=Date.now()-14*86400000;localStorage.setItem('hk.ntc.first.'+gdEmail(),String(first))}}catch(e){}
+      [r[0],r[1]].forEach(function(o,i){Object.keys(o||{}).forEach(function(k){var n=o[k]||{};if(n.title||n.body)a.push({id:k,title:n.title||'',body:n.body||'',at:Number(n.at)||0,me:i===1})})});
+      a=a.filter(function(n){return n.at>=first||n.me}).sort(function(x,y){return y.at-x.at});
+      ADMN.list=a;ADMN.t=Date.now();
+      try{bellCount()}catch(e){}
+      admBanner();
+    });
+  }
+  setInterval(function(){if(!document.hidden&&ADM.fb&&Date.now()-ADMN.t>10*60000)admNtcLoad()},60000);
+  function admNtcMarkSeen(){if(ADMN.list.length){try{localStorage.setItem(admSeenKey(),String(ADMN.list[0].at))}catch(e){}}if(ADMN.banner)ADMN.banner.hidden=true}
+  function admBanner(){
+    var s=admSeen(),n=ADMN.list.filter(function(x){return x.at>s})[0];
+    if(!n||$('app').hidden||admIsOpen()){if(ADMN.banner)ADMN.banner.hidden=true;return}
+    if(!ADMN.banner){
+      var b=el('div','ntc-banner');b.setAttribute('role','status');
+      b.innerHTML='<span class="ntc-ic" aria-hidden="true">🔔</span><div class="ntc-tx"><b></b><span></span></div><button type="button" class="ntc-x" aria-label="Close">×</button>';
+      document.body.appendChild(b);ADMN.banner=b;
+      b.querySelector('.ntc-x').onclick=function(e){e.stopPropagation();admNtcMarkSeen()};
+      b.onclick=function(){b.hidden=true;try{bellToggle()}catch(e){}};
+    }
+    ADMN.banner.querySelector('b').textContent=n.title||'Hisab Khata';
+    ADMN.banner.querySelector('.ntc-tx span').textContent=n.body;
+    ADMN.banner.hidden=false;
+  }
+  /* the bell: Hisab Khata messages and the Help & Support button above the activity list */
+  function admBellTop(box){
+    if(!box)return;
+    var wrap=el('div','bell-ntc');
+    var h=el('div','bell-ntc-h');h.appendChild(el('span',null,'From Hisab Khata'));
+    var hb=el('button','bell-help','Help & Support');hb.type='button';hb.onclick=function(){try{bellClose()}catch(e){}admHelpOpen()};h.appendChild(hb);
+    wrap.appendChild(h);
+    var s=admSeen();
+    if(!ADMN.list.length)wrap.appendChild(el('div','bell-ntc-e',ADM.fb?'No messages yet.':'Sign in with Google to get messages from Hisab Khata.'));
+    ADMN.list.slice(0,10).forEach(function(n){
+      var d=el('div','bell-ntc-i'+(n.at>s?' new':''));d.appendChild(el('b',null,n.title||'Hisab Khata'));
+      if(n.body)d.appendChild(el('p',null,n.body));d.appendChild(el('small',null,admTime(n.at)));wrap.appendChild(d);
+    });
+    box.insertBefore(wrap,box.children[1]||null);
+    admNtcMarkSeen();
+  }
+
+  /* ----- Help & Support (users) ----- */
+  var ADMH={box:null,tickets:null};
+  function admHelpOpen(){
+    if(!ADMH.box){
+      var b=el('div','adm hk-help');b.setAttribute('role','dialog');b.setAttribute('aria-label','Help and support');
+      b.innerHTML='<header class="adm-top"><div class="adm-brand"><span class="adm-shield" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2zm2.1-7.7-.9.9c-.7.7-1.2 1.3-1.2 2.8h-2v-.5c0-1.1.5-2.1 1.2-2.8l1.2-1.3a2 2 0 1 0-3.4-1.4H8a4 4 0 1 1 7.1 2.3z"/></svg></span><b>Help &amp; Support</b></div><span class="adm-who"></span><button type="button" class="adm-close">Close</button></header><div class="adm-body"><main class="adm-main" tabindex="-1"></main></div>';
+      document.body.appendChild(b);ADMH.box=b;
+      b.querySelector('.adm-close').onclick=admHelpClose;
+      b.addEventListener('keydown',function(e){if(e.key==='Escape')admHelpClose()});
+    }
+    ADMH.box.querySelector('.adm-who').textContent=gdEmail();
+    ADMH.box.hidden=false;document.documentElement.classList.add('adm-on');
+    admHelpPage();
+  }
+  function admHelpClose(){if(ADMH.box)ADMH.box.hidden=true;if(!admIsOpen())document.documentElement.classList.remove('adm-on')}
+  function admHelpIsOpen(){return !!(ADMH.box&&!ADMH.box.hidden)}
+  var ADM_TYPES=[['problem','Problem · সমস্যা'],['bug','Bug report · বাগ'],['feedback','Feedback · মতামত'],['payment','Payment · পেমেন্ট']];
+  function admTypeName(t){for(var i=0;i<ADM_TYPES.length;i++)if(ADM_TYPES[i][0]===t)return ADM_TYPES[i][1];return 'Other'}
+  function admHelpPage(){
+    var m=ADMH.box.querySelector('.adm-main');m.textContent='';m.scrollTop=0;
+    /* FAQ */
+    var fc=el('section','adm-card');fc.appendChild(el('h3',null,'Common questions · সাধারণ প্রশ্ন'));var fl=el('div','hk-faq');fl.appendChild(el('p','adm-note','Loading…'));fc.appendChild(fl);m.appendChild(fc);
+    admPublic(true).then(function(cfg){
+      fl.textContent='';var qs=admFaq(cfg&&cfg.faq);
+      if(!qs.length)fl.appendChild(el('p','adm-note','No questions added yet. Send us a message below.'));
+      qs.forEach(function(x){var d=el('details');d.appendChild(el('summary',null,x.q));var a=el('div','hk-faq-a');a.innerHTML=admTextHtml(x.a);d.appendChild(a);fl.appendChild(d)});
+      var lk=el('p','adm-note');lk.innerHTML='<a href="terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a> · <a href="mailto:'+ADM.owner+'">'+ADM.owner+'</a>';fc.appendChild(lk);
+    });
+    /* new request */
+    var nc=el('section','adm-card');nc.appendChild(el('h3',null,'Send a message · বার্তা পাঠান'));
+    if(!ADM.fb){nc.appendChild(el('p','adm-note','Sign in with Google to send a message. You can also write to '+ADM.owner+'.'));m.appendChild(nc);return}
+    var f=el('form','hk-new'),sel=el('select','adm-q');ADM_TYPES.forEach(function(t){var o=el('option',null,t[1]);o.value=t[0];sel.appendChild(o)});sel.setAttribute('aria-label','Type');
+    var ta=el('textarea','adm-q');ta.rows=5;ta.maxLength=4000;ta.placeholder='Write your problem, the bug, or your idea. For a payment, write the bKash/Nagad number and TrxID.';ta.required=true;ta.setAttribute('aria-label','Message');
+    var shot=el('label','hk-shot'),fi=el('input');fi.type='file';fi.accept='image/*';shot.appendChild(fi);var stx=el('span',null,'＋ Add a screenshot (optional)');shot.appendChild(stx);
+    var img='';fi.onchange=function(){var file=fi.files&&fi.files[0];if(!file)return;stx.textContent='Preparing…';admShrink(file).then(function(d){img=d;stx.textContent='✓ Screenshot added (tap to change)'},function(){img='';stx.textContent='Could not read that picture. Try another.'})};
+    var sb=el('button','adm-btn','Send · পাঠান');sb.type='submit';var note=el('p','adm-note');
+    [sel,ta,shot,sb,note].forEach(function(x){f.appendChild(x)});nc.appendChild(f);m.appendChild(nc);
+    f.onsubmit=function(e){
+      e.preventDefault();var tx=ta.value.trim();if(!tx){ta.focus();return}
+      sb.disabled=true;note.textContent='Sending…';
+      var d=admDevice(),now=Date.now(),co='';try{co=$('tCompany').value||''}catch(x){}
+      var t={type:sel.value,text:tx,at:now,last:now,status:'open',email:gdEmail(),company:co,ver:d.ver,plat:d.plat+(d.os?' · '+d.os:'')};if(img)t.img=img;
+      admDb('tickets/'+ADM.fb.uid+'/'+admId(),'PUT',t).then(function(){ADMH.tickets=null;admHelpPage();setTimeout(function(){var n=ADMH.box.querySelector('.hk-sent');if(n)n.scrollIntoView({block:'center'})},50)},
+        function(er){sb.disabled=false;note.textContent='Could not send ('+(er&&er.message||er)+'). Check the internet and try again.'});
+    };
+    /* my requests */
+    var mc=el('section','adm-card');mc.appendChild(el('h3',null,'My messages · আমার বার্তা'));var ml=el('div','adm-sess');ml.appendChild(el('p','adm-note','Loading…'));mc.appendChild(ml);m.appendChild(mc);
+    admDb('tickets/'+ADM.fb.uid).then(function(j){
+      ml.textContent='';var ks=Object.keys(j||{}).sort(function(a,b){return ((j[b]||{}).last||0)-((j[a]||{}).last||0)});
+      if(!ks.length){ml.appendChild(el('p','adm-note','You have not sent any message yet.'));return}
+      ks.forEach(function(k,i){ml.appendChild(admTicketView(j[k]||{},k,ADM.fb.uid,false,i===0))});
+      var first=ml.querySelector('.adm-tk');if(first)first.classList.add('hk-sent');
+    },function(e){admFail(ml,e)});
+  }
+  /* one ticket with its conversation; asAdmin adds status buttons */
+  function admTicketView(t,k,uid,asAdmin,open,onChange){
+    var d=el('details','adm-tk');if(open)d.open=true;
+    var s=el('summary');var st=t.status==='resolved'?'resolved':'open';
+    s.appendChild(el('span','adm-badge '+(st==='open'?'active':'inactive'),st==='open'?'Open':'Resolved'));
+    s.appendChild(el('b',null,admTypeName(t.type)));
+    s.appendChild(el('span','adm-ago',admAgo(t.last||t.at)));
+    var ms=t.msgs||{},mk=Object.keys(ms).sort();if(mk.length&&ms[mk[mk.length-1]].by==='a'&&!asAdmin)s.appendChild(el('span','adm-badge blocked','Reply'));
+    if(asAdmin&&mk.length&&ms[mk[mk.length-1]].by==='u')s.appendChild(el('span','adm-badge blocked','New reply'));
+    d.appendChild(s);
+    var body=el('div','adm-tkb');
+    if(asAdmin){var who=el('p','adm-note');who.textContent=(t.email||'')+(t.company?' · '+t.company:'')+(t.plat?' · '+t.plat:'')+(t.ver?' · '+t.ver:'');body.appendChild(who)}
+    function bubble(by,text,at){var b=el('div','adm-msg '+(by==='a'?'a':'u'));b.appendChild(el('span','adm-msg-w',by==='a'?'Hisab Khata':(asAdmin?(t.email||'User'):'You')));var p=el('div');p.textContent=text;b.appendChild(p);b.appendChild(el('small',null,admTime(at)));body.appendChild(b)}
+    bubble('u',t.text,t.at);
+    if(t.img){var im=el('img','adm-shot');im.src=t.img;im.alt='Screenshot';im.onclick=function(){window.open(t.img)};body.appendChild(im)}
+    mk.forEach(function(x){bubble(ms[x].by,ms[x].text,ms[x].at)});
+    var f=el('form','adm-reply'),ta=el('textarea','adm-q');ta.rows=2;ta.maxLength=4000;ta.placeholder=asAdmin?'Write a reply…':'Write more…';ta.setAttribute('aria-label','Reply');
+    var sb=el('button','adm-btn small','Send');sb.type='submit';f.appendChild(ta);f.appendChild(sb);body.appendChild(f);
+    f.onsubmit=function(e){
+      e.preventDefault();var tx=ta.value.trim();if(!tx)return;sb.disabled=true;var now=Date.now(),id=admId();
+      var up={};up['msgs/'+id]={by:asAdmin?'a':'u',text:tx,at:now};up.last=now;if(!asAdmin&&t.status==='resolved')up.status='open';
+      admDb('tickets/'+uid+'/'+k,'PATCH',up).then(function(){
+        t.msgs=t.msgs||{};t.msgs[id]=up['msgs/'+id];t.last=now;if(up.status)t.status='open';
+        if(asAdmin)admDb('notices/u/'+uid+'/'+admId(),'PUT',{title:'Hisab Khata support replied',body:tx.slice(0,300),at:now,by:gdEmail()}).catch(function(){});
+        var nv=admTicketView(t,k,uid,asAdmin,true,onChange);d.replaceWith(nv);if(onChange)onChange();
+      },function(er){sb.disabled=false;alert('Could not send: '+(er&&er.message||er))});
+    };
+    if(asAdmin){
+      var tb=el('div','adm-tkbar'),rb=el('button','adm-btn small'+(st==='open'?'':' ghost'),st==='open'?'Mark resolved':'Reopen');rb.type='button';
+      rb.onclick=function(){rb.disabled=true;var ns=st==='open'?'resolved':'open';admDb('tickets/'+uid+'/'+k+'/status','PUT',ns).then(function(){t.status=ns;var nv=admTicketView(t,k,uid,asAdmin,true,onChange);d.replaceWith(nv);if(onChange)onChange()},function(er){rb.disabled=false;alert('Could not save: '+(er&&er.message||er))})};
+      tb.appendChild(rb);body.appendChild(tb);
+    }
+    d.appendChild(body);
+    return d;
+  }
+  /* a screenshot as a small JPEG data URL (fits the 250 KB limit) */
+  function admShrink(file){
+    return new Promise(function(ok,no){
+      var r=new FileReader();r.onerror=no;r.onload=function(){
+        var im=new Image();im.onerror=no;im.onload=function(){
+          var sc=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+          c.getContext('2d').drawImage(im,0,0,c.width,c.height);var q=0.75,d=c.toDataURL('image/jpeg',q);while(d.length>240000&&q>0.3){q-=0.15;d=c.toDataURL('image/jpeg',q)}
+          d.length>240000?no('big'):ok(d);
+        };im.src=r.result;
+      };r.readAsDataURL(file);
+    });
+  }
+
+  /* ----- error log ----- */
+  var ADML={n:0,seen:{}};
+  function admLog(msg,src){
+    try{
+      msg=String(msg||'').slice(0,900);if(!msg||/^Script error\.?$|ResizeObserver/.test(msg))return;
+      if(ADML.n>=5||ADML.seen[msg])return;ADML.seen[msg]=1;ADML.n++;
+      if(!admOn()||!ADM.fb)return;
+      var d=admDevice();
+      admDb('logs/'+admId(),'PUT',{at:Date.now(),msg:msg,src:String(src||'').slice(0,200),ver:d.ver,plat:d.plat+(d.os?' · '+d.os:''),email:gdEmail()}).catch(function(){});
+    }catch(e){}
+  }
+  window.addEventListener('error',function(e){admLog(e.message,(e.filename||'').split('/').pop()+':'+(e.lineno||0)+':'+(e.colno||0))});
+  window.addEventListener('unhandledrejection',function(e){var r=e.reason;admLog('Unhandled: '+(r&&(r.message||r)),r&&r.stack?String(r.stack).split('\n')[1]:'')});
+
+  /* ----- admin pages: Notifications ----- */
+  function admNtcPage(m){
+    m.textContent='';
+    admH(m,'Notifications','Messages appear in the 🔔 bell and as a banner in the app. Messages to all users also reach Android phones within a few hours, even when the app is closed.');
+    var c=el('section','adm-card');c.appendChild(el('h3',null,'Send a message'));
+    var f=el('form','hk-new');
+    var to=el('select','adm-q');[['all','All users'],['some','Specific Gmail addresses']].forEach(function(x){var o=el('option',null,x[1]);o.value=x[0];to.appendChild(o)});to.setAttribute('aria-label','Send to');
+    var em=el('input','adm-q');em.placeholder='name@gmail.com, other@gmail.com';em.hidden=true;em.setAttribute('aria-label','Gmail addresses');
+    var ti=el('input','adm-q');ti.placeholder='Title';ti.maxLength=80;ti.required=true;ti.setAttribute('aria-label','Title');
+    var bo=el('textarea','adm-q');bo.rows=4;bo.maxLength=600;bo.placeholder='Message';bo.setAttribute('aria-label','Message');
+    var sb=el('button','adm-btn','Send');sb.type='submit';var note=el('p','adm-note');
+    [to,em,ti,bo,sb,note].forEach(function(x){f.appendChild(x)});c.appendChild(f);m.appendChild(c);
+    to.onchange=function(){em.hidden=to.value!=='some';em.required=!em.hidden};
+    f.onsubmit=function(e){
+      e.preventDefault();var now=Date.now(),n={title:ti.value.trim(),body:bo.value.trim(),at:now,by:gdEmail()};
+      if(!n.title){ti.focus();return}
+      sb.disabled=true;note.textContent='Sending…';
+      var p;
+      if(to.value==='all'){if(!confirm('Send this message to all users?')){sb.disabled=false;note.textContent='';return}p=admDb('notices/all/'+admId(),'PUT',n).then(function(){return 'Sent to all users.'})}
+      else p=admLoadUsers().then(function(us){
+        var want=em.value.toLowerCase().split(/[\s,;]+/).filter(Boolean),hit=[],miss=[];
+        want.forEach(function(w){var u=us.filter(function(x){return x.email===w})[0];if(u)hit.push(u);else miss.push(w)});
+        if(!hit.length)throw new Error(miss.length?'Not found: '+miss.join(', ')+' (they have not signed in yet)':'Enter at least one Gmail');
+        var o={};hit.forEach(function(u){o['u/'+u.uid+'/'+admId()]=n});
+        return admDb('notices','PATCH',o).then(function(){return 'Sent to '+hit.length+' user'+(hit.length===1?'':'s')+'.'+(miss.length?' Not found: '+miss.join(', ')+'.':'')});
+      });
+      p.then(function(t){sb.disabled=false;note.textContent=t;ti.value='';bo.value='';drawHist()},function(er){sb.disabled=false;note.textContent='Could not send: '+(er&&er.message||er)});
+    };
+    var hc=el('section','adm-card');hc.appendChild(el('h3',null,'History'));var hl=el('div','adm-sess');hc.appendChild(hl);m.appendChild(hc);
+    function drawHist(){
+      hl.textContent='';hl.appendChild(el('p','adm-note','Loading…'));
+      Promise.all([admDb('notices/all','GET',undefined,'orderBy=%22%24key%22&limitToLast=50'),admDb('notices/u'),admLoadUsers().catch(function(){return []})]).then(function(r){
+        var a=[],byUid={};(r[2]||[]).forEach(function(u){byUid[u.uid]=u.email});
+        Object.keys(r[0]||{}).forEach(function(k){a.push({p:'notices/all/'+k,n:r[0][k],to:'All users'})});
+        Object.keys(r[1]||{}).forEach(function(uid){var o=r[1][uid]||{};Object.keys(o).forEach(function(k){a.push({p:'notices/u/'+uid+'/'+k,n:o[k],to:byUid[uid]||uid})})});
+        a.sort(function(x,y){return (y.n.at||0)-(x.n.at||0)});hl.textContent='';
+        if(!a.length){hl.appendChild(el('p','adm-note','No messages sent yet.'));return}
+        a.slice(0,80).forEach(function(x){
+          var row=el('div','adm-srow'),l=el('div','adm-sl');l.appendChild(el('b',null,x.n.title||'(no title)'));if(x.n.body)l.appendChild(el('span',null,x.n.body));
+          l.appendChild(el('span',null,'To '+x.to+' · '+admTime(x.n.at)+(x.n.by?' · by '+x.n.by:'')));row.appendChild(l);
+          var del=el('button','adm-btn small ghost','Delete');del.type='button';del.onclick=function(){if(!confirm('Delete this message? Users will no longer see it.'))return;del.disabled=true;admDb(x.p,'DELETE').then(drawHist,function(er){del.disabled=false;alert('Could not delete: '+(er&&er.message||er))})};
+          row.appendChild(del);hl.appendChild(row);
+        });
+      },function(e){admFail(hl,e)});
+    }
+    drawHist();
+  }
+
+  /* ----- admin pages: Support ----- */
+  function admSupportPage(m){
+    m.textContent='';admH(m,'Support','Problems, bug reports, feedback and payments sent from the app. Your reply reaches the user in their 🔔 bell.');
+    var chips=el('div','adm-chips'),cur=ADM.tkFilter||'open';
+    [['open','Open'],['resolved','Resolved'],['all','All']].forEach(function(c){var b=el('button','adm-chip'+(cur===c[0]?' on':''),c[1]);b.type='button';b.onclick=function(){ADM.tkFilter=c[0];admSupportPage(m)};chips.appendChild(b)});
+    m.appendChild(chips);var cnt=el('p','adm-count');m.appendChild(cnt);var lst=el('div','adm-list');lst.appendChild(el('p','adm-note','Loading…'));m.appendChild(lst);
+    admDb('tickets').then(function(j){
+      var a=[];Object.keys(j||{}).forEach(function(uid){var o=j[uid]||{};Object.keys(o).forEach(function(k){a.push({uid:uid,k:k,t:o[k]||{}})})});
+      var open=a.filter(function(x){return x.t.status!=='resolved'}).length;
+      a=a.filter(function(x){return cur==='all'||(cur==='open'?x.t.status!=='resolved':x.t.status==='resolved')}).sort(function(x,y){return (y.t.last||0)-(x.t.last||0)});
+      cnt.textContent=open+' open';lst.textContent='';
+      if(!a.length){lst.appendChild(el('p','adm-note','Nothing here.'));return}
+      a.slice(0,200).forEach(function(x){var v=admTicketView(x.t,x.k,x.uid,true,false);var sm=v.querySelector('summary');sm.appendChild(el('span','adm-tke',x.t.email||''));lst.appendChild(v)});
+    },function(e){admFail(lst,e)});
+  }
+
+  /* ----- admin pages: Settings ----- */
+  function admSettingsPage(m){
+    m.textContent='';admH(m,'Settings');
+    admPublic(true).then(function(cfg){
+      cfg=cfg||{};
+      /* maintenance */
+      var mc=el('section','adm-card');mc.appendChild(el('h3',null,'Maintenance mode'));
+      var mo=!!(cfg.maint&&cfg.maint.on);
+      mc.appendChild(el('p','adm-note',mo?'ON: users see “রক্ষণাবেক্ষণ চলছে” and cannot use the app. Admins can still sign in.':'OFF: the app works normally.'));
+      var mm=el('input','adm-q');mm.placeholder='Message for users (optional), e.g. Back by 10 PM';mm.value=(cfg.maint&&cfg.maint.msg)||'';mm.maxLength=200;mc.appendChild(mm);
+      var mb=el('button','adm-btn'+(mo?'':' danger'),mo?'Turn maintenance off':'Turn maintenance on');mb.type='button';mb.style.marginTop='10px';
+      mb.onclick=function(){if(!mo&&!confirm('Turn on maintenance mode? Users will not be able to use the app until you turn it off.'))return;mb.disabled=true;
+        admDb('config/public/maint','PUT',{on:!mo,msg:mm.value.trim(),at:Date.now()}).then(function(){admPublic(true).then(function(){admSettingsPage(m)})},function(er){mb.disabled=false;alert('Could not save: '+(er&&er.message||er))})};
+      mc.appendChild(mb);m.appendChild(mc);
+      /* texts */
+      [['faq','FAQ','Write each question on its own line, the answer below it, and leave an empty line between questions.'],
+       ['terms','Terms & Conditions','Shown on hisabkhatabd.site.je/terms.html. Use “## ” for a heading and “- ” for a list item.'],
+       ['privacy','Privacy Policy','Replaces the text of privacy.html when not empty. Leave empty to keep the built-in policy.']].forEach(function(x){
+        var c=el('section','adm-card');c.appendChild(el('h3',null,x[1]));c.appendChild(el('p','adm-note',x[2]));
+        var ta=el('textarea','adm-q adm-ta');ta.rows=x[0]==='faq'?10:12;ta.value=cfg[x[0]]||'';ta.setAttribute('aria-label',x[1]);c.appendChild(ta);
+        var row=el('div','adm-tkbar'),sb=el('button','adm-btn','Save');sb.type='button';var nt=el('span','adm-note');row.appendChild(sb);row.appendChild(nt);c.appendChild(row);
+        sb.onclick=function(){sb.disabled=true;nt.textContent='Saving…';var up={};up[x[0]]=ta.value.trim().slice(0,60000);up.at=Date.now();
+          admDb('config/public','PATCH',up).then(function(){sb.disabled=false;nt.textContent='Saved '+admTime(Date.now());ADMP.cfg=null},function(er){sb.disabled=false;nt.textContent='Could not save: '+(er&&er.message||er)})};
+        m.appendChild(c);
+      });
+      /* export */
+      var ec=el('section','adm-card');ec.appendChild(el('h3',null,'Export users'));ec.appendChild(el('p','adm-note','Download the user list as a CSV file that opens in Excel or Google Sheets.'));
+      var xb=el('button','adm-btn','Download CSV');xb.type='button';xb.onclick=function(){xb.disabled=true;admLoadUsers(true).then(function(us){xb.disabled=false;admCsv(us)},function(er){xb.disabled=false;alert('Could not load: '+(er&&er.message||er))})};ec.appendChild(xb);m.appendChild(ec);
+      /* error log */
+      var lc=el('section','adm-card');lc.appendChild(el('h3',null,'Error logs'));lc.appendChild(el('p','adm-note','App errors from users’ devices (no book data). Errors older than 30 days are removed when you open this page.'));
+      var ll=el('div','adm-sess');ll.appendChild(el('p','adm-note','Loading…'));lc.appendChild(ll);
+      var cb=el('button','adm-btn small ghost','Clear all');cb.type='button';cb.onclick=function(){if(!confirm('Delete all error logs?'))return;cb.disabled=true;admDb('logs','DELETE').then(function(){cb.disabled=false;ll.textContent='';ll.appendChild(el('p','adm-note','No errors.'))},function(er){cb.disabled=false;alert(er&&er.message||er)})};
+      lc.appendChild(cb);m.appendChild(lc);
+      var cut=String(Date.now()-30*86400000);
+      admDb('logs','GET',undefined,'orderBy=%22%24key%22&endAt=%22'+cut+'%22&limitToFirst=200').then(function(old){var o={};Object.keys(old||{}).forEach(function(k){o[k]=null});if(Object.keys(o).length)return admDb('logs','PATCH',o)}).catch(function(){}).then(function(){
+        return admDb('logs','GET',undefined,'orderBy=%22%24key%22&limitToLast=100');
+      }).then(function(j){
+        ll.textContent='';var ks=Object.keys(j||{}).sort().reverse();
+        if(!ks.length){ll.appendChild(el('p','adm-note','No errors. 👍'));return}
+        ks.forEach(function(k){var x=j[k]||{},r=el('div','adm-srow'),l=el('div','adm-sl');l.appendChild(el('b','adm-err',x.msg||''));l.appendChild(el('span',null,(x.src?x.src+' · ':'')+(x.plat||'')+(x.ver?' · '+x.ver:'')));l.appendChild(el('span',null,admTime(x.at)+(x.email?' · '+x.email:'')));r.appendChild(l);ll.appendChild(r)});
+      },function(e){admFail(ll,e)});
+    });
+  }
+  function admCsv(us){
+    var q=function(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+    var rows=[['Gmail','User ID','Company','Login','Status','First sign-in','Last sign-in','App','Device','System','Version']];
+    us.forEach(function(u){var s=admStatus(u);rows.push([u.email,u.uid,u.company,u.login,s,u.first?new Date(u.first).toISOString().slice(0,16).replace('T',' '):'',u.last?new Date(u.last).toISOString().slice(0,16).replace('T',' '):'',u.plat,u.dev,u.os,u.ver])});
+    var csv='\ufeff'+rows.map(function(r){return r.map(q).join(',')}).join('\r\n'),name='HisabKhata-users-'+isoToday()+'.csv';
+    try{if(window.HKAndroid&&HKAndroid.saveDataUrl){HKAndroid.saveDataUrl('data:text/csv;base64,'+btoa(unescape(encodeURIComponent(csv))),name);return}}catch(e){}
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
   }
 
   /* Screen switching */
