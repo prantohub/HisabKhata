@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-19.10">
+<meta name="hk-build" content="2026-12-19.11">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1647,6 +1647,9 @@ td.qa-n{font-weight:800;color:#b3122e}
 .bk-act{display:flex;gap:8px}.bk-act button{flex:1;border:0;border-radius:10px;padding:9px;font-weight:700;cursor:pointer;font-size:14px}
 .bk-act .bk-wa{background:#25d366;color:#fff}.bk-act .bk-cp{background:rgba(255,255,255,.2);color:#fff}
 .sbtn.bk-wa{background:#25d366;color:#fff;border-color:#1da851}
+.bell-ch{margin:4px 0 2px;font-size:12px;line-height:1.45;background:rgba(0,0,0,.035);border-radius:6px;padding:4px 7px}
+.bell-ch .bell-cf{color:#555}.bell-ch s{color:#b3122e}.bell-ch ins{color:#0a7a3a;text-decoration:none;font-weight:700}.bell-ch .bell-ca{color:#999}.bell-cm{color:#777;font-style:italic}
+.bell-i.click{cursor:pointer}.bell-i.click:hover{background:#fff4f2}
 </style>
 </head>
 <body>
@@ -10497,7 +10500,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-19.10';
+  var HK_BUILD='2026-12-19.11';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -11269,14 +11272,59 @@ td.qa-n{font-weight:800;color:#b3122e}
   function recName(r){
     return String(r.name||r.model||(r.h&&r.h.ref?r.h.ref+(r.h.pname?' · '+r.h.pname:''):'')||r.ref||r.vno||'').slice(0,80);
   }
+  var ACT_LBL={name:'Name',model:'Product',mobile:'Mobile',phone:'Phone',address:'Address',email:'Email',price:'Price',sprice:'Sale Price',cprice:'Cost Price',cost:'Cost',mrp:'MRP',rate:'Rate',qty:'Qty',opening:'Opening Balance',accno:'Account No',branch:'Branch',bgroup:'Bank',routing:'Routing No',acctype:'Account Type',pname:'Party',date:'Date',disc:'Discount',vat:'VAT',narr:'Narration',amount:'Amount',active:'Active',approved:'Approved',unit:'Unit',warranty:'Warranty',desc:'Description',spec:'Specification',cat:'Category',group:'Group',reorder:'Reorder Level',inv:'Invoice No',ref:'Ref',store:'Store',contact:'Contact Person',owner:'Owner',nid:'NID',web:'Web',note:'Note',odate:'Opening Date',hp:'Paid From',part:'Particulars',dr:'Debit',cr:'Credit',total:'Total',paid:'Paid',due:'Due',sn:'Serial',serial:'Serial',district:'District',thana:'Thana',designation:'Designation',salary:'Salary',role:'Role',user:'User'};
+  var ACT_NOISE=/^(ts|at|upd|updated|edited|editedby|by|entered|enteredby|lastby|logo|img|photo|pic|sig|seq|next)$|pw|pass|hash|salt|pin|secret|tok/i;
+  function actLabel(k){if(ACT_LBL[k])return ACT_LBL[k];return String(k).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ').replace(/^./,function(c){return c.toUpperCase()})}
+  function actVal(v){if(v==null||v==='')return '—';if(v===true)return 'Yes';if(v===false)return 'No';v=String(v);if(/^data:/.test(v))return '(file)';return v.length>60?v.slice(0,57)+'…':v}
+  function actFlat(o,pre,out,depth){
+    Object.keys(o||{}).forEach(function(k){
+      if(ACT_NOISE.test(k))return;var v=o[k];
+      var lab=k==='h'?pre:(pre?pre+' › ':'')+actLabel(k);
+      if(Array.isArray(v)){
+        if(v.length&&typeof v[0]==='object'&&depth<3)v.forEach(function(x,i){if(x&&typeof x==='object'){var nm=x.model||x.name||x.part||'';actFlat(x,(pre?pre+' › ':'')+(k==='lines'?'Line ':actLabel(k)+' ')+(i+1)+(nm?' ('+String(nm).slice(0,30)+')':''),out,depth+1)}});
+        else out[lab]=v.join(', ');
+      }else if(v&&typeof v==='object'){if(depth<3)actFlat(v,lab,out,depth+1)}
+      else out[lab]=v;
+    });
+    return out;
+  }
+  function actChanges(a,b){
+    var fa=actFlat(a,'',{},0),fb=actFlat(b,'',{},0),ch=[],seen={};
+    Object.keys(fa).concat(Object.keys(fb)).forEach(function(k){
+      if(seen[k])return;seen[k]=1;
+      var x=fa[k],y=fb[k];if(x==null)x='';if(y==null)y='';
+      if(String(x)!==String(y))ch.push([k,actVal(x),actVal(y)]);
+    });
+    return ch;
+  }
+  /* the screen where a record of this storage key is edited */
+  function actPath(k,r){
+    var n=k.replace('hisabkhata.','').replace(/@.*$/,''),want=null;
+    if(n==='products')return 'Primary Setup>Product Information>Product Information';
+    if(n==='productCategories')return 'Primary Setup>Product Information>Product Category';
+    if(n==='stockTransfers')return 'Transfer>Store Wise Stock Transfer';
+    if(n==='users')return 'Control Panel>User Management>Add New User';
+    if(n==='m.ledger')return r&&(r.group==='Bank Accounts'||r.group==='Cash in Hand')?'Primary Setup>Bank Information>Bank Information':'Accounts>Accounts Information>General Accounts';
+    if(n==='v.jv')want=['jv','jv'];
+    else if(n.indexOf('m.')===0)want=['m',n.slice(2)];
+    else if(n.indexOf('tx.')===0)want=['t',n.slice(3)];
+    else if(n.indexOf('v.')===0)want=['v',n.slice(2)];
+    if(!want)return '';
+    for(var key in SCREENS){var sc=SCREENS[key];if(sc[0]===want[0]&&sc[1]===want[1])return key}
+    return '';
+  }
   function actRead(){try{var a=JSON.parse(lsGet(ACT_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
   function actAdd(list){
     if(!list.length)return;
     var a=actRead(),now=Date.now();
     list.forEach(function(e){
       var last=a[0];
-      if(last&&last.user===e.user&&last.act===e.act&&last.scr===e.scr&&last.name===e.name&&now-last.ts<90000){last.ts=now;last.n=(last.n||1)+1;return}
-      a.unshift({ts:now,user:e.user,act:e.act,scr:e.scr,name:e.name,n:1});
+      if(last&&last.user===e.user&&last.act===e.act&&last.scr===e.scr&&last.name===e.name&&now-last.ts<90000){
+        last.ts=now;last.n=(last.n||1)+1;
+        if(e.ch){var lc0=last.ch||[];e.ch.forEach(function(c){var m=lc0.filter(function(x){return x[0]===c[0]})[0];if(m)m[2]=c[2];else lc0.push(c)});last.ch=lc0.filter(function(x){return x[1]!==x[2]}).slice(0,10)}
+        return}
+      var rec={ts:now,user:e.user,act:e.act,scr:e.scr,name:e.name,n:1};if(e.p)rec.p=e.p;if(e.ch&&e.ch.length){rec.ch=e.ch.slice(0,10);if(e.ch.length>10)rec.more=e.ch.length-10}
+      a.unshift(rec);
     });
     if(a.length>400)a.length=400;
     localStorage.setItem(ACT_KEY,JSON.stringify(a));
@@ -11291,11 +11339,15 @@ td.qa-n{font-weight:800;color:#b3122e}
     for(i=0;i<n.length;i++){var b=recId(n[i]);if(b)nm[b]=n[i]}
     Object.keys(nm).forEach(function(id){
       var r=nm[id];
-      if(!om[id])out.push({user:curUser,act:'Added',scr:scr,name:recName(r)});
-      else if(JSON.stringify(om[id])!==JSON.stringify(r))out.push({user:curUser,act:(!om[id].approved&&r.approved)?'Approved':'Edited',scr:scr,name:recName(r)});
+      var pth='';try{pth=actPath(k,r)}catch(e){}
+      if(!om[id])out.push({user:curUser,act:'Added',scr:scr,name:recName(r),p:pth});
+      else if(JSON.stringify(om[id])!==JSON.stringify(r)){var ch=[];try{ch=actChanges(om[id],r)}catch(e){}
+        if(!ch.length)return;
+        var ap=!om[id].approved&&r.approved;
+        out.push({user:curUser,act:ap?'Approved':'Edited',scr:scr,name:recName(r),p:pth,ch:ap?null:ch})}
     });
-    Object.keys(om).forEach(function(id){if(!nm[id])out.push({user:curUser,act:'Deleted',scr:scr,name:recName(om[id])})});
-    if(out.length>20)out=[{user:curUser,act:'Edited',scr:scr,name:out.length+' records'}];
+    Object.keys(om).forEach(function(id){if(!nm[id])out.push({user:curUser,act:'Deleted',scr:scr,name:recName(om[id]),p:(function(){try{return actPath(k,om[id])}catch(e){return ''}})()})});
+    if(out.length>20)out=[{user:curUser,act:'Edited',scr:scr,name:out.length+' records',p:out[0].p}];
     actAdd(out);
   }
   function actVisible(){
@@ -11329,7 +11381,10 @@ td.qa-n{font-weight:800;color:#b3122e}
       var top=el('span');
       var ac=el('b','a-'+(e.act==='Deleted'?'del':(e.act==='Added'?'add':'edit')),e.act);
       top.appendChild(ac);top.appendChild(document.createTextNode(' · '+e.scr+(e.name?' · '+e.name:'')+(e.n>1?'  (×'+e.n+')':'')));
-      d.appendChild(top);d.appendChild(el('small',null,'By '+e.user+'  ·  '+fmtT(e.ts)));
+      d.appendChild(top);
+      if(e.ch&&e.ch.length){var cw=el('div','bell-ch');e.ch.forEach(function(c){var r=el('div');r.appendChild(el('span','bell-cf',c[0]+': '));r.appendChild(el('s',null,c[1]));r.appendChild(el('span','bell-ca',' → '));r.appendChild(el('ins',null,c[2]));cw.appendChild(r)});if(e.more)cw.appendChild(el('div','bell-cm','+'+e.more+' more change'+(e.more>1?'s':'')));d.appendChild(cw)}
+      d.appendChild(el('small',null,'By '+e.user+'  ·  '+fmtT(e.ts)+(e.p&&e.act!=='Deleted'?'  ·  Tap to open':'')));
+      if(e.p&&e.act!=='Deleted'){d.className+=' click';d.tabIndex=0;d.setAttribute('role','button');var go=function(){bellClose();try{openScreen(e.p.split('>'))}catch(x){}};d.onclick=go;d.onkeydown=function(ev){if(ev.key==='Enter')go()}}
       l.appendChild(d);
     });
     bellBox.appendChild(l);
@@ -12147,7 +12202,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     ['staff','Staff Gmail access',null],
     ['qr','QR login on a computer',null],
     ['qa','Quick Approve',['Approve>Quick Approve']],
-    ['accounts','Accounts & vouchers',['Accounts>','Approve>Account>']],
+    ['accounts','Accounts & vouchers',['Accounts>','Approve>Account>','Primary Setup>Bank Information>Bank Information']],
     ['reports','Reports',['Reports>']],
     ['transfer','Stock transfer',['Transfer>','Approve>Transfer>']],
     ['hr','HR (employees, attendance, salary)',['HR>']],
@@ -13563,7 +13618,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     'Early-departure grace (min)':'আগে চলে যাওয়ার ছাড় (মিনিট)','Standard working hours / day':'দৈনিক স্বাভাবিক কর্মঘণ্টা','■ Gross  ■ Net  ■ Paid':'■ মোট  ■ নিট  ■ পরিশোধিত',
     'Date of Birth':'জন্ম তারিখ','Father Name':'পিতার নাম','Mother Name':'মাতার নাম','Owner/Proprietor':'মালিক/স্বত্বাধিকারী','Paticulars Name':'বিবরণের নাম','sub ledger Name':'সাব লেজারের নাম',
     'dd/mm/yyyy':'দিন/মাস/বছর','-- Select user --':'-- ইউজার বাছাই করুন --','(any department)':'(যেকোনো বিভাগ)','Today\'s Present':'আজ উপস্থিত','Today\'s Absent':'আজ অনুপস্থিত','Today\'s Late':'আজ দেরিতে',
-    'Bank Account Information':'ব্যাংক অ্যাকাউন্টের তথ্য','Add / edit bank accounts':'ব্যাংক অ্যাকাউন্ট যোগ / সম্পাদনা','Share all on WhatsApp':'সব হোয়াটসঅ্যাপে শেয়ার','Account No':'অ্যাকাউন্ট নং','Routing No':'রাউটিং নং','Copied ✓':'কপি হয়েছে ✓','Mark all read':'সব পড়া হয়েছে',
+    'Bank Account Information':'ব্যাংক অ্যাকাউন্টের তথ্য','Add / edit bank accounts':'ব্যাংক অ্যাকাউন্ট যোগ / সম্পাদনা','Share all on WhatsApp':'সব হোয়াটসঅ্যাপে শেয়ার','Account No':'অ্যাকাউন্ট নং','Routing No':'রাউটিং নং','Copied ✓':'কপি হয়েছে ✓','Mark all read':'সব পড়া হয়েছে','Tap to open':'খুলতে চাপুন',
     'No bank accounts yet. Click “Add / edit bank accounts”, choose “Bank account” and add the bank name, account number and branch.':'এখনো কোনো ব্যাংক অ্যাকাউন্ট নেই। “ব্যাংক অ্যাকাউন্ট যোগ / সম্পাদনা” চাপুন, “Bank account” বেছে ব্যাংকের নাম, অ্যাকাউন্ট নম্বর আর শাখা দিন।',
     'khata':'খাতায়','Invoice print':'ইনভয়েস প্রিন্ট','Print this page':'এই পৃষ্ঠা প্রিন্ট','Received into':'যেখানে জমা','Paid from':'যেখান থেকে প্রদান','Entry by':'এন্ট্রিকারী','Not approved':'অনুমোদিত নয়','Not posted':'পোস্ট হয়নি','Posted':'পোস্ট হয়েছে','Approved':'অনুমোদিত','Paid':'পরিশোধিত','In words':'কথায়','Items':'আইটেম','Supplier group':'সরবরাহকারী গ্রুপ','Customer group':'কাস্টমার গ্রুপ','Customer / supplier group':'কাস্টমার / সরবরাহকারী গ্রুপ','Income group':'আয়ের গ্রুপ','Expense group':'খরচের গ্রুপ','Product Wise Profit & Loss':'পণ্যভিত্তিক লাভ-ক্ষতি','Avg Sale Price':'গড় বিক্রয় মূল্য','Avg Cost':'গড় খরচ','Qty Sold':'বিক্রীত পরিমাণ','GRAND TOTAL':'সর্বমোট','Opening Balance':'প্রারম্ভিক ব্যালেন্স','Bank account':'ব্যাংক অ্যাকাউন্ট','Cash in hand':'হাতে নগদ','Bank Group':'ব্যাংক গ্রুপ','Account Name':'অ্যাকাউন্টের নাম','Account Kind':'অ্যাকাউন্টের ধরন','Routing No':'রাউটিং নং','Opening Date':'শুরুর তারিখ','Details':'বিস্তারিত','Opening cash':'প্রারম্ভিক নগদ','Opening bank':'প্রারম্ভিক ব্যাংক','Total opening cash & bank':'মোট প্রারম্ভিক নগদ ও ব্যাংক','Used In':'ব্যবহার','Account Type':'অ্যাকাউন্টের ধরন','Account No':'অ্যাকাউন্ট নং','Kind':'ধরন','Bank group':'ব্যাংক গ্রুপ','All cash accounts':'সব নগদ অ্যাকাউন্ট','All bank accounts':'সব ব্যাংক অ্যাকাউন্ট','Invoice Style':'ইনভয়েস স্টাইল','Use this style':'এই স্টাইল ব্যবহার করুন','In use':'ব্যবহৃত হচ্ছে','Running':'চলমান','Classic Standard':'ক্লাসিক স্ট্যান্ডার্ড','Modern Blue':'মডার্ন নীল','Elegant Minimal':'মার্জিত মিনিমাল','Lal Khata':'লাল খাতা','Fresh Green':'ফ্রেশ সবুজ','Corporate Gray':'কর্পোরেট ধূসর','Cash Memo':'ক্যাশ মেমো','Bangla + English':'বাংলা + ইংরেজি','Compact A5':'কমপ্যাক্ট A5','POS Receipt 80 mm':'পিওএস রসিদ ৮০ মিমি','POS Receipt 58 mm':'পিওএস রসিদ ৫৮ মিমি','Choose the supplier, then pick the purchase invoice':'সরবরাহকারী বাছাই করে ক্রয় ইনভয়েস বাছুন','Choose the customer, then pick the sales invoice':'কাস্টমার বাছাই করে বিক্রয় ইনভয়েস বাছুন','Pieces':'পিস','Liter':'লিটার','Kilogram':'কিলোগ্রাম','Carton':'কার্টন','Box':'বক্স','Pack':'প্যাক','Used before':'আগে ব্যবহৃত','PCS, KG, BOX...':'PCS, KG, BOX...','This customer still has a balance:':'এই কাস্টমারের এখনো ব্যালেন্স আছে:','The balance stays in their account. Collect or settle it before selling to them as cash customers.':'ব্যালেন্স তাদের হিসাবে থেকে যাবে। নগদ কাস্টমার হিসেবে বিক্রির আগে তা আদায় বা নিষ্পত্তি করুন।','Credit Customer':'বাকির কাস্টমার','Cash Customer':'নগদ কাস্টমার','Customer Convert':'কাস্টমার রূপান্তর','Convert Selected to Cash':'নির্বাচিতদের নগদে রূপান্তর','Convert Selected to Credit':'নির্বাচিতদের বাকিতে রূপান্তর','Make Cash':'নগদ করুন','Make Credit':'বাকি করুন','Credit customers':'বাকির কাস্টমার','Cash customers':'নগদ কাস্টমার','All customers':'সব কাস্টমার','Selected':'নির্বাচিত','Last Converted':'সর্বশেষ রূপান্তর','Yes, convert':'হ্যাঁ, রূপান্তর করুন','Search name, mobile or group':'নাম, মোবাইল বা গ্রুপ খুঁজুন','Cash':'নগদ','Credit':'বাকি','Tick one or more customers in the list first.':'আগে তালিকা থেকে এক বা একাধিক কাস্টমার টিক দিন।','Total Receivable':'মোট প্রাপ্য','Total Payable':'মোট প্রদেয়','Receivable':'প্রাপ্য','Payable':'প্রদেয়','Sales Wise Profit & Loss':'বিক্রয়ভিত্তিক লাভ-ক্ষতি','Invoice Wise Profit & Loss':'ইনভয়েসভিত্তিক লাভ-ক্ষতি','Sale at a loss':'লোকসানে বিক্রয়','This product is being sold below its purchase cost. Do you want to add it to the invoice?':'এই পণ্যটি ক্রয়মূল্যের কম দামে বিক্রি হচ্ছে। আপনি কি এটি ইনভয়েসে যোগ করতে চান?','Yes, add it':'হ্যাঁ, যোগ করুন','No cost':'খরচ নেই','Profit/Loss':'লাভ/ক্ষতি','Margin':'মার্জিন','Sales Value':'বিক্রয় মূল্য','Unit Cost':'একক খরচ','Total Cost':'মোট খরচ','Items in Loss':'লোকসানের আইটেম','Stay logged in':'লগইন রাখুন','You were logged out after 30 minutes with no activity. Please log in again.':'৩০ মিনিট কোনো কার্যক্রম না থাকায় আপনাকে লগ আউট করা হয়েছে। আবার লগইন করুন।','Making the HK data zip file on the server...':'সার্ভারে HK ডেটা জিপ ফাইল তৈরি হচ্ছে...','Restore from HK data zip':'HK ডেটা জিপ থেকে রিস্টোর','Restore: choose an HK data zip file. It replaces the data on this device, and is then saved to your Google Drive.':'রিস্টোর: একটি HK ডেটা জিপ ফাইল বাছুন। এটি এই ব্রাউজারের ডেটা প্রতিস্থাপন করবে। পরে সার্ভারেও রাখতে "সার্ভারের জন্য ব্যাকআপ" চাপুন।','Click again to replace data':'ডেটা প্রতিস্থাপনে আবার ক্লিক করুন','Getting the HK data file from the server...':'সার্ভার থেকে HK ডেটা ফাইল আনা হচ্ছে...','If the file did not download, copy the text below and keep it in a safe file.':'ফাইল ডাউনলোড না হলে নিচের লেখাটি কপি করে নিরাপদ ফাইলে রাখুন।','Restore from HK data file':'HK ডেটা ফাইল থেকে রিস্টোর','Backup ready (this browser only).':'ব্যাকআপ প্রস্তুত (শুধু এই ব্রাউজারের)।','Backup ready. Use the Download button.':'ব্যাকআপ প্রস্তুত। ডাউনলোড বোতাম ব্যবহার করুন।','The server has no saved data yet. Click Backup For Server first.':'সার্ভারে এখনো কোনো ডেটা নেই। আগে "সার্ভারের জন্য ব্যাকআপ" চাপুন।','Restore':'রিস্টোর','Copy':'কপি','Balance Sheet in T Ledger':'টি-লেজার আকারে ব্যালেন্স শিট','Check-in':'চেক-ইন','Check-out':'চেক-আউট',
     'No users yet. Add one in Control Panel > User Management > Add New User.':'এখনো কোনো ইউজার নেই। কন্ট্রোল প্যানেল > ইউজার ব্যবস্থাপনা > নতুন ইউজার যোগ করুন থেকে যোগ করুন।',
@@ -13899,10 +13954,10 @@ td.qa-n{font-weight:800;color:#b3122e}
 <script>
 (function(){
   var L1='Developed By Pranto Rahman',L2='Hotline - +880 1568-393380';
-  var CSS='<style id="hk-credit-css">.hk-credit{display:block;text-align:center;font:11px/1.35 Arial,Helvetica,sans-serif;color:#555;border-top:1px solid #bbb;padding:4px 0 0;margin:10px 0 0;break-inside:avoid;page-break-inside:avoid;flex:0 0 auto;position:static!important}.hk-credit b{font-weight:700;color:#333}.hk-credit span{margin:0 6px;color:#999}@media print{.hk-credit{color:#444;-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style>';
+  var CSS='<style id="hk-credit-css">.hk-credit{display:block;text-align:center;font:11px/1.35 Arial,Helvetica,sans-serif;color:#555;border-top:1px solid #bbb;padding:4px 0 0;margin:10px 0 0;break-inside:avoid;page-break-inside:avoid;flex:0 0 auto;position:static!important}.hk-credit b{font-weight:700;color:#333}.hk-credit span{margin:0 6px;color:#999}@media print{.hk-credit{color:#444;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hk-credit.hk-bot{display:none}}</style>';
   var PLACE='<script>(function(){try{var C=\'<b>'+L1+'</b><span>|</span>'+L2+'\';function mk(){var d=document.createElement("div");d.className="hk-credit";d.innerHTML=C;return d}'
     +'var pg=document.querySelectorAll(".pg");if(pg.length){Array.prototype.forEach.call(pg,function(p){if(p.parentNode&&p.parentNode.closest&&p.parentNode.closest(".pg"))return;var d=mk();var cs=getComputedStyle(p);if(cs.display.indexOf("flex")>-1)d.style.marginTop="auto";p.appendChild(d)})}'
-    +'else document.body.appendChild(mk())}catch(e){}})();<\/script>';
+    +'else{var d=mk();d.className+=" hk-bot";document.body.appendChild(d);var st=document.createElement("style");st.textContent="@page{@bottom-center{content:\\"'+L1+'  |  '+L2+'\\";font:10px Arial,Helvetica,sans-serif;color:#444;vertical-align:middle}}";document.head.appendChild(st);var fit=function(){d.style.marginTop="10px";var g=window.innerHeight-document.documentElement.scrollHeight;if(g>0)d.style.marginTop=(10+g)+"px"};fit();window.addEventListener("load",fit);window.addEventListener("resize",fit);setTimeout(fit,400)}}catch(e){}})();<\/script>';
   function hkCredit(h){
     h=String(h==null?'':h);
     if(h.indexOf('hk-credit')>-1||!/<\/body>/i.test(h))return h;
