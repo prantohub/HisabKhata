@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-19.12">
+<meta name="hk-build" content="2026-12-19.13">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -10508,7 +10508,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-19.12';
+  var HK_BUILD='2026-12-19.13';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -11378,7 +11378,8 @@ td.qa-n{font-weight:800;color:#b3122e}
     var list=actVisible();
     bellBox.textContent='';
     var h=el('div','bell-h'),t=el('span',null,'Activity ('+list.length+')');h.appendChild(t);
-    if(curUser==='admin'&&list.length){var cl=el('button',null,'Clear all');cl.type='button';cl.onclick=function(){localStorage.setItem(ACT_KEY,'[]');bellRender();bellCount()};h.appendChild(cl)}
+    var hasN=false;try{hasN=ADMN.list.length>0}catch(e){}
+    if((curUser==='admin'&&list.length)||hasN){var cl=el('button',null,'Clear all');cl.type='button';cl.onclick=function(e){e.stopPropagation();if(curUser==='admin')localStorage.setItem(ACT_KEY,'[]');try{admNtcClear()}catch(x){}bellRender();bellCount()};h.appendChild(cl)}
     var unread=list.filter(function(e){return e.ts>seen}).length;try{unread+=admNtcUnread()}catch(e){}
     if(unread){var mr=el('button',null,'Mark all read');mr.type='button';mr.id='bellRead';mr.onclick=function(e){e.stopPropagation();bellMarkAll()};h.appendChild(mr)}
     var x=el('button',null,'Close');x.type='button';x.onclick=bellClose;h.appendChild(x);bellBox.appendChild(h);
@@ -11886,13 +11887,17 @@ td.qa-n{font-weight:800;color:#b3122e}
       var a=[],first=0;
       try{first=Number(localStorage.getItem('hk.ntc.first.'+gdEmail()))||0;if(!first){first=Date.now()-14*86400000;localStorage.setItem('hk.ntc.first.'+gdEmail(),String(first))}}catch(e){}
       [r[0],r[1]].forEach(function(o,i){Object.keys(o||{}).forEach(function(k){var n=o[k]||{};if(n.title||n.body)a.push({id:k,title:n.title||'',body:n.body||'',at:Number(n.at)||0,me:i===1})})});
-      a=a.filter(function(n){return n.at>=first||n.me}).sort(function(x,y){return y.at-x.at});
+      var clr=admClearTs();
+      a=a.filter(function(n){return (n.at>=first||n.me)&&n.at>clr}).sort(function(x,y){return y.at-x.at});
       ADMN.list=a;ADMN.t=Date.now();
       try{bellCount()}catch(e){}
       admBanner();
     });
   }
   setInterval(function(){if(!document.hidden&&ADM.fb&&Date.now()-ADMN.t>10*60000)admNtcLoad()},60000);
+  function admClearKey(){return 'hk.ntc.clear.'+gdEmail()}
+  function admClearTs(){try{return Number(localStorage.getItem(admClearKey()))||0}catch(e){return 0}}
+  function admNtcClear(){var t=Date.now();ADMN.list.forEach(function(n){if(n.at>t)t=n.at});try{localStorage.setItem(admClearKey(),String(t));localStorage.setItem(admSeenKey(),String(t))}catch(e){}ADMN.list=[];if(ADMN.banner)ADMN.banner.hidden=true}
   function admNtcMarkSeen(){if(ADMN.list.length){try{localStorage.setItem(admSeenKey(),String(ADMN.list[0].at))}catch(e){}}if(ADMN.banner)ADMN.banner.hidden=true}
   function admBanner(){
     var s=admSeen(),n=ADMN.list.filter(function(x){return x.at>s})[0];
