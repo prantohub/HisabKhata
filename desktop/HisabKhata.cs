@@ -1,5 +1,5 @@
 // Hisab Khata for Windows.
-// Opens https://hisabkhatabd.site.je/ in its own app window (no address bar, no tabs) using
+// Opens https://hisabbd.pages.dev/ in its own app window (no address bar, no tabs) using
 // Microsoft Edge, which comes with Windows 10 and 11. Google Chrome is used if Edge is missing.
 // The window keeps its own profile, so sign-in and the books on this computer stay with the app.
 using System;
@@ -15,7 +15,7 @@ using System.Windows.Forms;
 
 static class HisabKhata
 {
-    const string Url = "https://hisabkhatabd.site.je/";
+    const string Url = "https://hisabbd.pages.dev/";
 
     [STAThread]
     static void Main()

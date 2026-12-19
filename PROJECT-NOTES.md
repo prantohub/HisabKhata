@@ -12,7 +12,7 @@ Owner: Pranto Rahman (GitHub `prantohub`). Support e-mail: dailyhisabkhata@gmail
 An accounting / ERP web app for shops and companies: sales, purchase, returns, stock and serial/IMEI, RMA, accounts and vouchers, HR and attendance, many branches.
 
 - It runs in three places:
-  - **Website:** https://hisabkhatabd.site.je/ (main). The copy at https://prantohub.github.io/HisabKhata/ is also kept working.
+  - **Website:** https://hisabbd.pages.dev/ (main, Cloudflare Pages project `hisabbd`, auto-deploys `web/` from `main`). https://hisabkhatabd.site.je/ (InfinityFree) and https://prantohub.github.io/HisabKhata/ are also kept working.
   - **Android app:** a WebView around the same page.
   - **Windows app:** a launcher that opens the website in its own Edge window.
 - **No server stores the data.** Each owner's books are saved in their own Google Drive.
@@ -73,8 +73,8 @@ An accounting / ERP web app for shops and companies: sales, purchase, returns, s
 - Google Cloud project: `hisab-khata-517317` (number 1035027153778).
 - The OAuth web client ID, Picker API key and Firebase RTDB URL are in `web/index.html` meta tags: `hk-google-client-id`, `hk-picker-key`, `hk-relay-url`.
 - **OAuth web client:**
-  - JavaScript origins: `https://prantohub.github.io` and `https://hisabkhatabd.site.je`.
-  - Redirect URIs: `https://prantohub.github.io/HisabKhata/` and `https://hisabkhatabd.site.je/`.
+  - JavaScript origins: `https://prantohub.github.io`, `https://hisabkhatabd.site.je` and `https://hisabbd.pages.dev`.
+  - Redirect URIs: `https://prantohub.github.io/HisabKhata/`, `https://hisabkhatabd.site.je/` and `https://hisabbd.pages.dev/`.
 - **Android OAuth client:** package `com.prantohub.hisabkhata` (it was `com.hisabkhata.app` before 2026-12-18; that name is taken on Uptodown), using the SHA-1 of the release signing key.
 - **Picker key website restrictions:** the two sites above, each with `/*`.
 

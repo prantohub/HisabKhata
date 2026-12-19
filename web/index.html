@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-19.08">
+<meta name="hk-build" content="2026-12-19.09">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -10432,7 +10432,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-19.08';
+  var HK_BUILD='2026-12-19.09';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -10665,7 +10665,7 @@ td.qa-n{font-weight:800;color:#b3122e}
       if(!f)throw api.why||'drive';
       if(!f.id)throw 'nofile';
       if(on){
-        var msg='You can now open these Hisab Khata books. Install the app (https://github.com/'+'prantohub/HisabKhata/releases/latest/download/HisabKhata.apk) or open https://hisabkhatabd.site.je/ and sign in with this Gmail.';
+        var msg='You can now open these Hisab Khata books. Install the app (https://github.com/'+'prantohub/HisabKhata/releases/latest/download/HisabKhata.apk) or open https://hisabbd.pages.dev/ and sign in with this Gmail.';
         return gdFetch(GD_DAPI+'/'+f.id+'/permissions?sendNotificationEmail=true&fields=id&emailMessage='+encodeURIComponent(msg),{method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({type:'user',role:'writer',emailAddress:email})}).then(gdJson).then(function(x){if(!x)throw api.why||'drive';return true});
       }
@@ -12029,7 +12029,7 @@ td.qa-n{font-weight:800;color:#b3122e}
       mc.appendChild(mb);m.appendChild(mc);
       /* texts */
       [['faq','FAQ','Write each question on its own line, the answer below it, and leave an empty line between questions.'],
-       ['terms','Terms & Conditions','Shown on hisabkhatabd.site.je/terms.html. Use “## ” for a heading and “- ” for a list item.'],
+       ['terms','Terms & Conditions','Shown on hisabbd.pages.dev/terms.html. Use “## ” for a heading and “- ” for a list item.'],
        ['privacy','Privacy Policy','Replaces the text of privacy.html when not empty. Leave empty to keep the built-in policy.']].forEach(function(x){
         var c=el('section','adm-card');c.appendChild(el('h3',null,x[1]));c.appendChild(el('p','adm-note',x[2]));
         var ta=el('textarea','adm-q adm-ta');ta.rows=x[0]==='faq'?10:12;ta.value=cfg[x[0]]||'';ta.setAttribute('aria-label',x[1]);c.appendChild(ta);
