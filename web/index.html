@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata</title>
-<meta name="hk-build" content="2026-12-19.09">
+<meta name="hk-build" content="2026-12-19.10">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1636,6 +1636,17 @@ td.qa-n{font-weight:800;color:#b3122e}
 .prem-pay{display:flex;flex-direction:column;gap:8px;margin-top:6px;text-align:left}
 .prem-pay .adm-q{min-width:0;width:100%;box-sizing:border-box}
 .prem-ok{font-weight:700;color:#16794a;margin:6px 0 0;text-align:center}
+.bk-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin:12px 0}
+.bk-card{background:linear-gradient(135deg,#6e0a1c,#b3122e 60%,#e0313f);color:#fff;border-radius:16px;padding:16px;box-shadow:0 6px 18px rgba(110,10,28,.25);display:flex;flex-direction:column;gap:10px}
+.bk-top{display:flex;align-items:center;gap:10px}.bk-ic{font-size:26px;background:rgba(255,255,255,.18);border-radius:12px;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.bk-tt{display:flex;flex-direction:column;min-width:0}.bk-tt b{font-size:17px}.bk-tt span{font-size:13px;opacity:.85}
+.bk-no small,.bk-dl small{display:block;font-size:11px;opacity:.75;text-transform:uppercase;letter-spacing:.05em}
+.bk-no b{font:700 20px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;word-break:break-all}
+.bk-dl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bk-dl span{font-size:14px}
+.bk-co{font-size:12px;opacity:.8;border-top:1px solid rgba(255,255,255,.25);padding-top:8px}
+.bk-act{display:flex;gap:8px}.bk-act button{flex:1;border:0;border-radius:10px;padding:9px;font-weight:700;cursor:pointer;font-size:14px}
+.bk-act .bk-wa{background:#25d366;color:#fff}.bk-act .bk-cp{background:rgba(255,255,255,.2);color:#fff}
+.sbtn.bk-wa{background:#25d366;color:#fff;border-color:#1da851}
 </style>
 </head>
 <body>
@@ -2018,7 +2029,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   var MENU=[
     {t:'Primary Setup',c:[
       {t:'Product Information',c:['Product Category','Product Information']},
-      {t:'Bank Information',c:['Bank Information','Card Type','Bank Account Information']},
+      {t:'Bank Information',c:['Bank Information','Bank Account Information']},
       {t:'Trader Information',c:['Credit Customer','Cash Customer','Customer Convert']},
       {t:'General Information',c:['District Information','Thana Information','Company Information','Branch Information','Store Information','Invoice Style','Extra Charges Setup','Additional Discount']}
     ]},
@@ -3416,6 +3427,8 @@ td.qa-n{font-weight:800;color:#b3122e}
     'Primary Setup>General Information>Store Information':['m','store'],
     'Primary Setup>General Information>Invoice Style':['is','style'],
     'Accounts>Accounts Information>Opening Balance':['ob','open'],
+    'Primary Setup>Bank Information>Bank Information':['ob','open'],
+    'Primary Setup>Bank Information>Bank Account Information':['bk','cards'],
     'Accounts>Voucher Entry>Journal Voucher':['jv','jv'],
     'Task>Purchase>Purchase':['t','pu'],'Task>Purchase>Purchase Return':['t','pr'],
     'Task>Sales>Sales/Invoice Bill':['t','si'],'Task>Sales>Sales Return':['t','sr'],
@@ -3440,6 +3453,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     if(sc[0]==='cc'){openCustConvert();return}
     if(sc[0]==='is'){openInvStyle();return}
     if(sc[0]==='ob'){openOpening();return}
+    if(sc[0]==='bk'){openBankCards();return}
     if(sc[0]==='jv'){openJournal();return}
     if(sc[0]==='qa'){openQuickApprove();return}
     if(sc[0]==='m')openMaster(MCFG[sc[1]]);else if(sc[0]==='a')openApprove(ACFG[sc[1]]);else if(sc[0]==='c')openControl(sc[1]);else openTx(TXCFG[sc[1]]);
@@ -3533,6 +3547,57 @@ td.qa-n{font-weight:800;color:#b3122e}
     all.onchange=function(){shown().forEach(function(r){if(all.checked)picked[r.id]=1;else delete picked[r.id]});draw()};
     q.addEventListener('input',draw);ft.onchange=draw;
     draw();q.focus();
+  }
+
+  /* ----- Primary Setup › Bank Information › Bank Account Information: one card per bank account, share on WhatsApp ----- */
+  function bankCardText(r,cm){
+    var t=['*'+bankGroupOf(r)+'*','Account Name: '+r.name];
+    if(r.accno)t.push('Account No: '+r.accno);
+    if(r.branch)t.push('Branch: '+r.branch);
+    if(r.routing)t.push('Routing No: '+r.routing);
+    if(r.acctype&&r.acctype!=='Other')t.push('Account Type: '+r.acctype);
+    return t.join('\n');
+  }
+  function bankShareWa(text){
+    var wa='https://wa.me/?text='+encodeURIComponent(text);
+    if(window.HKAndroid){location.href=wa;return}
+    try{window.open(wa,'_blank')}catch(e){location.href=wa}
+  }
+  function bankCopy(text,btn){
+    function ok(){var o=btn.textContent;btn.textContent='Copied ✓';setTimeout(function(){btn.textContent=o},1500)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,function(){fb()});return}
+    fb();
+    function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()}
+  }
+  function openBankCards(){
+    gLegend.textContent='Bank Account Information';gBody.textContent='';
+    var cm=mdata('company').items.filter(function(a){return a.active!==false})[0]||{};
+    var L=mdata('ledger').items.filter(function(r){return r.group==='Bank Accounts'&&r.active!==false})
+      .sort(function(a,b){var x=lc(bankGroupOf(a))+'\u0001'+lc(a.name),y=lc(bankGroupOf(b))+'\u0001'+lc(b.name);return x<y?-1:x>y?1:0});
+    var tb=el('div','st-tools bk-tools');
+    var bEdit=el('button','sbtn','Add / edit bank accounts');bEdit.type='button';
+    bEdit.onclick=function(){openScreen(['Primary Setup','Bank Information','Bank Information'])};tb.appendChild(bEdit);
+    if(L.length>1){var bAll=el('button','sbtn bk-wa','Share all on WhatsApp');bAll.type='button';
+      bAll.onclick=function(){bankShareWa((cm.name?'*'+cm.name+'*\nBank accounts\n\n':'')+L.map(function(r){return bankCardText(r,cm)}).join('\n\n'))};tb.appendChild(bAll)}
+    var bClose=el('button','sbtn','Close');bClose.type='button';bClose.onclick=closeGen;tb.appendChild(bClose);
+    gBody.appendChild(tb);
+    if(!L.length){gBody.appendChild(el('p','empty bk-empty','No bank accounts yet. Click “Add / edit bank accounts”, choose “Bank account” and add the bank name, account number and branch.'));return}
+    var g=el('div','bk-cards');
+    L.forEach(function(r){
+      var c=el('div','bk-card');
+      var top=el('div','bk-top');top.appendChild(el('span','bk-ic','🏦'));var tt=el('div','bk-tt');tt.appendChild(el('b',null,bankGroupOf(r)));tt.appendChild(el('span',null,r.name));top.appendChild(tt);c.appendChild(top);
+      var no=el('div','bk-no');no.appendChild(el('small',null,'Account No'));no.appendChild(el('b',null,r.accno||'—'));c.appendChild(no);
+      var dl=el('div','bk-dl');
+      [['Branch',r.branch],['Routing No',r.routing],['Account Type',r.acctype]].forEach(function(x){if(!x[1])return;var d=el('div');d.appendChild(el('small',null,x[0]));d.appendChild(el('span',null,x[1]));dl.appendChild(d)});
+      c.appendChild(dl);
+      if(cm.name)c.appendChild(el('div','bk-co',cm.name));
+      var act=el('div','bk-act');
+      var w=el('button','bk-wa','WhatsApp');w.type='button';w.onclick=function(){bankShareWa(bankCardText(r,cm))};
+      var cp=el('button','bk-cp','Copy');cp.type='button';cp.onclick=function(){bankCopy(bankCardText(r,cm).replace(/\*/g,''),cp)};
+      act.appendChild(w);act.appendChild(cp);c.appendChild(act);
+      g.appendChild(c);
+    });
+    gBody.appendChild(g);
   }
 
   /* ----- Accounts › Accounts Information › Opening Balance: opening cash and bank accounts ----- */
@@ -10432,7 +10497,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-19.09';
+  var HK_BUILD='2026-12-19.10';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -11254,6 +11319,8 @@ td.qa-n{font-weight:800;color:#b3122e}
     bellBox.textContent='';
     var h=el('div','bell-h'),t=el('span',null,'Activity ('+list.length+')');h.appendChild(t);
     if(curUser==='admin'&&list.length){var cl=el('button',null,'Clear all');cl.type='button';cl.onclick=function(){localStorage.setItem(ACT_KEY,'[]');bellRender();bellCount()};h.appendChild(cl)}
+    var unread=list.filter(function(e){return e.ts>seen}).length;try{unread+=admNtcUnread()}catch(e){}
+    if(unread){var mr=el('button',null,'Mark all read');mr.type='button';mr.id='bellRead';mr.onclick=function(e){e.stopPropagation();bellMarkAll()};h.appendChild(mr)}
     var x=el('button',null,'Close');x.type='button';x.onclick=bellClose;h.appendChild(x);bellBox.appendChild(h);
     var l=el('div','bell-l');
     if(!list.length)l.appendChild(el('div','bell-e','No activity yet. Added, edited and deleted records will appear here.'));
@@ -11272,8 +11339,12 @@ td.qa-n{font-weight:800;color:#b3122e}
   function bellToggle(){
     if(!bellBox.hidden){bellClose();return}
     bellRender();bellBox.hidden=false;$('bellBtn').setAttribute('aria-expanded','true');
-    try{localStorage.setItem(seenKey(),String(Date.now()))}catch(e){}
     bellCount();
+  }
+  function bellMarkAll(){
+    try{localStorage.setItem(seenKey(),String(Date.now()))}catch(e){}
+    try{admNtcMarkSeen()}catch(e){}
+    bellRender();bellCount();
   }
   $('bellBtn').addEventListener('click',function(e){e.stopPropagation();bellToggle()});
   document.addEventListener('mousedown',function(e){if(!bellBox.hidden&&!bellBox.contains(e.target)&&!$('bellBtn').contains(e.target))bellClose()});
@@ -11788,7 +11859,7 @@ td.qa-n{font-weight:800;color:#b3122e}
       if(n.body)d.appendChild(el('p',null,n.body));d.appendChild(el('small',null,admTime(n.at)));wrap.appendChild(d);
     });
     box.insertBefore(wrap,box.children[1]||null);
-    admNtcMarkSeen();
+    if(ADMN.banner)ADMN.banner.hidden=true;
   }
 
 
@@ -13492,6 +13563,8 @@ td.qa-n{font-weight:800;color:#b3122e}
     'Early-departure grace (min)':'আগে চলে যাওয়ার ছাড় (মিনিট)','Standard working hours / day':'দৈনিক স্বাভাবিক কর্মঘণ্টা','■ Gross  ■ Net  ■ Paid':'■ মোট  ■ নিট  ■ পরিশোধিত',
     'Date of Birth':'জন্ম তারিখ','Father Name':'পিতার নাম','Mother Name':'মাতার নাম','Owner/Proprietor':'মালিক/স্বত্বাধিকারী','Paticulars Name':'বিবরণের নাম','sub ledger Name':'সাব লেজারের নাম',
     'dd/mm/yyyy':'দিন/মাস/বছর','-- Select user --':'-- ইউজার বাছাই করুন --','(any department)':'(যেকোনো বিভাগ)','Today\'s Present':'আজ উপস্থিত','Today\'s Absent':'আজ অনুপস্থিত','Today\'s Late':'আজ দেরিতে',
+    'Bank Account Information':'ব্যাংক অ্যাকাউন্টের তথ্য','Add / edit bank accounts':'ব্যাংক অ্যাকাউন্ট যোগ / সম্পাদনা','Share all on WhatsApp':'সব হোয়াটসঅ্যাপে শেয়ার','Account No':'অ্যাকাউন্ট নং','Routing No':'রাউটিং নং','Copied ✓':'কপি হয়েছে ✓','Mark all read':'সব পড়া হয়েছে',
+    'No bank accounts yet. Click “Add / edit bank accounts”, choose “Bank account” and add the bank name, account number and branch.':'এখনো কোনো ব্যাংক অ্যাকাউন্ট নেই। “ব্যাংক অ্যাকাউন্ট যোগ / সম্পাদনা” চাপুন, “Bank account” বেছে ব্যাংকের নাম, অ্যাকাউন্ট নম্বর আর শাখা দিন।',
     'khata':'খাতায়','Invoice print':'ইনভয়েস প্রিন্ট','Print this page':'এই পৃষ্ঠা প্রিন্ট','Received into':'যেখানে জমা','Paid from':'যেখান থেকে প্রদান','Entry by':'এন্ট্রিকারী','Not approved':'অনুমোদিত নয়','Not posted':'পোস্ট হয়নি','Posted':'পোস্ট হয়েছে','Approved':'অনুমোদিত','Paid':'পরিশোধিত','In words':'কথায়','Items':'আইটেম','Supplier group':'সরবরাহকারী গ্রুপ','Customer group':'কাস্টমার গ্রুপ','Customer / supplier group':'কাস্টমার / সরবরাহকারী গ্রুপ','Income group':'আয়ের গ্রুপ','Expense group':'খরচের গ্রুপ','Product Wise Profit & Loss':'পণ্যভিত্তিক লাভ-ক্ষতি','Avg Sale Price':'গড় বিক্রয় মূল্য','Avg Cost':'গড় খরচ','Qty Sold':'বিক্রীত পরিমাণ','GRAND TOTAL':'সর্বমোট','Opening Balance':'প্রারম্ভিক ব্যালেন্স','Bank account':'ব্যাংক অ্যাকাউন্ট','Cash in hand':'হাতে নগদ','Bank Group':'ব্যাংক গ্রুপ','Account Name':'অ্যাকাউন্টের নাম','Account Kind':'অ্যাকাউন্টের ধরন','Routing No':'রাউটিং নং','Opening Date':'শুরুর তারিখ','Details':'বিস্তারিত','Opening cash':'প্রারম্ভিক নগদ','Opening bank':'প্রারম্ভিক ব্যাংক','Total opening cash & bank':'মোট প্রারম্ভিক নগদ ও ব্যাংক','Used In':'ব্যবহার','Account Type':'অ্যাকাউন্টের ধরন','Account No':'অ্যাকাউন্ট নং','Kind':'ধরন','Bank group':'ব্যাংক গ্রুপ','All cash accounts':'সব নগদ অ্যাকাউন্ট','All bank accounts':'সব ব্যাংক অ্যাকাউন্ট','Invoice Style':'ইনভয়েস স্টাইল','Use this style':'এই স্টাইল ব্যবহার করুন','In use':'ব্যবহৃত হচ্ছে','Running':'চলমান','Classic Standard':'ক্লাসিক স্ট্যান্ডার্ড','Modern Blue':'মডার্ন নীল','Elegant Minimal':'মার্জিত মিনিমাল','Lal Khata':'লাল খাতা','Fresh Green':'ফ্রেশ সবুজ','Corporate Gray':'কর্পোরেট ধূসর','Cash Memo':'ক্যাশ মেমো','Bangla + English':'বাংলা + ইংরেজি','Compact A5':'কমপ্যাক্ট A5','POS Receipt 80 mm':'পিওএস রসিদ ৮০ মিমি','POS Receipt 58 mm':'পিওএস রসিদ ৫৮ মিমি','Choose the supplier, then pick the purchase invoice':'সরবরাহকারী বাছাই করে ক্রয় ইনভয়েস বাছুন','Choose the customer, then pick the sales invoice':'কাস্টমার বাছাই করে বিক্রয় ইনভয়েস বাছুন','Pieces':'পিস','Liter':'লিটার','Kilogram':'কিলোগ্রাম','Carton':'কার্টন','Box':'বক্স','Pack':'প্যাক','Used before':'আগে ব্যবহৃত','PCS, KG, BOX...':'PCS, KG, BOX...','This customer still has a balance:':'এই কাস্টমারের এখনো ব্যালেন্স আছে:','The balance stays in their account. Collect or settle it before selling to them as cash customers.':'ব্যালেন্স তাদের হিসাবে থেকে যাবে। নগদ কাস্টমার হিসেবে বিক্রির আগে তা আদায় বা নিষ্পত্তি করুন।','Credit Customer':'বাকির কাস্টমার','Cash Customer':'নগদ কাস্টমার','Customer Convert':'কাস্টমার রূপান্তর','Convert Selected to Cash':'নির্বাচিতদের নগদে রূপান্তর','Convert Selected to Credit':'নির্বাচিতদের বাকিতে রূপান্তর','Make Cash':'নগদ করুন','Make Credit':'বাকি করুন','Credit customers':'বাকির কাস্টমার','Cash customers':'নগদ কাস্টমার','All customers':'সব কাস্টমার','Selected':'নির্বাচিত','Last Converted':'সর্বশেষ রূপান্তর','Yes, convert':'হ্যাঁ, রূপান্তর করুন','Search name, mobile or group':'নাম, মোবাইল বা গ্রুপ খুঁজুন','Cash':'নগদ','Credit':'বাকি','Tick one or more customers in the list first.':'আগে তালিকা থেকে এক বা একাধিক কাস্টমার টিক দিন।','Total Receivable':'মোট প্রাপ্য','Total Payable':'মোট প্রদেয়','Receivable':'প্রাপ্য','Payable':'প্রদেয়','Sales Wise Profit & Loss':'বিক্রয়ভিত্তিক লাভ-ক্ষতি','Invoice Wise Profit & Loss':'ইনভয়েসভিত্তিক লাভ-ক্ষতি','Sale at a loss':'লোকসানে বিক্রয়','This product is being sold below its purchase cost. Do you want to add it to the invoice?':'এই পণ্যটি ক্রয়মূল্যের কম দামে বিক্রি হচ্ছে। আপনি কি এটি ইনভয়েসে যোগ করতে চান?','Yes, add it':'হ্যাঁ, যোগ করুন','No cost':'খরচ নেই','Profit/Loss':'লাভ/ক্ষতি','Margin':'মার্জিন','Sales Value':'বিক্রয় মূল্য','Unit Cost':'একক খরচ','Total Cost':'মোট খরচ','Items in Loss':'লোকসানের আইটেম','Stay logged in':'লগইন রাখুন','You were logged out after 30 minutes with no activity. Please log in again.':'৩০ মিনিট কোনো কার্যক্রম না থাকায় আপনাকে লগ আউট করা হয়েছে। আবার লগইন করুন।','Making the HK data zip file on the server...':'সার্ভারে HK ডেটা জিপ ফাইল তৈরি হচ্ছে...','Restore from HK data zip':'HK ডেটা জিপ থেকে রিস্টোর','Restore: choose an HK data zip file. It replaces the data on this device, and is then saved to your Google Drive.':'রিস্টোর: একটি HK ডেটা জিপ ফাইল বাছুন। এটি এই ব্রাউজারের ডেটা প্রতিস্থাপন করবে। পরে সার্ভারেও রাখতে "সার্ভারের জন্য ব্যাকআপ" চাপুন।','Click again to replace data':'ডেটা প্রতিস্থাপনে আবার ক্লিক করুন','Getting the HK data file from the server...':'সার্ভার থেকে HK ডেটা ফাইল আনা হচ্ছে...','If the file did not download, copy the text below and keep it in a safe file.':'ফাইল ডাউনলোড না হলে নিচের লেখাটি কপি করে নিরাপদ ফাইলে রাখুন।','Restore from HK data file':'HK ডেটা ফাইল থেকে রিস্টোর','Backup ready (this browser only).':'ব্যাকআপ প্রস্তুত (শুধু এই ব্রাউজারের)।','Backup ready. Use the Download button.':'ব্যাকআপ প্রস্তুত। ডাউনলোড বোতাম ব্যবহার করুন।','The server has no saved data yet. Click Backup For Server first.':'সার্ভারে এখনো কোনো ডেটা নেই। আগে "সার্ভারের জন্য ব্যাকআপ" চাপুন।','Restore':'রিস্টোর','Copy':'কপি','Balance Sheet in T Ledger':'টি-লেজার আকারে ব্যালেন্স শিট','Check-in':'চেক-ইন','Check-out':'চেক-আউট',
     'No users yet. Add one in Control Panel > User Management > Add New User.':'এখনো কোনো ইউজার নেই। কন্ট্রোল প্যানেল > ইউজার ব্যবস্থাপনা > নতুন ইউজার যোগ করুন থেকে যোগ করুন।',
     'Nothing to pay for this selection. Approve payrolls in Monthly Payroll first.':'এই নির্বাচনে পরিশোধের কিছু নেই। আগে মাসিক পে-রোলে পে-রোল অনুমোদন করুন।',
