@@ -1,14 +1,17 @@
 name: Publish website (InfinityFree)
 
-# Uploads web/ to the InfinityFree hosting account (htdocs) by FTP, so the site is
-# live at https://hisabkhatabd.site.je/ after every change.
+# hisabkhatabd.site.je (InfinityFree) now only forwards visitors to the main site
+# https://hisabbd.pages.dev/ (Cloudflare Pages). InfinityFree kept deleting the
+# app's index.html on the server (Dec 20), so instead of the app this uploads a
+# small .htaccess that sends every address, e.g. /privacy.html, to the same
+# address on hisabbd.pages.dev with a permanent (301) redirect.
 # Needs repository secrets FTP_SERVER, FTP_USERNAME, FTP_PASSWORD (see README);
 # without them this workflow does nothing.
 
 on:
   push:
     branches: [main]
-    paths: ['web/**', '.github/workflows/infinityfree.yml']
+    paths: ['.github/workflows/infinityfree.yml']
   workflow_dispatch:
 
 concurrency:
@@ -18,51 +21,19 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     env:
       FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
     steps:
-      - uses: actions/checkout@v5
+      - name: Upload the redirect to InfinityFree
         if: env.FTP_SERVER != ''
-      - name: Put the Google Client ID into the page
-        if: env.FTP_SERVER != ''
-        env:
-          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
         run: |
-          if [ -n "$GOOGLE_CLIENT_ID" ]; then
-            sed -i "s#<meta name=\"hk-google-client-id\" content=\"[^\"]*\">#<meta name=\"hk-google-client-id\" content=\"${GOOGLE_CLIENT_ID//[^A-Za-z0-9._-]/}\">#" web/index.html
-          fi
-      - name: Upload to InfinityFree
-        if: env.FTP_SERVER != ''
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftp
-          local-dir: ./web/
-          server-dir: /htdocs/
-          # InfinityFree's FTP is slow; the default 30 s made the 1 MB index.html
-          # upload fail with "Timeout (data socket)" on Dec 17.
-          timeout: 120000
-      - name: Check index.html on the server (upload it again if it is missing)
-        if: env.FTP_SERVER != ''
-        env:
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-        run: |
-          want=$(stat -c %s web/index.html)
-          list=$(curl -sS --ftp-pasv --max-time 120 --user "$FTP_USERNAME:$FTP_PASSWORD" "ftp://$FTP_SERVER/htdocs/" || true)
-          echo "$list" | grep -E " (index\.html|index2\.html|sitemap\.xml)$" || true
-          have=$(echo "$list" | awk '$NF=="index.html"{print $5}')
-          echo "index.html local=$want server=${have:-missing}"
-          if [ "$have" != "$want" ]; then
-            echo "::warning::index.html was missing or a different size on InfinityFree; uploading it again."
-            curl -sS --ftp-pasv --retry 3 --max-time 600 --user "$FTP_USERNAME:$FTP_PASSWORD" -T web/index.html "ftp://$FTP_SERVER/htdocs/index.html"
-            have=$(curl -sS --ftp-pasv --max-time 120 --user "$FTP_USERNAME:$FTP_PASSWORD" "ftp://$FTP_SERVER/htdocs/" | awk '$NF=="index.html"{print $5}')
-            echo "after re-upload: server=${have:-missing}"
-            [ "$have" = "$want" ]
-          fi
+          printf '%s\n' 'RewriteEngine On' 'RewriteRule ^(.*)$ https://hisabbd.pages.dev/$1 [R=301,L]' > htaccess
+          cat htaccess
+          curl -sS --ftp-pasv --retry 3 --max-time 120 --user "$FTP_USERNAME:$FTP_PASSWORD" -T htaccess "ftp://$FTP_SERVER/htdocs/.htaccess"
+          curl -sS --ftp-pasv --max-time 120 --user "$FTP_USERNAME:$FTP_PASSWORD" "ftp://$FTP_SERVER/htdocs/" -l | head -40
       - name: Skipped
         if: env.FTP_SERVER == ''
         run: echo "::notice::FTP secrets are not set, so nothing was uploaded to InfinityFree."
