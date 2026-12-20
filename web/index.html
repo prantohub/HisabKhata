@@ -27,7 +27,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hisab Khata","alternateName":"হিসাব খাতা","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows, Web","url":"https://hisabbd.pages.dev/","image":"https://hisabbd.pages.dev/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"PrantoHub","email":"dailyhisabkhata@gmail.com"}}</script>
-<meta name="hk-build" content="2026-12-20.03">
+<meta name="hk-build" content="2026-12-20.04">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1749,7 +1749,7 @@ td.qa-n{font-weight:800;color:#b3122e}
           <button type="button" role="tab" id="auTabReg" aria-selected="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2zm9 4c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z"/></svg><span>Register</span></button>
         </div>
         <form class="au-pane" id="auIn" autocomplete="on" novalidate>
-          <input id="auEmail" type="email" placeholder="Email" autocomplete="username" inputmode="email">
+          <input id="auEmail" type="email" placeholder="User ID (your Gmail)" aria-label="User ID (your Gmail)" autocomplete="username" inputmode="email">
           <div class="au-pw"><input id="auPass" type="password" placeholder="Password" autocomplete="current-password"><button type="button" class="au-eye" data-for="auPass" aria-label="Show password"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5C7 5 2.7 8.1 1 12c1.7 3.9 6 7 11 7s9.3-3.1 11-7c-1.7-3.9-6-7-11-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></button></div>
           <button type="submit" class="au-main" id="auSignIn">Sign in</button>
           <p class="au-links"><button type="button" class="au-link" id="auForgot">Forgot password?</button></p>
@@ -2700,7 +2700,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     fillSel(sel,allowedBranches(curUser),CURBR);
     fillSel($('lBranch'),branchList(),$('lBranch').value||CURBR);
   }
-  function setSess(){var st=$('sessTxt');if(st)st.textContent='User: '+curUser+' | Company: '+(($('tCompany')||{}).value||'HISAB KHATA')+' | Branch: '+CURBR;if(st)st.title='Build '+HK_BUILD+''}
+  function setSess(){var st=$('sessTxt');var nm=curUser;try{nm=myName()}catch(e){}if(st)st.textContent='User: '+nm+' | Company: '+(($('tCompany')||{}).value||'HISAB KHATA')+' | Branch: '+CURBR;if(st)st.title='Build '+HK_BUILD+''}
   $('tBranch').addEventListener('change',function(){switchBranch(this.value)});
   function switchBranch(name){
     if(!name||name===CURBR)return;
@@ -6451,6 +6451,23 @@ td.qa-n{font-weight:800;color:#b3122e}
   }
   function storedPass(){try{var r=localStorage.getItem(AUTH_KEY),o=r?JSON.parse(r):null;return o&&o.admin||null}catch(e){return null}}
   function passOk(p){return sha(p).then(function(h){var s=storedPass();return s?h===s:p==='123'})}
+  /* the user's own display name and Gmail (User ID). The internal user key (admin / staff name) never changes. */
+  var NAMES_KEY='hisabkhata.names';
+  function namesGet(){try{return JSON.parse(localStorage.getItem(NAMES_KEY)||'{}')||{}}catch(e){return {}}}
+  function myName(){
+    if(curUser==='admin'){var n=namesGet().admin;return n||'admin'}
+    var u=uFind(curUser);return (u&&u.dname)||curUser;
+  }
+  function myGmail(){
+    if(curUser==='admin')return gdEmail();
+    var u=uFind(curUser);return String((u&&u.gmail)||(gdShared()?gdEmail():'')||'');
+  }
+  function mySetName(n){
+    n=String(n||'').trim().slice(0,40);
+    if(curUser==='admin'){var o=namesGet();if(n&&n!=='admin')o.admin=n;else delete o.admin;localStorage.setItem(NAMES_KEY,JSON.stringify(o))}
+    else{var d=udata(),r=d.items.filter(function(x){return x.name===curUser})[0];if(!r)return;if(n&&n!==curUser)r.dname=n;else delete r.dname;usave(d)}
+    try{setSess()}catch(e){}
+  }
   function ctlRow(label,inp,id){
     var l=el('label','lbl',label);l.htmlFor=id;inp.id=id;
     var r=el('div','ctl-row');r.appendChild(l);r.appendChild(inp);return r;
@@ -6691,10 +6708,14 @@ td.qa-n{font-weight:800;color:#b3122e}
     if(kind==='pw'){
       gLegend.textContent='Change Password';gPage.style.cssText='max-width:440px;margin:0 auto';
       function pin(ro){var i=document.createElement('input');i.type=ro?'text':'password';i.autocomplete=ro?'off':'new-password';if(ro){i.readOnly=true;i.className='ro'}return i}
-      var u=pin(true),o=pin(),n=pin(),c=pin();u.value=curUser;
+      var u=pin(true),o=pin(),n=pin(),c=pin();
+      var uid=pin(true);uid.value=myGmail()||'—';uid.title='Your User ID is your Gmail. Sign in with it and your password.';
+      u.readOnly=false;u.className='';u.value=myName();u.maxLength=40;u.placeholder='Your name';var name0=u.value;
       var noOld=curUser==='admin'?!storedPass():!!((uFind(curUser)||{}).nopw);
       var form=el('div','ctl-form');
-      form.appendChild(ctlRow('User Name',u,'cp_user'));
+      form.appendChild(ctlRow('User ID (Gmail)',uid,'cp_uid'));
+      form.appendChild(ctlRow('Your Name',u,'cp_user'));
+      form.appendChild(el('p','note cp-hint','Sign in with your User ID (Gmail) and password. Your books in that Gmail’s Google Drive open after sign-in.'));
       if(!noOld)form.appendChild(ctlRow('Old Password',o,'cp_old'));
       else form.appendChild(el('p','note','No password has been set for this account yet. Set one here to sign in with your Gmail and password.'));
       form.appendChild(ctlRow('New Password',n,'cp_new'));
@@ -6703,6 +6724,11 @@ td.qa-n{font-weight:800;color:#b3122e}
       var bar=el('div','st-tools');bar.appendChild(up);
       gBody.appendChild(form);gBody.appendChild(bar);gBody.appendChild(msg);
       var go=function(){
+        var nm=u.value.trim();
+        if(!nm){gmsg('Enter your name.','bad');u.focus();return}
+        var nameChanged=nm!==name0;
+        if(nameChanged){try{mySetName(nm);name0=nm}catch(e){gmsg('Could not save your name.','bad');return}}
+        if(!o.value&&!n.value&&!c.value){gmsg(nameChanged?'Name saved.':'Nothing to change. Type a new name or a new password.',nameChanged?'ok':'bad');return}
         if(!noOld&&!o.value){gmsg('Enter the old password.','bad');o.focus();return}
         if(!n.value){gmsg('Enter the new password.','bad');n.focus();return}
         if(n.value.length<3){gmsg('The new password must be at least 3 characters.','bad');n.focus();return}
@@ -6734,7 +6760,7 @@ td.qa-n{font-weight:800;color:#b3122e}
         });
       };
       up.onclick=go;
-      [o,n,c].forEach(function(i){i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}})});
+      [u,o,n,c].forEach(function(i){i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}})});
       if(curUser==='admin'){
         var ib=el('div','ctl-box idle-set');
         ib.appendChild(el('h3',null,'Auto log out'));
@@ -6747,7 +6773,6 @@ td.qa-n{font-weight:800;color:#b3122e}
         sel.onchange=function(){try{localStorage.setItem('hisabkhata.idle',sel.value)}catch(e){}idleLast=Date.now();idleSave();gmsg(sel.value==='0'?'Auto log out is off. You stay signed in.':'You will be logged out after '+idleTxt()+' with no activity.','ok')};
         gBody.appendChild(ib);
       }
-      o.focus();
       return;
     }
     gLegend.textContent='DataBase BackUp';gPage.style.cssText='max-width:600px;margin:0 auto';
@@ -10564,7 +10589,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-20.03';
+  var HK_BUILD='2026-12-20.04';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -11304,7 +11329,7 @@ td.qa-n{font-weight:800;color:#b3122e}
 
   /* ===== Activity log (notification bell) ===== */
   var ACT_KEY='hisabkhata.activity';
-  var ACT_SKIP={'hisabkhata.plan':1,'hisabkhata.activity':1,'hisabkhata.syncTs':1,'hisabkhata.dirty':1,'hisabkhata.auth':1};
+  var ACT_SKIP={'hisabkhata.plan':1,'hisabkhata.names':1,'hisabkhata.activity':1,'hisabkhata.syncTs':1,'hisabkhata.dirty':1,'hisabkhata.auth':1};
   var TXT={pu:'Purchase',pr:'Purchase Return',si:'Sales Invoice',sr:'Sales Return',so:'Sales Order',sf:'Sales From Order',sa:'Sales Order Adjustment',ch:'Challan'};
   function actTitle(k){
     var n=k.replace('hisabkhata.','').replace(/@.*$/,'');
@@ -12707,7 +12732,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     if(e)e.preventDefault();
     if(AU.busy)return;
     var em=auEm($('auEmail').value),pw=$('auPass').value;
-    if(!em){showErr('Enter your email.',$('auEmail'));return}
+    if(!em){showErr('Enter your User ID (your Gmail).',$('auEmail'));return}
     if(!auMail(em)){showErr('That email does not look right.',$('auEmail'));return}
     if(!pw){showErr('Enter your password.',$('auPass'));return}
     var w=auWho(em);
@@ -13687,7 +13712,7 @@ td.qa-n{font-weight:800;color:#b3122e}
     'Early-departure grace (min)':'আগে চলে যাওয়ার ছাড় (মিনিট)','Standard working hours / day':'দৈনিক স্বাভাবিক কর্মঘণ্টা','■ Gross  ■ Net  ■ Paid':'■ মোট  ■ নিট  ■ পরিশোধিত',
     'Date of Birth':'জন্ম তারিখ','Father Name':'পিতার নাম','Mother Name':'মাতার নাম','Owner/Proprietor':'মালিক/স্বত্বাধিকারী','Paticulars Name':'বিবরণের নাম','sub ledger Name':'সাব লেজারের নাম',
     'dd/mm/yyyy':'দিন/মাস/বছর','-- Select user --':'-- ইউজার বাছাই করুন --','(any department)':'(যেকোনো বিভাগ)','Today\'s Present':'আজ উপস্থিত','Today\'s Absent':'আজ অনুপস্থিত','Today\'s Late':'আজ দেরিতে',
-    'Bank Account Information':'ব্যাংক অ্যাকাউন্টের তথ্য','Add / edit bank accounts':'ব্যাংক অ্যাকাউন্ট যোগ / সম্পাদনা','Share all on WhatsApp':'সব হোয়াটসঅ্যাপে শেয়ার','Account No':'অ্যাকাউন্ট নং','Routing No':'রাউটিং নং','Copied ✓':'কপি হয়েছে ✓','Mark all read':'সব পড়া হয়েছে','Total Receivable':'মোট পাওনা','Total Payable':'মোট দেনা','Trial Balance':'ট্রায়াল ব্যালেন্স','Tap to open':'খুলতে চাপুন',
+    'Bank Account Information':'ব্যাংক অ্যাকাউন্টের তথ্য','Add / edit bank accounts':'ব্যাংক অ্যাকাউন্ট যোগ / সম্পাদনা','Share all on WhatsApp':'সব হোয়াটসঅ্যাপে শেয়ার','Account No':'অ্যাকাউন্ট নং','Routing No':'রাউটিং নং','Copied ✓':'কপি হয়েছে ✓','Mark all read':'সব পড়া হয়েছে','User ID (Gmail)':'ইউজার আইডি (জিমেইল)','Your Name':'আপনার নাম','Your name':'আপনার নাম','Name saved.':'নাম সেভ হয়েছে।','User ID (your Gmail)':'ইউজার আইডি (আপনার জিমেইল)','Sign in with your User ID (Gmail) and password. Your books in that Gmail’s Google Drive open after sign-in.':'ইউজার আইডি (জিমেইল) আর পাসওয়ার্ড দিয়ে সাইন ইন করুন। সাইন ইনের পর ওই জিমেইলের Google Drive-এর হিসাব খুলে যাবে।','Total Receivable':'মোট পাওনা','Total Payable':'মোট দেনা','Trial Balance':'ট্রায়াল ব্যালেন্স','Tap to open':'খুলতে চাপুন',
     'No bank accounts yet. Click “Add / edit bank accounts”, choose “Bank account” and add the bank name, account number and branch.':'এখনো কোনো ব্যাংক অ্যাকাউন্ট নেই। “ব্যাংক অ্যাকাউন্ট যোগ / সম্পাদনা” চাপুন, “Bank account” বেছে ব্যাংকের নাম, অ্যাকাউন্ট নম্বর আর শাখা দিন।',
     'khata':'খাতায়','Invoice print':'ইনভয়েস প্রিন্ট','Print this page':'এই পৃষ্ঠা প্রিন্ট','Received into':'যেখানে জমা','Paid from':'যেখান থেকে প্রদান','Entry by':'এন্ট্রিকারী','Not approved':'অনুমোদিত নয়','Not posted':'পোস্ট হয়নি','Posted':'পোস্ট হয়েছে','Approved':'অনুমোদিত','Paid':'পরিশোধিত','In words':'কথায়','Items':'আইটেম','Supplier group':'সরবরাহকারী গ্রুপ','Customer group':'কাস্টমার গ্রুপ','Customer / supplier group':'কাস্টমার / সরবরাহকারী গ্রুপ','Income group':'আয়ের গ্রুপ','Expense group':'খরচের গ্রুপ','Product Wise Profit & Loss':'পণ্যভিত্তিক লাভ-ক্ষতি','Avg Sale Price':'গড় বিক্রয় মূল্য','Avg Cost':'গড় খরচ','Qty Sold':'বিক্রীত পরিমাণ','GRAND TOTAL':'সর্বমোট','Opening Balance':'প্রারম্ভিক ব্যালেন্স','Bank account':'ব্যাংক অ্যাকাউন্ট','Cash in hand':'হাতে নগদ','Bank Group':'ব্যাংক গ্রুপ','Account Name':'অ্যাকাউন্টের নাম','Account Kind':'অ্যাকাউন্টের ধরন','Routing No':'রাউটিং নং','Opening Date':'শুরুর তারিখ','Details':'বিস্তারিত','Opening cash':'প্রারম্ভিক নগদ','Opening bank':'প্রারম্ভিক ব্যাংক','Total opening cash & bank':'মোট প্রারম্ভিক নগদ ও ব্যাংক','Used In':'ব্যবহার','Account Type':'অ্যাকাউন্টের ধরন','Account No':'অ্যাকাউন্ট নং','Kind':'ধরন','Bank group':'ব্যাংক গ্রুপ','All cash accounts':'সব নগদ অ্যাকাউন্ট','All bank accounts':'সব ব্যাংক অ্যাকাউন্ট','Invoice Style':'ইনভয়েস স্টাইল','Use this style':'এই স্টাইল ব্যবহার করুন','In use':'ব্যবহৃত হচ্ছে','Running':'চলমান','Classic Standard':'ক্লাসিক স্ট্যান্ডার্ড','Modern Blue':'মডার্ন নীল','Elegant Minimal':'মার্জিত মিনিমাল','Lal Khata':'লাল খাতা','Fresh Green':'ফ্রেশ সবুজ','Corporate Gray':'কর্পোরেট ধূসর','Cash Memo':'ক্যাশ মেমো','Bangla + English':'বাংলা + ইংরেজি','Compact A5':'কমপ্যাক্ট A5','POS Receipt 80 mm':'পিওএস রসিদ ৮০ মিমি','POS Receipt 58 mm':'পিওএস রসিদ ৫৮ মিমি','Choose the supplier, then pick the purchase invoice':'সরবরাহকারী বাছাই করে ক্রয় ইনভয়েস বাছুন','Choose the customer, then pick the sales invoice':'কাস্টমার বাছাই করে বিক্রয় ইনভয়েস বাছুন','Pieces':'পিস','Liter':'লিটার','Kilogram':'কিলোগ্রাম','Carton':'কার্টন','Box':'বক্স','Pack':'প্যাক','Used before':'আগে ব্যবহৃত','PCS, KG, BOX...':'PCS, KG, BOX...','This customer still has a balance:':'এই কাস্টমারের এখনো ব্যালেন্স আছে:','The balance stays in their account. Collect or settle it before selling to them as cash customers.':'ব্যালেন্স তাদের হিসাবে থেকে যাবে। নগদ কাস্টমার হিসেবে বিক্রির আগে তা আদায় বা নিষ্পত্তি করুন।','Credit Customer':'বাকির কাস্টমার','Cash Customer':'নগদ কাস্টমার','Customer Convert':'কাস্টমার রূপান্তর','Convert Selected to Cash':'নির্বাচিতদের নগদে রূপান্তর','Convert Selected to Credit':'নির্বাচিতদের বাকিতে রূপান্তর','Make Cash':'নগদ করুন','Make Credit':'বাকি করুন','Credit customers':'বাকির কাস্টমার','Cash customers':'নগদ কাস্টমার','All customers':'সব কাস্টমার','Selected':'নির্বাচিত','Last Converted':'সর্বশেষ রূপান্তর','Yes, convert':'হ্যাঁ, রূপান্তর করুন','Search name, mobile or group':'নাম, মোবাইল বা গ্রুপ খুঁজুন','Cash':'নগদ','Credit':'বাকি','Tick one or more customers in the list first.':'আগে তালিকা থেকে এক বা একাধিক কাস্টমার টিক দিন।','Total Receivable':'মোট প্রাপ্য','Total Payable':'মোট প্রদেয়','Receivable':'প্রাপ্য','Payable':'প্রদেয়','Sales Wise Profit & Loss':'বিক্রয়ভিত্তিক লাভ-ক্ষতি','Invoice Wise Profit & Loss':'ইনভয়েসভিত্তিক লাভ-ক্ষতি','Sale at a loss':'লোকসানে বিক্রয়','This product is being sold below its purchase cost. Do you want to add it to the invoice?':'এই পণ্যটি ক্রয়মূল্যের কম দামে বিক্রি হচ্ছে। আপনি কি এটি ইনভয়েসে যোগ করতে চান?','Yes, add it':'হ্যাঁ, যোগ করুন','No cost':'খরচ নেই','Profit/Loss':'লাভ/ক্ষতি','Margin':'মার্জিন','Sales Value':'বিক্রয় মূল্য','Unit Cost':'একক খরচ','Total Cost':'মোট খরচ','Items in Loss':'লোকসানের আইটেম','Stay logged in':'লগইন রাখুন','You were logged out after 30 minutes with no activity. Please log in again.':'৩০ মিনিট কোনো কার্যক্রম না থাকায় আপনাকে লগ আউট করা হয়েছে। আবার লগইন করুন।','Making the HK data zip file on the server...':'সার্ভারে HK ডেটা জিপ ফাইল তৈরি হচ্ছে...','Restore from HK data zip':'HK ডেটা জিপ থেকে রিস্টোর','Restore: choose an HK data zip file. It replaces the data on this device, and is then saved to your Google Drive.':'রিস্টোর: একটি HK ডেটা জিপ ফাইল বাছুন। এটি এই ব্রাউজারের ডেটা প্রতিস্থাপন করবে। পরে সার্ভারেও রাখতে "সার্ভারের জন্য ব্যাকআপ" চাপুন।','Click again to replace data':'ডেটা প্রতিস্থাপনে আবার ক্লিক করুন','Getting the HK data file from the server...':'সার্ভার থেকে HK ডেটা ফাইল আনা হচ্ছে...','If the file did not download, copy the text below and keep it in a safe file.':'ফাইল ডাউনলোড না হলে নিচের লেখাটি কপি করে নিরাপদ ফাইলে রাখুন।','Restore from HK data file':'HK ডেটা ফাইল থেকে রিস্টোর','Backup ready (this browser only).':'ব্যাকআপ প্রস্তুত (শুধু এই ব্রাউজারের)।','Backup ready. Use the Download button.':'ব্যাকআপ প্রস্তুত। ডাউনলোড বোতাম ব্যবহার করুন।','The server has no saved data yet. Click Backup For Server first.':'সার্ভারে এখনো কোনো ডেটা নেই। আগে "সার্ভারের জন্য ব্যাকআপ" চাপুন।','Restore':'রিস্টোর','Copy':'কপি','Balance Sheet in T Ledger':'টি-লেজার আকারে ব্যালেন্স শিট','Check-in':'চেক-ইন','Check-out':'চেক-আউট',
     'No users yet. Add one in Control Panel > User Management > Add New User.':'এখনো কোনো ইউজার নেই। কন্ট্রোল প্যানেল > ইউজার ব্যবস্থাপনা > নতুন ইউজার যোগ করুন থেকে যোগ করুন।',
