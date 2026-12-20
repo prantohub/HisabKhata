@@ -131,3 +131,8 @@ Android download: https://github.com/prantohub/HisabKhata/releases/latest/downlo
 - Blocked / signed-out devices are checked on entry, every 5 minutes and when the app comes back to the front.
 - Phase 2 (2026-12-19): notices/all + notices/u/<uid> (bell + banner; NoticeWorker shows broadcasts on Android hourly), tickets/<uid>/<id> (Help & Support in the bell, Support tab), config/public {faq,terms,privacy,maint} (Settings tab; terms.html and privacy.html read it), logs (window errors, 30-day cleanup), CSV export.
 - Phase 3 (2026-12-19): config/public/plan {trialDays,price,periodDays,bkash,nagad,features,launch}; users/<uid>/adm {trialDays,premUntil}. Trial starts at max(first sign-in, launch 19 Dec 2026). Owner device writes hisabkhata.plan into the books (staff read it). Gates: admPremOk(key) in openScreen (by menu prefix), txWhatsApp, staff share, QR scan. Plan read live from Firebase each open (owner: users/<uid>; staff: users/<ownerUid>/first+adm, uid kept in hisabkhata.plan); local copy only offline. QR relay write is checked against the plan in the rules.
+
+## Google Search Console
+- Property `https://hisabbd.pages.dev` verified (HTML file method, owner dailyhisabkhata@gmail.com).
+- **Never delete `web/google0ca96aa766177311.html`**, or the site loses verification.
+- SEO files: `web/robots.txt`, `web/sitemap.xml` (update lastmod when pages change), meta description / Open Graph / JSON-LD in `web/index.html` head, share image `web/og-image.jpg`.
