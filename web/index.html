@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Hisab Khata – হিসাব খাতা | Free accounting &amp; inventory software</title>
-<meta name="description" content="Hisab Khata (হিসাব খাতা) is free accounting and inventory software for shops and businesses in Bangladesh: sales, purchase, stock, due list, accounts and HR. Works on Android, Windows and the web, data saved in your own Google Drive.">
+<meta name="description" content="হিসাব খাতা (Hisab Khata) — দোকান ও ব্যবসার সম্পূর্ণ ফ্রি হিসাবের সফটওয়্যার: বিক্রয়, ক্রয়, স্টক, বাকির খাতা, ডিউ লিস্ট আর রিপোর্ট। Free accounting &amp; inventory app for Android, Windows and web.">
 <meta name="keywords" content="Hisab Khata, হিসাব খাতা, accounting software Bangladesh, inventory software, dokan hisab, POS, due list, বিক্রয় হিসাব, স্টক হিসাব">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://hisabbd.pages.dev/">
@@ -27,7 +27,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hisab Khata","alternateName":"হিসাব খাতা","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows, Web","url":"https://hisabbd.pages.dev/","image":"https://hisabbd.pages.dev/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"PrantoHub","email":"dailyhisabkhata@gmail.com"}}</script>
-<meta name="hk-build" content="2026-12-20.01">
+<meta name="hk-build" content="2026-12-20.02">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -737,7 +737,7 @@ table,td.num,.tv,.hr-cd b{font-variant-numeric:tabular-nums}
 /* ---------- Login ---------- */
 .accent-bar{height:6px;background:repeating-linear-gradient(90deg,var(--kr) 0 46px,var(--gold) 46px 60px,var(--teal) 60px 74px,var(--kr) 74px 120px)}
 #login{min-height:100vh;background:var(--paper2) repeating-linear-gradient(180deg,transparent 0 31px,var(--rule) 31px 32px)}
-#login .login-wrap{max-width:1180px;margin:0 auto;padding-block:clamp(20px,5vh,56px) 32px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"hero brand" "hero card" "hero foot";gap:18px 36px;align-items:center}
+#login .login-wrap{max-width:1180px;margin:0 auto;padding-block:clamp(20px,5vh,56px) 32px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"hero brand" "hero card" "hero foot" "seo seo" "foot2 foot2";gap:18px 36px;align-items:center}
 .login-hero{grid-area:hero;align-self:stretch;position:relative;overflow:hidden;border-radius:28px;padding:clamp(24px,3.5vw,44px);color:#fff;
   background:radial-gradient(120% 80% at 100% 0%,rgba(255,178,26,.28),transparent 55%),linear-gradient(160deg,var(--kr2),var(--kr) 45%,var(--kr-d));box-shadow:0 24px 60px rgba(110,10,28,.35);display:flex;flex-direction:column;gap:18px;min-height:540px}
 .login-hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 27px,rgba(255,255,255,.07) 27px 28px);pointer-events:none}
@@ -774,7 +774,7 @@ table,td.num,.tv,.hr-cd b{font-variant-numeric:tabular-nums}
 .err{color:var(--kr)}
 .login-foot{grid-area:foot;color:var(--ink2);font-weight:600;font-size:13.5px}
 @media (max-width:900px){
-  #login .login-wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "card" "hero" "foot"}
+  #login .login-wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "card" "hero" "seo" "foot"}
   .login-hero{min-height:0}.lh-art{min-height:0}.lh-art svg{max-width:340px}
 }
 
@@ -1665,6 +1665,22 @@ td.qa-n{font-weight:800;color:#b3122e}
 .bell-ch{margin:4px 0 2px;font-size:12px;line-height:1.45;background:rgba(0,0,0,.035);border-radius:6px;padding:4px 7px}
 .bell-ch .bell-cf{color:#555}.bell-ch s{color:#b3122e}.bell-ch ins{color:#0a7a3a;text-decoration:none;font-weight:700}.bell-ch .bell-ca{color:#999}.bell-cm{color:#777;font-style:italic}
 .bell-i.click{cursor:pointer}.bell-i.click:hover{background:#fff4f2}
+#login .seo-info{grid-area:seo;max-width:none}
+.seo-info{width:100%;max-width:1040px;background:#fff;border-radius:20px;padding:26px 24px;box-shadow:0 8px 30px rgba(60,10,20,.08);font-family:'Hind Siliguri',Manrope,sans-serif;color:#2b1d1f;text-align:left}
+.seo-info[hidden]{display:none}
+.seo-info h2{margin:0 0 10px;font-size:22px;color:#7a0b1f;line-height:1.35}
+.seo-info h2+.seo-faq{margin-top:6px}.seo-info h2:not(:first-child){margin-top:22px}
+.seo-lead{margin:0 0 16px;font-size:16px;line-height:1.65}
+.seo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.seo-grid>div{background:#fbf4ee;border-radius:14px;padding:12px 14px}
+.seo-grid h3{margin:0 0 4px;font-size:16px;color:#b3122e}.seo-grid p{margin:0;font-size:14px;line-height:1.55}
+.seo-en{margin:16px 0 0;font-family:Manrope,sans-serif;font-size:14px;color:#5a4a4c;line-height:1.6}
+.seo-dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.seo-dl a{background:#b3122e;color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:12px;font-size:15px}
+.seo-dl a+a{background:#2b1d1f}
+.seo-faq details{border-bottom:1px solid #eee2dc;padding:10px 2px}
+.seo-faq summary{cursor:pointer;font-weight:700;font-size:15px}
+.seo-faq p{margin:8px 0 2px;font-size:14px;line-height:1.6;color:#4a3a3c}
 </style>
 </head>
 <body>
@@ -1802,6 +1818,27 @@ td.qa-n{font-weight:800;color:#b3122e}
         <p class="lforgot"><button type="button" id="lForgot" hidden>Forgot password?</button></p>
       </form>
     </div>
+    <section class="seo-info" id="seoInfo" aria-labelledby="seoH">
+      <h2 id="seoH">হিসাব খাতা — দোকান ও ব্যবসার সম্পূর্ণ ফ্রি হিসাবের সফটওয়্যার</h2>
+      <p class="seo-lead"><b>Hisab Khata (হিসাব খাতা)</b> দিয়ে বিক্রয়, ক্রয়, স্টক, বাকি-পাওনা, দেনা, খরচ, ব্যাংক আর কর্মচারীর হিসাব এক জায়গায় রাখুন। কাগজের খাতার ঝামেলা ছাড়াই মোবাইল, কম্পিউটার বা ব্রাউজার থেকে দোকানের হিসাব চালান — সম্পূর্ণ ফ্রি।</p>
+      <div class="seo-grid">
+        <div><h3>বিক্রয় ও ইনভয়েস</h3><p>দ্রুত বিক্রয়, ক্যাশ ও বাকি বিক্রয়, প্রিন্ট বা WhatsApp-এ PDF ইনভয়েস পাঠানো।</p></div>
+        <div><h3>স্টক ও প্রোডাক্ট</h3><p>প্রোডাক্ট, সিরিয়াল/IMEI, স্টক ট্রান্সফার, স্টক শেষ হওয়ার তালিকা।</p></div>
+        <div><h3>বাকির খাতা ও ডিউ লিস্ট</h3><p>কাস্টমারের পাওনা, সাপ্লায়ারের দেনা, ডিউ লিস্ট আর পার্টি লেজার।</p></div>
+        <div><h3>হিসাব ও রিপোর্ট</h3><p>ক্যাশ বুক, ডে বুক, ট্রায়াল ব্যালেন্স, ব্যালেন্স শিট, লাভ-ক্ষতির রিপোর্ট।</p></div>
+        <div><h3>একাধিক শাখা ও কর্মচারী</h3><p>শাখাভিত্তিক হিসাব, কর্মচারীর আলাদা লগইন, হাজিরা ও বেতন।</p></div>
+        <div><h3>নিরাপদ ব্যাকআপ</h3><p>সব ডেটা আপনার নিজের Google Drive-এ, অফলাইনেও কাজ করে।</p></div>
+      </div>
+      <p class="seo-en">Hisab Khata is free accounting, inventory, POS and due-list software for shops and businesses in Bangladesh. Manage sales, purchase, stock, customers, suppliers, bank and staff on Android, Windows (PC) and the web.</p>
+      <div class="seo-dl">
+        <a href="https://github.com/prantohub/HisabKhata/releases/latest/download/HisabKhata.apk" rel="noopener">Android অ্যাপ ডাউনলোড (ফ্রি)</a>
+        <a href="https://github.com/prantohub/HisabKhata/releases/download/windows/HisabKhata-Setup.exe" rel="noopener">Windows (PC) ডাউনলোড</a>
+      </div>
+      <h2>সাধারণ প্রশ্ন</h2>
+      <div class="seo-faq"><details><summary>হিসাব খাতা কি সত্যিই ফ্রি?</summary><p>হ্যাঁ। হিসাব খাতা সম্পূর্ণ ফ্রি। Android অ্যাপ, Windows সফটওয়্যার আর ওয়েব ভার্সন — সবই বিনা খরচে ব্যবহার করা যায়।</p></details><details><summary>আমার হিসাবের ডেটা কোথায় থাকে?</summary><p>আপনার ডেটা থাকে আপনার নিজের Google Drive-এ, “Hisab Khata” ফোল্ডারে। আমরা আপনার হিসাব দেখতে বা বিক্রি করতে পারি না।</p></details><details><summary>কোন কোন ব্যবসায় ব্যবহার করা যায়?</summary><p>মোবাইল ও ইলেকট্রনিক্সের দোকান, মুদি দোকান, ফার্মেসি, কাপড়ের দোকান, হোলসেল, ডিস্ট্রিবিউটর আর একাধিক শাখার কোম্পানি — যেকোনো দোকান বা ব্যবসায়।</p></details><details><summary>কর্মচারী কি আলাদা লগইন করতে পারবে?</summary><p>হ্যাঁ। মালিক কর্মচারীদের আলাদা ইউজার বা Gmail দিয়ে অ্যাক্সেস দিতে পারেন, আর কে কোন পেজ দেখবে তা ঠিক করে দিতে পারেন।</p></details><details><summary>ইন্টারনেট না থাকলে কি চলবে?</summary><p>হ্যাঁ। ইন্টারনেট ছাড়াও এন্ট্রি দেওয়া যায়; ইন্টারনেট ফিরে এলে Google Drive-এ নিজে থেকে সিঙ্ক হয়ে যায়।</p></details><details><summary>Is Hisab Khata free accounting software?</summary><p>Yes. Hisab Khata is 100% free accounting, inventory and POS software for shops and businesses in Bangladesh, on Android, Windows and the web.</p></details></div>
+      <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "হিসাব খাতা কি সত্যিই ফ্রি?", "acceptedAnswer": {"@type": "Answer", "text": "হ্যাঁ। হিসাব খাতা সম্পূর্ণ ফ্রি। Android অ্যাপ, Windows সফটওয়্যার আর ওয়েব ভার্সন — সবই বিনা খরচে ব্যবহার করা যায়।"}}, {"@type": "Question", "name": "আমার হিসাবের ডেটা কোথায় থাকে?", "acceptedAnswer": {"@type": "Answer", "text": "আপনার ডেটা থাকে আপনার নিজের Google Drive-এ, “Hisab Khata” ফোল্ডারে। আমরা আপনার হিসাব দেখতে বা বিক্রি করতে পারি না।"}}, {"@type": "Question", "name": "কোন কোন ব্যবসায় ব্যবহার করা যায়?", "acceptedAnswer": {"@type": "Answer", "text": "মোবাইল ও ইলেকট্রনিক্সের দোকান, মুদি দোকান, ফার্মেসি, কাপড়ের দোকান, হোলসেল, ডিস্ট্রিবিউটর আর একাধিক শাখার কোম্পানি — যেকোনো দোকান বা ব্যবসায়।"}}, {"@type": "Question", "name": "কর্মচারী কি আলাদা লগইন করতে পারবে?", "acceptedAnswer": {"@type": "Answer", "text": "হ্যাঁ। মালিক কর্মচারীদের আলাদা ইউজার বা Gmail দিয়ে অ্যাক্সেস দিতে পারেন, আর কে কোন পেজ দেখবে তা ঠিক করে দিতে পারেন।"}}, {"@type": "Question", "name": "ইন্টারনেট না থাকলে কি চলবে?", "acceptedAnswer": {"@type": "Answer", "text": "হ্যাঁ। ইন্টারনেট ছাড়াও এন্ট্রি দেওয়া যায়; ইন্টারনেট ফিরে এলে Google Drive-এ নিজে থেকে সিঙ্ক হয়ে যায়।"}}, {"@type": "Question", "name": "Is Hisab Khata free accounting software?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Hisab Khata is 100% free accounting, inventory and POS software for shops and businesses in Bangladesh, on Android, Windows and the web."}}]}</script>
+      <script>try{if(window.HKAndroid)document.getElementById('seoInfo').hidden=true}catch(e){}</script>
+    </section>
     <p class="login-foot">Developed By Pranto Rahman<br>Hotline - +880 1568-393380</p>
   </div>
 </section>
@@ -10524,7 +10561,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-20.01';
+  var HK_BUILD='2026-12-20.02';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
