@@ -27,7 +27,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hisab Khata","alternateName":"হিসাব খাতা","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows, Web","url":"https://hisabbd.pages.dev/","image":"https://hisabbd.pages.dev/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"PrantoHub","email":"dailyhisabkhata@gmail.com"}}</script>
-<meta name="hk-build" content="2026-12-21.03">
+<meta name="hk-build" content="2026-12-21.04">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1759,10 +1759,11 @@ td.qa-n{font-weight:800;color:#b3122e}
 .nav:not(.m-open) .top.open>.tab .tri{transform:rotate(180deg)}
 .sbtn,.frow.action button,.st-tools button{transition:transform .12s ease,box-shadow .2s ease,filter .2s ease}
 .sbtn:active,.frow.action button:active,.st-tools button:active{transform:scale(.97)}
-.au-seg{position:relative;isolation:isolate}
-.au-seg::before{content:"";position:absolute;top:0;bottom:0;left:0;width:50%;border-radius:999px;background:linear-gradient(135deg,var(--kr),var(--kr2));transition:transform .32s cubic-bezier(.3,.8,.25,1);z-index:-1}
+.au-seg{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;padding:3px}
+.au-seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:linear-gradient(135deg,var(--kr),var(--kr2));box-shadow:0 4px 12px -4px rgba(179,18,46,.45);transition:transform .32s cubic-bezier(.3,.8,.25,1);z-index:-1}
 .au-seg.reg::before{transform:translateX(100%)}
-.au-seg button,.au-seg button.on{background:transparent!important;flex:1 1 0;justify-content:center}
+.au-seg button,.au-seg button.on{background:transparent!important;justify-content:center;border-radius:999px}
+.au-seg button+button{border-left:0}
 .au-seg button.on{color:#fff}
 /* performance + reduced motion */
 .d2-kpi,.d2-card,.d2-ri{backface-visibility:hidden}
@@ -10749,7 +10750,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-21.03';
+  var HK_BUILD='2026-12-21.04';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
