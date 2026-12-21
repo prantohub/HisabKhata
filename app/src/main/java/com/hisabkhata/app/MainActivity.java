@@ -850,6 +850,14 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public void pullDone() { runOnUiThread(() -> { web.removeCallbacks(pullStop); pullStop.run(); }); }
 
+        @JavascriptInterface
+        public boolean reduceMotion() {
+            // Android "Remove animations" (animator duration scale 0) -> the page turns its motion off
+            try {
+                return android.provider.Settings.Global.getFloat(getContentResolver(), android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
+            } catch (Exception e) { return false; }
+        }
+
         /** Firebase sign-in of this user, so the background check can also show messages sent to them. Empty = signed out. */
         @JavascriptInterface
         public void setFirebase(String refreshToken, String uid, String apiKey) {
