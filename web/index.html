@@ -27,7 +27,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hisab Khata","alternateName":"হিসাব খাতা","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows, Web","url":"https://hisabbd.pages.dev/","image":"https://hisabbd.pages.dev/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"PrantoHub","email":"dailyhisabkhata@gmail.com"}}</script>
-<meta name="hk-build" content="2026-12-21.02">
+<meta name="hk-build" content="2026-12-21.03">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1722,11 +1722,11 @@ td.qa-n{font-weight:800;color:#b3122e}
 @keyframes bellNew{0%,100%{transform:rotate(0)}15%{transform:rotate(12deg)}30%{transform:rotate(-10deg)}45%{transform:rotate(7deg)}60%{transform:rotate(-4deg)}75%{transform:rotate(2deg)}}
 @keyframes dnSpin{from{transform:rotate(-120deg) scale(.92);opacity:0}to{transform:none;opacity:1}}
 /* entrance: header fades, overview title slides down, KPI cards scale in, sections rise (stagger comes from the reveal observer) */
-.d2-head.rv{transform:none}
-.d2-ov>.d2-ch.rv{transform:translateY(-14px)}
-.d2-kpi.rv{transform:scale(.9);opacity:0}
+.d2-head.rv:not(.rv-in){transform:none}
+.d2-ov>.d2-ch.rv:not(.rv-in){transform:translateY(-14px)}
+.d2-kpi.rv:not(.rv-in){transform:scale(.9);opacity:0}
 .d2-kpi.rv.rv-in{transform:none;opacity:1;transition:opacity .55s var(--ease-out,ease),transform .6s cubic-bezier(.2,.9,.25,1.15);transition-delay:var(--rvd,0ms)}
-.d2-card.rv{transform:translateY(22px) scale(.985)}
+.d2-card.rv:not(.rv-in){transform:translateY(22px) scale(.985)}
 /* cards: press down, soft shadow */
 .d2-kpi{-webkit-tap-highlight-color:transparent;cursor:default;will-change:auto}
 .d2-kpi:active,.d2-ri:active{transform:scale(.97)!important;transition:transform .12s ease!important}
@@ -10749,7 +10749,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-21.02';
+  var HK_BUILD='2026-12-21.03';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
