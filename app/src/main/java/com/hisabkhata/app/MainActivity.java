@@ -325,6 +325,29 @@ public class MainActivity extends AppCompatActivity {
         tag.setAlpha(0f);
         tag.animate().alpha(1f).setStartDelay(450).setDuration(450).start();
 
+        // 3D: after it settles, the icon turns slowly left and right in 3D and floats a little
+        icon.setCameraDistance(dp(220) * 12f);
+        android.animation.ObjectAnimator turn = android.animation.ObjectAnimator.ofFloat(icon, "rotationY", -14f, 14f);
+        turn.setDuration(2200);
+        turn.setStartDelay(650);
+        turn.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        turn.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        turn.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        android.animation.ObjectAnimator tilt = android.animation.ObjectAnimator.ofFloat(icon, "rotationX", 4f, -4f);
+        tilt.setDuration(3100);
+        tilt.setStartDelay(650);
+        tilt.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        tilt.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        tilt.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        android.animation.ObjectAnimator bob = android.animation.ObjectAnimator.ofFloat(icon, "translationY", 0f, -dp(8));
+        bob.setDuration(1600);
+        bob.setStartDelay(650);
+        bob.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        bob.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        bob.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        float animScale = android.provider.Settings.Global.getFloat(getContentResolver(), android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
+        if (animScale > 0f) { turn.start(); tilt.start(); bob.start(); }
+
         ((ViewGroup) getWindow().getDecorView()).addView(box, new ViewGroup.LayoutParams(-1, -1));
         splash = box;
         splashAt = System.currentTimeMillis();
@@ -337,7 +360,8 @@ public class MainActivity extends AppCompatActivity {
         long wait = 1400 - (System.currentTimeMillis() - splashAt);   // show it long enough to be seen
         if (wait > 0) { root.postDelayed(this::hideSplash, wait); return; }
         splash = null;
-        s.animate().alpha(0f).setDuration(350).withEndAction(() -> {
+        s.animate().alpha(0f).scaleX(1.04f).scaleY(1.04f).setDuration(380)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator()).withEndAction(() -> {
             ViewGroup p = (ViewGroup) s.getParent();
             if (p != null) p.removeView(s);
         }).start();

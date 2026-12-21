@@ -27,7 +27,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hisab Khata","alternateName":"হিসাব খাতা","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows, Web","url":"https://hisabbd.pages.dev/","image":"https://hisabbd.pages.dev/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"PrantoHub","email":"dailyhisabkhata@gmail.com"}}</script>
-<meta name="hk-build" content="2026-12-20.05">
+<meta name="hk-build" content="2026-12-21.01">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1682,6 +1682,36 @@ td.qa-n{font-weight:800;color:#b3122e}
 .seo-faq details{border-bottom:1px solid #eee2dc;padding:10px 2px}
 .seo-faq summary{cursor:pointer;font-weight:700;font-size:15px}
 .seo-faq p{margin:8px 0 2px;font-size:14px;line-height:1.6;color:#4a3a3c}
+
+/* ---------- Login: subtle motion and smooth transitions (no 3D here; 3D lives only on the app splash) ---------- */
+@keyframes lgUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes lgFade{from{opacity:0}to{opacity:1}}
+@keyframes lgHero{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@keyframes lgDrift{0%{transform:translate3d(-6%,-4%,0)}50%{transform:translate3d(8%,6%,0)}100%{transform:translate3d(-6%,-4%,0)}}
+@keyframes lgFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes lgGlow{0%,100%{box-shadow:0 0 0 4px rgba(255,178,26,.3)}50%{box-shadow:0 0 0 7px rgba(255,178,26,.12)}}
+@keyframes paneIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+@keyframes appIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#login:not([hidden]) .login-hero{animation:lgHero .7s cubic-bezier(.2,.7,.2,1) both}
+#login:not([hidden]) .login-brand{animation:lgUp .6s .08s cubic-bezier(.2,.7,.2,1) both}
+#login:not([hidden]) .login-card{animation:lgUp .65s .16s cubic-bezier(.2,.7,.2,1) both}
+#login:not([hidden]) .login-foot,#login:not([hidden]) .seo-info{animation:lgFade .8s .35s ease both}
+#login:not([hidden]) .login-hero h1,#login:not([hidden]) .login-hero>p,#login:not([hidden]) .lh-mods{animation:lgUp .7s .25s cubic-bezier(.2,.7,.2,1) both}
+#login:not([hidden]) .lh-mods{animation-delay:.38s}
+.login-hero::after{content:"";position:absolute;width:70%;aspect-ratio:1;right:-18%;top:-22%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,210,140,.22),transparent 70%);pointer-events:none;animation:lgDrift 18s ease-in-out infinite;z-index:-1}
+.login-hero{isolation:isolate}
+.lh-art svg{animation:lgFloat 6s ease-in-out infinite}
+.lh-tag i{animation:lgGlow 2.8s ease-in-out infinite}
+.au-pane:not([hidden]){animation:paneIn .28s cubic-bezier(.2,.7,.2,1)}
+.au-seg button{transition:background .25s ease,color .25s ease}
+.au-pane input{transition:border-color .2s ease,box-shadow .25s ease,background .2s ease}
+.au-main{transition:transform .15s ease,box-shadow .2s ease,filter .2s ease}
+.au-main:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 22px rgba(179,18,46,.32)}
+.au-main:active:not(:disabled){transform:translateY(1px) scale(.99)}
+#app:not([hidden]){animation:appIn .45s cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){
+  #login *,#login *::before,#login *::after,#app:not([hidden]){animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -10589,7 +10619,7 @@ td.qa-n{font-weight:800;color:#b3122e}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-20.05';
+  var HK_BUILD='2026-12-21.01';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
