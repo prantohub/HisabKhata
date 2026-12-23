@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://hisabbd.pages.dev/sitemap.xml
+Sitemap: https://hisabbd.pages.dev/sitemap.txt

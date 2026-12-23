@@ -176,5 +176,7 @@ sm=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps
 for p in P: sm.append('  <url><loc>%s%s</loc><lastmod>2026-12-20</lastmod><priority>0.8</priority></url>'%(U,p['f']))
 for f in ['privacy.html','terms.html']: sm.append('  <url><loc>%s%s</loc><lastmod>2026-12-20</lastmod><priority>0.3</priority></url>'%(U,f))
 sm.append('</urlset>');open(os.path.join(OUT,'sitemap.xml'),'w').write('\n'.join(sm)+'\n')
+urls=[U]+[U+p['f'] for p in P]+[U+'privacy.html',U+'terms.html']
+open(os.path.join(OUT,'sitemap.txt'),'w').write('\n'.join(urls)+'\n')
 json.dump([[p['f'],p['nav']] for p in P],open(__import__('os').devnull,'w'),ensure_ascii=False)
 print('ok',len(P))
