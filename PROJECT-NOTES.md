@@ -69,6 +69,7 @@ An accounting / ERP web app for shops and companies: sales, purchase, returns, s
   - Android: `HKAndroid.shareWhatsApp` opens the party's WhatsApp chat with the PDF attached.
   - Phone browser: the share sheet.
   - Computer: the PDF is downloaded and wa.me opens.
+- **Quick add (2026-12-25):** floating plus on the dashboard (`#fab`, list `FAB`, functions `fab*`). Opens New Sale, New Purchase, Payment / Receive / Journal Voucher and Add Customer (Credit Customer) through `openScreen`. Users see only the entries they may open.
 
 ## 4. Public IDs (already in the page, not secret)
 

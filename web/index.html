@@ -30,7 +30,7 @@
 <meta name="application-name" content="Hisab Khata">
 <meta name="apple-mobile-web-app-title" content="Hisab Khata">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hisab Khata","alternateName":"হিসাব খাতা","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows, Web","url":"https://hisabbd.pages.dev/","image":"https://hisabbd.pages.dev/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"PrantoHub","email":"dailyhisabkhata@gmail.com"}}</script>
-<meta name="hk-build" content="2026-12-25.02">
+<meta name="hk-build" content="2026-12-25.03">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1813,6 +1813,38 @@ td.qa-n{font-weight:800;color:#b3122e}
 }
 @media (max-width:900px){.login-brand{margin-bottom:16px}}
 
+/* ===== Quick add: floating plus on the dashboard ===== */
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:890;width:60px;height:60px;font-family:Manrope,'Hind Siliguri',Arial,sans-serif}
+.fab[hidden]{display:none}
+body:has(.ntc-banner:not([hidden])) .fab{bottom:calc(100px + env(safe-area-inset-bottom))}
+#app.has-fab .work{padding-bottom:96px}
+.fab-b{position:absolute;inset:0;border:0;border-radius:50%;padding:0;cursor:pointer;color:#fff;background:linear-gradient(145deg,var(--kr2),var(--kr) 55%,var(--kr-d));box-shadow:0 0 0 3px #fff,0 0 0 5px var(--gold),0 12px 26px rgba(110,10,28,.45);display:grid;place-items:center;z-index:2;transition:transform .2s ease;-webkit-tap-highlight-color:transparent;animation:fabIn .5s .35s var(--ease-spring) both}
+.fab-b:hover{transform:scale(1.06)}.fab-b:active{transform:scale(.93)}
+.fab-b:focus-visible,.fab-i:focus-visible{outline:3px solid #1a5fd0;outline-offset:4px}
+.fab-b svg{width:30px;height:30px;transition:transform .45s var(--ease-spring)}
+.fab.open .fab-b svg{transform:rotate(135deg)}
+.fab-b::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--gold);opacity:0;pointer-events:none}
+.fab.open .fab-b::after{animation:fabRing .6s ease-out}
+.fab-s{position:fixed;inset:0;background:rgba(40,4,12,.62);opacity:0;visibility:hidden;clip-path:circle(0 at calc(100% - 48px) calc(100% - 50px));transition:clip-path .38s ease-in,opacity .3s ease-in,visibility 0s .38s}
+.fab.open .fab-s{opacity:1;visibility:visible;clip-path:circle(150vmax at calc(100% - 48px) calc(100% - 50px));transition:clip-path .55s cubic-bezier(.3,.6,.3,1),opacity .15s,visibility 0s}
+.fab-l{position:absolute;right:4px;bottom:76px;display:flex;flex-direction:column-reverse;gap:10px;margin:0;padding:0;list-style:none;visibility:hidden;transition:visibility 0s .34s;z-index:1}
+.fab.open .fab-l{visibility:visible;transition:none}
+.fab-l li{display:flex;justify-content:flex-end;direction:ltr}
+.fab-i{display:flex;align-items:center;justify-content:flex-end;gap:12px;border:0;background:none;padding:0;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+.fab-i b{padding:10px 16px;border-radius:12px;background:#fff;color:#3a1218;font-size:15.5px;font-weight:700;line-height:1.25;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.25);opacity:0;transform:translateX(26px) scale(.8);transform-origin:100% 50%;transition:opacity .14s,transform .18s ease-in}
+.fab-i i{flex:0 0 52px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--c);box-shadow:0 8px 18px rgba(0,0,0,.32);opacity:0;transform:translateY(calc(var(--n)*62px + 70px)) scale(.2) rotate(-160deg);transition:transform .26s calc(var(--r)*18ms) cubic-bezier(.5,0,.8,.4),opacity .12s calc(var(--r)*18ms + .12s)}
+.fab-i svg{width:25px;height:25px}
+.fab.open .fab-i i{opacity:1;transform:none;transition:transform .5s calc(var(--n)*48ms + 60ms) cubic-bezier(.3,1.45,.5,1),opacity .12s calc(var(--n)*48ms + 60ms)}
+.fab.open .fab-i b{opacity:1;transform:none;transition:opacity .2s calc(var(--n)*48ms + 230ms),transform .36s calc(var(--n)*48ms + 230ms) var(--ease-spring)}
+.fab-i:hover b{background:#fff4df}.fab-i:hover i{filter:brightness(1.1)}
+.fab-w{position:fixed;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;z-index:891;pointer-events:none}
+@keyframes fabIn{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:none}}
+@keyframes fabRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.1)}}
+@media (max-height:500px){.fab-l{gap:4px;bottom:66px}.fab-i i{flex-basis:42px;width:42px;height:42px}.fab-i b{padding:7px 13px;font-size:14px}}
+@media (max-height:380px){.fab-l{display:grid;grid-template-columns:auto auto;direction:rtl;gap:6px 14px}.fab-i{direction:ltr}}
+@media (prefers-reduced-motion:reduce){.fab *,.fab *::after{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}}
+@media print{.fab{display:none}}
+
 /* ===== Dashboard motion system ===== */
 @keyframes d2Shim{from{background-position:-200% 0}to{background-position:200% 0}}
 @keyframes lnDraw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
@@ -2278,6 +2310,11 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
       <div class="fs-in" id="gBody"></div>
     </fieldset>
   </main>
+  <div class="fab" id="fab" hidden>
+    <div class="fab-s" id="fabS"></div>
+    <button type="button" class="fab-b" id="fabB" aria-label="Quick add" aria-expanded="false" aria-controls="fabL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <ul class="fab-l" id="fabL"></ul>
+  </div>
 </section>
 
 <script>
@@ -2982,14 +3019,50 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
   window.addEventListener('storage',function(){TXD={};dashLive()});
   document.addEventListener('visibilitychange',function(){if(!document.hidden){TXD={};dashLive()}});
   function dashGate(){try{$('app').classList.toggle('dash-locked',curUser!=='admin'&&!canOpen('Dashboard'))}catch(e){}}
-  function showDashboard(){dashGate();curKey='';showBranches();refreshDash();catPage.hidden=true;stPage.hidden=true;prPage.hidden=true;gPage.hidden=true;grid.hidden=false;setCrumb([])}
+  /* ----- Quick add: the floating plus on the dashboard. Shows only the screens this user may open. ----- */
+  var FAB=[['New Sale',['Task','Sales','Sales/Invoice Bill'],'#d81b3f','M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 2v2h2l3.6 7.6-1.4 2.4A2 2 0 0 0 7 17h12v-2H7.4l1.1-2h7.5a2 2 0 0 0 1.7-1l3.6-6.5A1 1 0 0 0 20.4 4H5.2l-.9-2zm16 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'],
+    ['New Purchase',['Task','Purchase','Purchase'],'#c65a08','M18 6h-2a4 4 0 0 0-8 0H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-6-2a2 2 0 0 1 2 2h-4a2 2 0 0 1 2-2zm0 10a4 4 0 0 1-4-4h2a2 2 0 0 0 4 0h2a4 4 0 0 1-4 4z'],
+    ['Payment Voucher',['Accounts','Voucher Entry','Debit Voucher (Payment)'],'#6d3fc4','M12 3l6 6h-4v7h-4V9H6zM4 19h16v2H4z'],
+    ['Receive Voucher',['Accounts','Voucher Entry','Credit Voucher (Receive)'],'#16843f','M10 3h4v7h4l-6 6-6-6h4zM4 19h16v2H4z'],
+    ['Journal Voucher',['Accounts','Voucher Entry','Journal Voucher'],'#0e7f86','M6 2h11a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm2 5v2h7V7zm0 4v2h7v-2zm0 4v2h5v-2z'],
+    ['Add Customer',['Primary Setup','Trader Information','Credit Customer'],'#2563c9','M15 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2zm9 4c-2.7 0-8 1.3-8 4v2h16v-2c0-2.700-5.300-4-8-4z']],fabGo=0;
+  function fabOpen(on,focus){
+    var f=$('fab');if(f.classList.contains('open')===on)return;
+    f.classList.toggle('open',on);$('fabB').setAttribute('aria-expanded',String(on));
+    if(focus)on?$('fabL').querySelector('.fab-i').focus({preventScroll:true}):$('fabB').focus({preventScroll:true});
+  }
+  function fabSync(show){
+    var f=$('fab'),l=$('fabL');clearTimeout(fabGo);fabOpen(false);l.textContent='';
+    var a=show?FAB.filter(function(q){return canOpen(q[1].join('>'))}):[];
+    a.forEach(function(q,i){
+      var li=el('li'),b=el('button','fab-i');b.type='button';b.style.setProperty('--n',i);b.style.setProperty('--r',a.length-1-i);b.style.setProperty('--c',q[2]);
+      b.appendChild(el('b',null,q[0]));var ic=el('i');ic.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+q[3]+'"/></svg>';b.appendChild(ic);
+      b.onclick=function(){fabPick(q,ic)};li.appendChild(b);l.appendChild(li);
+    });
+    f.hidden=!a.length;$('app').classList.toggle('has-fab',!!a.length);
+  }
+  /* the chosen colour spreads over the page, then the screen opens */
+  function fabPick(q,ic){
+    if(!$('fab').classList.contains('open'))return;
+    var go=function(){openScreen(q[1]);window.scrollTo(0,0)};
+    if(!ic.animate||window.matchMedia('(prefers-reduced-motion:reduce)').matches){go();return}
+    var r=ic.getBoundingClientRect(),w=el('div','fab-w');w.style.background=q[2];w.style.left=r.left+r.width/2+'px';w.style.top=r.top+r.height/2+'px';document.body.appendChild(w);
+    var k=Math.hypot(window.innerWidth,window.innerHeight)/24;
+    w.animate([{transform:'scale(1)'},{transform:'scale('+k+')'}],{duration:300,easing:'cubic-bezier(.5,0,.7,.6)',fill:'both'});
+    fabOpen(false);clearTimeout(fabGo);
+    fabGo=setTimeout(function(){try{go()}finally{var a=w.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'both'});a.onfinish=function(){w.remove()};setTimeout(function(){w.remove()},600)}},290);
+  }
+  $('fabB').onclick=function(e){fabOpen(!$('fab').classList.contains('open'),e.detail===0)};
+  $('fabS').onclick=function(){fabOpen(false)};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('fab').classList.contains('open')){fabOpen(false,true)}});
+  function showDashboard(){dashGate();curKey='';fabSync(true);showBranches();refreshDash();catPage.hidden=true;stPage.hidden=true;prPage.hidden=true;gPage.hidden=true;grid.hidden=false;setCrumb([])}
   function openScreen(path){
     try{sugClose()}catch(e){}
     setCrumb(path);
     var key=path.join('>');
     if(!canOpen(key)){showDashboard();return}
     var pf=admFeatOfScreen(key);if(pf&&!admPremOk(pf)){showDashboard();return}
-    curKey=key;markActive();
+    curKey=key;markActive();fabSync(false);
     catPage.hidden=true;stPage.hidden=true;prPage.hidden=true;gPage.hidden=true;grid.hidden=true;
     if(key==='Primary Setup>Product Information>Product Category'){
       catPage.hidden=false;resetCat();
@@ -10856,7 +10929,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-25.02';
+  var HK_BUILD='2026-12-25.03';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -14148,6 +14221,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     'Early-departure grace (min)':'আগে চলে যাওয়ার ছাড় (মিনিট)','Standard working hours / day':'দৈনিক স্বাভাবিক কর্মঘণ্টা','■ Gross  ■ Net  ■ Paid':'■ মোট  ■ নিট  ■ পরিশোধিত',
     'Date of Birth':'জন্ম তারিখ','Father Name':'পিতার নাম','Mother Name':'মাতার নাম','Owner/Proprietor':'মালিক/স্বত্বাধিকারী','Paticulars Name':'বিবরণের নাম','sub ledger Name':'সাব লেজারের নাম',
     'dd/mm/yyyy':'দিন/মাস/বছর','-- Select user --':'-- ইউজার বাছাই করুন --','(any department)':'(যেকোনো বিভাগ)','Today\'s Present':'আজ উপস্থিত','Today\'s Absent':'আজ অনুপস্থিত','Today\'s Late':'আজ দেরিতে',
+    'Quick add':'দ্রুত যোগ','New Sale':'নতুন বিক্রয়','New Purchase':'নতুন ক্রয়','Payment Voucher':'পেমেন্ট ভাউচার','Receive Voucher':'রিসিভ ভাউচার','Add Customer':'কাস্টমার যোগ',
     'Bank Account Information':'ব্যাংক অ্যাকাউন্টের তথ্য','Add / edit bank accounts':'ব্যাংক অ্যাকাউন্ট যোগ / সম্পাদনা','Share all on WhatsApp':'সব হোয়াটসঅ্যাপে শেয়ার','Account No':'অ্যাকাউন্ট নং','Routing No':'রাউটিং নং','Copied ✓':'কপি হয়েছে ✓','Mark all read':'সব পড়া হয়েছে','User ID (Gmail)':'ইউজার আইডি (জিমেইল)','Your Name':'আপনার নাম','Your name':'আপনার নাম','Name saved.':'নাম সেভ হয়েছে।','User ID (your Gmail)':'ইউজার আইডি (আপনার জিমেইল)','Sign in with your User ID (Gmail) and password. Your books in that Gmail’s Google Drive open after sign-in.':'ইউজার আইডি (জিমেইল) আর পাসওয়ার্ড দিয়ে সাইন ইন করুন। সাইন ইনের পর ওই জিমেইলের Google Drive-এর হিসাব খুলে যাবে।','Total Receivable':'মোট পাওনা','Total Payable':'মোট দেনা','Total Assets':'মোট সম্পদ','Tap to open':'খুলতে চাপুন',
     'No bank accounts yet. Click “Add / edit bank accounts”, choose “Bank account” and add the bank name, account number and branch.':'এখনো কোনো ব্যাংক অ্যাকাউন্ট নেই। “ব্যাংক অ্যাকাউন্ট যোগ / সম্পাদনা” চাপুন, “Bank account” বেছে ব্যাংকের নাম, অ্যাকাউন্ট নম্বর আর শাখা দিন।',
     'khata':'খাতায়','Invoice print':'ইনভয়েস প্রিন্ট','Print this page':'এই পৃষ্ঠা প্রিন্ট','Received into':'যেখানে জমা','Paid from':'যেখান থেকে প্রদান','Entry by':'এন্ট্রিকারী','Not approved':'অনুমোদিত নয়','Not posted':'পোস্ট হয়নি','Posted':'পোস্ট হয়েছে','Approved':'অনুমোদিত','Paid':'পরিশোধিত','In words':'কথায়','Items':'আইটেম','Supplier group':'সরবরাহকারী গ্রুপ','Customer group':'কাস্টমার গ্রুপ','Customer / supplier group':'কাস্টমার / সরবরাহকারী গ্রুপ','Income group':'আয়ের গ্রুপ','Expense group':'খরচের গ্রুপ','Product Wise Profit & Loss':'পণ্যভিত্তিক লাভ-ক্ষতি','Avg Sale Price':'গড় বিক্রয় মূল্য','Avg Cost':'গড় খরচ','Qty Sold':'বিক্রীত পরিমাণ','GRAND TOTAL':'সর্বমোট','Opening Balance':'প্রারম্ভিক ব্যালেন্স','Bank account':'ব্যাংক অ্যাকাউন্ট','Cash in hand':'হাতে নগদ','Bank Group':'ব্যাংক গ্রুপ','Account Name':'অ্যাকাউন্টের নাম','Account Kind':'অ্যাকাউন্টের ধরন','Routing No':'রাউটিং নং','Opening Date':'শুরুর তারিখ','Details':'বিস্তারিত','Opening cash':'প্রারম্ভিক নগদ','Opening bank':'প্রারম্ভিক ব্যাংক','Total opening cash & bank':'মোট প্রারম্ভিক নগদ ও ব্যাংক','Used In':'ব্যবহার','Account Type':'অ্যাকাউন্টের ধরন','Account No':'অ্যাকাউন্ট নং','Kind':'ধরন','Bank group':'ব্যাংক গ্রুপ','All cash accounts':'সব নগদ অ্যাকাউন্ট','All bank accounts':'সব ব্যাংক অ্যাকাউন্ট','Invoice Style':'ইনভয়েস স্টাইল','Use this style':'এই স্টাইল ব্যবহার করুন','In use':'ব্যবহৃত হচ্ছে','Running':'চলমান','Classic Standard':'ক্লাসিক স্ট্যান্ডার্ড','Modern Blue':'মডার্ন নীল','Elegant Minimal':'মার্জিত মিনিমাল','Lal Khata':'লাল খাতা','Fresh Green':'ফ্রেশ সবুজ','Corporate Gray':'কর্পোরেট ধূসর','Cash Memo':'ক্যাশ মেমো','Bangla + English':'বাংলা + ইংরেজি','Compact A5':'কমপ্যাক্ট A5','POS Receipt 80 mm':'পিওএস রসিদ ৮০ মিমি','POS Receipt 58 mm':'পিওএস রসিদ ৫৮ মিমি','Choose the supplier, then pick the purchase invoice':'সরবরাহকারী বাছাই করে ক্রয় ইনভয়েস বাছুন','Choose the customer, then pick the sales invoice':'কাস্টমার বাছাই করে বিক্রয় ইনভয়েস বাছুন','Pieces':'পিস','Liter':'লিটার','Kilogram':'কিলোগ্রাম','Carton':'কার্টন','Box':'বক্স','Pack':'প্যাক','Used before':'আগে ব্যবহৃত','PCS, KG, BOX...':'PCS, KG, BOX...','This customer still has a balance:':'এই কাস্টমারের এখনো ব্যালেন্স আছে:','The balance stays in their account. Collect or settle it before selling to them as cash customers.':'ব্যালেন্স তাদের হিসাবে থেকে যাবে। নগদ কাস্টমার হিসেবে বিক্রির আগে তা আদায় বা নিষ্পত্তি করুন।','Credit Customer':'বাকির কাস্টমার','Cash Customer':'নগদ কাস্টমার','Customer Convert':'কাস্টমার রূপান্তর','Convert Selected to Cash':'নির্বাচিতদের নগদে রূপান্তর','Convert Selected to Credit':'নির্বাচিতদের বাকিতে রূপান্তর','Make Cash':'নগদ করুন','Make Credit':'বাকি করুন','Credit customers':'বাকির কাস্টমার','Cash customers':'নগদ কাস্টমার','All customers':'সব কাস্টমার','Selected':'নির্বাচিত','Last Converted':'সর্বশেষ রূপান্তর','Yes, convert':'হ্যাঁ, রূপান্তর করুন','Search name, mobile or group':'নাম, মোবাইল বা গ্রুপ খুঁজুন','Cash':'নগদ','Credit':'বাকি','Tick one or more customers in the list first.':'আগে তালিকা থেকে এক বা একাধিক কাস্টমার টিক দিন।','Total Receivable':'মোট প্রাপ্য','Total Payable':'মোট প্রদেয়','Receivable':'প্রাপ্য','Payable':'প্রদেয়','Sales Wise Profit & Loss':'বিক্রয়ভিত্তিক লাভ-ক্ষতি','Invoice Wise Profit & Loss':'ইনভয়েসভিত্তিক লাভ-ক্ষতি','Sale at a loss':'লোকসানে বিক্রয়','This product is being sold below its purchase cost. Do you want to add it to the invoice?':'এই পণ্যটি ক্রয়মূল্যের কম দামে বিক্রি হচ্ছে। আপনি কি এটি ইনভয়েসে যোগ করতে চান?','Yes, add it':'হ্যাঁ, যোগ করুন','No cost':'খরচ নেই','Profit/Loss':'লাভ/ক্ষতি','Margin':'মার্জিন','Sales Value':'বিক্রয় মূল্য','Unit Cost':'একক খরচ','Total Cost':'মোট খরচ','Items in Loss':'লোকসানের আইটেম','Stay logged in':'লগইন রাখুন','You were logged out after 30 minutes with no activity. Please log in again.':'৩০ মিনিট কোনো কার্যক্রম না থাকায় আপনাকে লগ আউট করা হয়েছে। আবার লগইন করুন।','Making the HK data zip file on the server...':'সার্ভারে HK ডেটা জিপ ফাইল তৈরি হচ্ছে...','Restore from HK data zip':'HK ডেটা জিপ থেকে রিস্টোর','Restore: choose an HK data zip file. It replaces the data on this device, and is then saved to your Google Drive.':'রিস্টোর: একটি HK ডেটা জিপ ফাইল বাছুন। এটি এই ব্রাউজারের ডেটা প্রতিস্থাপন করবে। পরে সার্ভারেও রাখতে "সার্ভারের জন্য ব্যাকআপ" চাপুন।','Click again to replace data':'ডেটা প্রতিস্থাপনে আবার ক্লিক করুন','Getting the HK data file from the server...':'সার্ভার থেকে HK ডেটা ফাইল আনা হচ্ছে...','If the file did not download, copy the text below and keep it in a safe file.':'ফাইল ডাউনলোড না হলে নিচের লেখাটি কপি করে নিরাপদ ফাইলে রাখুন।','Restore from HK data file':'HK ডেটা ফাইল থেকে রিস্টোর','Backup ready (this browser only).':'ব্যাকআপ প্রস্তুত (শুধু এই ব্রাউজারের)।','Backup ready. Use the Download button.':'ব্যাকআপ প্রস্তুত। ডাউনলোড বোতাম ব্যবহার করুন।','The server has no saved data yet. Click Backup For Server first.':'সার্ভারে এখনো কোনো ডেটা নেই। আগে "সার্ভারের জন্য ব্যাকআপ" চাপুন।','Restore':'রিস্টোর','Copy':'কপি','Balance Sheet in T Ledger':'টি-লেজার আকারে ব্যালেন্স শিট','Check-in':'চেক-ইন','Check-out':'চেক-আউট',
