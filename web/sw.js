@@ -7,7 +7,7 @@ self.addEventListener('activate',function(e){
 });
 self.addEventListener('fetch',function(e){
   var r=e.request,u=new URL(r.url);
-  if(r.method!=='GET'||u.origin!==location.origin||/api\.php/i.test(u.pathname))return;
+  if(r.method!=='GET'||u.origin!==location.origin||/api\.php|lx-man\.webp/i.test(u.pathname))return;
   e.respondWith(fetch(r,{cache:'no-store'}).then(function(res){
     if(res&&res.ok&&(r.mode==='navigate'||/\.html?$|\/$/.test(u.pathname))){var cp=res.clone();caches.open(CACHE).then(function(c){c.put(u.pathname,cp)})}
     return res;
