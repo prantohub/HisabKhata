@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w_d_balance">Business balance: total, cash, bank and mobile banking</string>
+    <string name="w_d_flow">Money in, money out and net cash flow</string>
+    <string name="w_d_due">Customer receivable and supplier payable</string>
+    <string name="w_d_quick">Shortcuts: add income, expense, receive or give payment</string>
+    <string name="w_d_month">Monthly income, expense, profit and chart</string>
+    <string name="w_d_cb">Cash in hand, bank, bKash and Nagad accounts</string>
+    <string name="w_n_balance">Business Balance</string>
+    <string name="w_n_flow">Income &amp; Expense</string>
+    <string name="w_n_due">Due &amp; Payable</string>
+    <string name="w_n_quick">Quick Actions</string>
+    <string name="w_n_month">Monthly Report</string>
+    <string name="w_n_cb">Cash &amp; Bank</string>
+</resources>

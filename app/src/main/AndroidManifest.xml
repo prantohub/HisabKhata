@@ -51,6 +51,79 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.HisabKhata.Scanner" />
 
+        <!-- home screen widgets (figures come from the app; see widgets/WidgetBase.java) -->
+        <receiver
+            android:name=".widgets.BalanceWidget"
+            android:exported="false"
+            android:label="@string/w_n_balance">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_info_balance" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.FlowWidget"
+            android:exported="false"
+            android:label="@string/w_n_flow">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_info_flow" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.DueWidget"
+            android:exported="false"
+            android:label="@string/w_n_due">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_info_due" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.QuickWidget"
+            android:exported="false"
+            android:label="@string/w_n_quick">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_info_quick" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.MonthlyWidget"
+            android:exported="false"
+            android:label="@string/w_n_month">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_info_month" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.CashBankWidget"
+            android:exported="false"
+            android:label="@string/w_n_cb">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/w_info_cb" />
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

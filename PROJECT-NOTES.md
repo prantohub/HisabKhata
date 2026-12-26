@@ -144,3 +144,13 @@ Android download: https://github.com/prantohub/HisabKhata/releases/latest/downlo
 ## InfinityFree (hisabkhatabd.site.je)
 - Since Dec 20 2026 InfinityFree deleted `index.html` on the server right after each upload, so the old address showed the InfinityFree default page.
 - It now only redirects (301) every path to https://hisabbd.pages.dev/ through `/htdocs/.htaccess`, uploaded by `.github/workflows/infinityfree.yml`. The app itself is no longer uploaded there.
+
+## Android home screen widgets (Dec 2026, phase 1)
+- Six real launcher widgets in `app/src/main/java/com/hisabkhata/app/widgets/` (Java + RemoteViews, no new libraries):
+  BalanceWidget, FlowWidget (money in/out, period chip), DueWidget, QuickWidget (opens forms, never saves), MonthlyWidget (6-month chart, month chip), CashBankWidget.
+- Figures are worked out by the page with the app's own code (`hkwData()` in web/index.html: position(), isCalc()) and sent with `HKAndroid.widgetData(json)` after any save (2.5 s debounce), on start and every 30 s if changed. Only the admin's figures are sent; employees get Quick Actions only.
+- Stored in app-private SharedPreferences `hk_widget` (no tokens). Logout (showLogin) calls `HKAndroid.widgetClear()`, which drops the figures and hides amounts again.
+- Amounts are hidden by default per widget (`show_<id>`); eye toggles. Each widget's settings are keyed by its AppWidget ID and removed in onDeleted.
+- Tapping a widget opens MainActivity with extra `hk_widget_open` ({reg,rep} = report preselected, or {p:[path]}); the page collects it with `HKAndroid.takeOpen()` (hkwOpenPending).
+- Refresh button asks the running page for fresh figures (`hkwPushNow`); with the app closed it redraws the last saved figures.
+- Phase 2 (not done yet): customisation screen (theme, colours, radius, text size, layout, transparency, account choice/order, global hide-all).

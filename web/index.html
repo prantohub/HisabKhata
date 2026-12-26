@@ -30,7 +30,7 @@
 <meta name="application-name" content="Hisab Khata">
 <meta name="apple-mobile-web-app-title" content="Hisab Khata">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hisab Khata","alternateName":"হিসাব খাতা","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows, Web","url":"https://hisabbd.pages.dev/","image":"https://hisabbd.pages.dev/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"PrantoHub","email":"dailyhisabkhata@gmail.com"}}</script>
-<meta name="hk-build" content="2026-12-25.03">
+<meta name="hk-build" content="2026-12-26.01">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -2894,6 +2894,8 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     var p=(cur-prev)/Math.abs(prev)*100;small.classList.add(p>=0?'up':'dn');small.textContent=(p>=0?'▲ ':'▼ ')+Math.abs(p).toFixed(1)+'% vs yesterday';
   }
   function refreshD2(){
+    try{hkwOpenPending()}catch(e){}
+    if(!HKW.last)hkwSchedule();
     if(!D2){D2=d2Build();grid.insertBefore(D2.root,grid.firstChild);grid.classList.add('d2-on');DN.el.classList.remove('rv');DN.el.classList.add('rv-in','rv-done');D2.dnHost.appendChild(DN.el);if(!DM.since)DM.since=Date.now()}
     if(!DM.ready){clearTimeout(DM.skelT);DM.skelT=setTimeout(dmGo,380)}
     var K=D2.K,dayT=function(off){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+off);return d.getTime()};
@@ -3014,6 +3016,58 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     try{closeAll()}catch(e){}
     setSess();showBranches();bellCount();showDashboard();window.scrollTo(0,0);
   }
+  /* ===== Android home screen widgets =====
+     The figures are worked out here with the app's own calculations (position, isCalc) and handed to
+     the Android app (HKAndroid.widgetData), which keeps them in app-private storage and draws the widgets.
+     Only the admin's figures go to the widgets; employees get the Quick Actions widget only. */
+  var HKW={last:'',t:null};
+  function hkwOn(){return !!(window.HKAndroid&&HKAndroid.widgetData)}
+  function hkwSchedule(){if(!hkwOn())return;clearTimeout(HKW.t);HKW.t=setTimeout(hkwPush,2500)}
+  function hkwFlow(a,b){
+    var inn=0,out=0,ML=moneyLedgers();
+    function inR2(s){var d=dmy(s);return !isNaN(d)&&d>=a&&d<b}
+    ['si','sf'].forEach(function(k){txdata(k).forEach(function(t){if(inR2(t.h&&t.h.date))inn+=t.h.btype==='Cash'?netOf(t):Math.min(t.paid||0,netOf(t))})});
+    txdata('pu').forEach(function(t){if(inR2(t.h&&t.h.date))out+=t.h.btype==='Cash'?netOf(t):Math.min(t.paid||0,netOf(t))});
+    ['cr','dr'].forEach(function(k){vdocs(k).forEach(function(d){if(!inR2(d.date))return;d.lines.forEach(function(l){if(ML[lc(l.part||'')])return;if(k==='cr')inn+=l.amount||0;else out+=l.amount||0})})});
+    return {i:r2(inn),o:r2(out)};
+  }
+  function hkwData(){
+    var bn=document.documentElement.lang==='bn',cm=mdata('company').items.filter(function(a){return a.active!==false})[0]||{};
+    var D={v:1,ts:Date.now(),lang:bn?'bn':'en',biz:String(cm.name||'Hisab Khata'),br:String(CURBR||''),user:myGmail()||'',adm:curUser==='admin'};
+    if(!D.adm)return D;
+    var pos=position({allDate:true}),ML=moneyLedgers(),acc=[{n:'Cash in Hand',t:'cash',b:r2(pos.cash)}],bank=0,mob=0;
+    pos.bo.forEach(function(x){var m=ML[lc(x.n)]||{},isM=/mobile|bkash|nagad|rocket|upay|tap\b/i.test((m.bg||'')+' '+x.n);acc.push({n:x.n,t:isM?'mob':'bank',b:r2(x.b)});if(isM)mob+=x.b;else bank+=x.b});
+    D.acc=acc;D.cash=r2(pos.cash);D.bank=r2(bank);D.mob=r2(mob);D.total=r2(pos.cash+bank+mob);
+    var rec=0,pay=0,rn=0,pn=0;pos.po.forEach(function(x){if(x.b>0.004){rec+=x.b;rn++}else if(x.b<-0.004){pay-=x.b;pn++}});
+    D.rec=r2(rec);D.pay=r2(pay);D.recN=rn;D.payN=pn;
+    var day=function(off){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+off);return d.getTime()},now=new Date();
+    var wk=new Date();wk.setHours(0,0,0,0);wk.setDate(wk.getDate()-((wk.getDay()+1)%7));/* week starts on Saturday */
+    var m0=new Date(now.getFullYear(),now.getMonth(),1).getTime(),m1=new Date(now.getFullYear(),now.getMonth()+1,1).getTime();
+    D.flow={today:hkwFlow(day(0),day(1)),yday:hkwFlow(day(-1),day(0)),week:hkwFlow(wk.getTime(),day(1)),month:hkwFlow(m0,m1)};
+    var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];D.months=[];
+    for(var i=5;i>=0;i--){var a=new Date(now.getFullYear(),now.getMonth()-i,1),b=new Date(now.getFullYear(),now.getMonth()-i+1,1),r={l:MN[a.getMonth()]+' '+a.getFullYear(),i:0,e:0,p:0};
+      try{var s=isCalc({allDate:false,fromT:a.getTime(),toT:b.getTime()-1});r.i=r2(s.sales-s.sret-s.disc+s.ti);r.e=r2(s.cogs-s.cogsR+s.te);r.p=r2(s.np)}catch(e){}
+      D.months.push(r)}
+    return D;
+  }
+  function hkwPush(){
+    if(!hkwOn()||$('app').hidden||!curUser)return;
+    try{var D=hkwData(),s=JSON.stringify(Object.assign({},D,{ts:0}));if(s===HKW.last)return;HKW.last=s;HKAndroid.widgetData(JSON.stringify(D))}catch(e){}
+  }
+  function hkwClear(){HKW.last='';try{if(window.HKAndroid&&HKAndroid.widgetClear)HKAndroid.widgetClear()}catch(e){}}
+  /* a widget was tapped: the Android app keeps where to go until the page asks for it */
+  function hkwOpen(s){
+    var o;try{o=JSON.parse(s)}catch(e){return}
+    if(o.rep){var reg=RCFG[o.reg||'acc'];if(!reg){openScreen(['Reports','Accounts Register']);return}
+      var idx=-1;reg.reports.forEach(function(r,i){if(r[0]===o.rep)idx=i});var keep=reg.checked;if(idx>=0)reg.checked=idx;
+      try{openScreen(['Reports',reg.title])}finally{reg.checked=keep}return}
+    if(o.p&&o.p.length)openScreen(o.p);else showDashboard();
+  }
+  function hkwOpenPending(){if(!window.HKAndroid||!HKAndroid.takeOpen||$('app').hidden||!curUser)return;var s='';try{s=HKAndroid.takeOpen()}catch(e){}if(s)hkwOpen(s)}
+  window.hkwOpenPending=hkwOpenPending;
+  window.hkwPushNow=function(){HKW.last='';hkwPush()};
+  setInterval(function(){if(!document.hidden){hkwOpenPending();hkwPush()}},30000);
+  setTimeout(function(){hkwOpenPending();hkwPush()},3000);
   function dashLive(){if(!grid.hidden&&!$('app').hidden){try{refreshDash()}catch(e){}}}
   setInterval(function(){if(!document.hidden&&!grid.hidden&&!$('app').hidden){TXD={};dashLive()}},4000);
   window.addEventListener('storage',function(){TXD={};dashLive()});
@@ -10929,7 +10983,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-25.03';
+  var HK_BUILD='2026-12-26.01';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -11842,7 +11896,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     rawSet.call(this,k,v);
     if(track){try{actDiff(k,prev,v)}catch(e){}}
     if(this===window.localStorage&&typeof k==='string'&&k.indexOf('hisabkhata.')===0&&k!=='hisabkhata.syncTs'&&k!=='hisabkhata.dirty'&&k!=='hisabkhata.lang'){
-      rawSet.call(this,'hisabkhata.dirty','1');schedulePush();setTimeout(dashLive,0);
+      rawSet.call(this,'hisabkhata.dirty','1');schedulePush();setTimeout(dashLive,0);try{hkwSchedule()}catch(e){}
     }
   };
   window.addEventListener('pagehide',function(){if(SYNC.key&&lsGet('hisabkhata.dirty')==='1'){clearTimeout(SYNC.t);SYNC.busy=false;pushNow(true)}});
@@ -12832,7 +12886,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     gdAttach();try{pwApplyPending()}catch(e){}
     if(!branchOk(curUser,CURBR)){var bn=CURBR;CURBR=DEFBR;try{sessionStorage.removeItem('hk.branch')}catch(e){}showLogin();showErr('You do not have access to the “'+bn+'” branch. Choose a branch you are allowed to use.',lUser);return}
     idleLast=Date.now();idleSave();TXD={};loadTransfers();buildNav();setSess();bellCount();$('login').hidden=true;$('app').hidden=false;try{sessionStorage.setItem('hk.auto','1');sessionStorage.setItem('hk.user',curUser)}catch(e){}try{localStorage.setItem('hk.sess',JSON.stringify({u:curUser,k:SYNC.key||sessionStorage.getItem('hk.key')||'',b:CURBR,t:Date.now()}))}catch(e){}showDashboard();window.scrollTo(0,0);setTimeout(epAuto,4000);try{admEnter()}catch(e){}}
-  function showLogin(){try{admLeave()}catch(e){}try{dmReset()}catch(e){}fillSel($('lBranch'),branchList(),CURBR);SYNC.key=null;try{localStorage.removeItem('hk.sess')}catch(e){}try{sessionStorage.removeItem('hk.key');sessionStorage.removeItem('hk.path');sessionStorage.removeItem('hk.auto');sessionStorage.removeItem('hk.user')}catch(e){}syncSay('');$('app').hidden=true;$('login').hidden=false;$('lPass').value='';$('lUser').value='';$('errRow').hidden=true;try{$('auPass').value='';auTab('in')}catch(e){}window.scrollTo(0,0);$('lUser').focus()}
+  function showLogin(){try{admLeave()}catch(e){}try{hkwClear()}catch(e){}try{dmReset()}catch(e){}fillSel($('lBranch'),branchList(),CURBR);SYNC.key=null;try{localStorage.removeItem('hk.sess')}catch(e){}try{sessionStorage.removeItem('hk.key');sessionStorage.removeItem('hk.path');sessionStorage.removeItem('hk.auto');sessionStorage.removeItem('hk.user')}catch(e){}syncSay('');$('app').hidden=true;$('login').hidden=false;$('lPass').value='';$('lUser').value='';$('errRow').hidden=true;try{$('auPass').value='';auTab('in')}catch(e){}window.scrollTo(0,0);$('lUser').focus()}
   var errRow=$('errRow'),lErr=$('lErr'),lUser=$('lUser'),lPass=$('lPass');
   /* ----- Auto log out after 30 minutes with no activity (admin, users and employees) ----- */
   var IDLE_WARN=60*1000,idleLast=Date.now(),idleBox=null,idleWhy='';

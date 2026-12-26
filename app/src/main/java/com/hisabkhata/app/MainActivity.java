@@ -106,6 +106,27 @@ import java.util.Locale;
  * tokens, report/invoice pop-ups, printing and Save as PDF, downloads, file uploads, camera and location.
  */
 public class MainActivity extends AppCompatActivity {
+    /** the running screen, so a widget's refresh button can ask the page for fresh figures */
+    private static volatile java.lang.ref.WeakReference<MainActivity> live;
+    /** where a tapped widget wants to go; the page takes it with HKAndroid.takeOpen() */
+    private volatile String pendingOpen;
+
+    /** Widget refresh: if the app is running, have the page send its latest figures now. */
+    public static void pokeWidgets() {
+        MainActivity a = live == null ? null : live.get();
+        if (a == null || a.web == null) return;
+        a.runOnUiThread(() -> { if (a.web != null && a.pageTrusted) a.web.evaluateJavascript("window.hkwPushNow&&hkwPushNow()", null); });
+    }
+
+    private void takeWidgetIntent(Intent i) {
+        if (i == null) return;
+        String o = i.getStringExtra(com.hisabkhata.app.widgets.WidgetBase.EXTRA_OPEN);
+        if (o == null) return;
+        i.removeExtra(com.hisabkhata.app.widgets.WidgetBase.EXTRA_OPEN);
+        pendingOpen = o;
+        if (web != null && pageTrusted) web.evaluateJavascript("window.hkwOpenPending&&hkwOpenPending()", null);
+    }
+
     private ActivityResultLauncher<String> notifLauncher;
     private SwipeRefreshLayout swipe;
     private View splash;
@@ -217,6 +238,8 @@ public class MainActivity extends AppCompatActivity {
         NoticeWorker.schedule(this);
         askNotificationPermission();
         if (getIntent() != null && getIntent().getBooleanExtra(UpdateWorker.EXTRA_UPDATE, false)) updater.check(true);
+        live = new java.lang.ref.WeakReference<>(this);
+        takeWidgetIntent(getIntent());
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { goBack(); }
@@ -233,6 +256,7 @@ public class MainActivity extends AppCompatActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         if (intent != null && intent.getBooleanExtra(UpdateWorker.EXTRA_UPDATE, false) && updater != null) updater.check(true);
+        takeWidgetIntent(intent);
     }
 
     /** Android 13+: ask once so update notifications can be shown. */
@@ -373,6 +397,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (live != null && live.get() == this) live = null;
         if (updater != null) updater.onDestroy();
         for (WebView w : popupWebs) w.destroy();
         if (web != null) web.destroy();
@@ -866,6 +891,29 @@ public class MainActivity extends AppCompatActivity {
                     .putString("uid", uid == null ? "" : uid)
                     .putString("key", apiKey == null ? "" : apiKey)
                     .apply();
+        }
+
+        /** Figures for the home screen widgets, worked out by the page. */
+        @JavascriptInterface
+        public void widgetData(String json) {
+            if (!pageTrusted || json == null || json.length() > 300_000) return;
+            com.hisabkhata.app.widgets.WidgetBase.store(MainActivity.this, json);
+        }
+
+        /** Logout: the widgets forget the figures and hide amounts again. */
+        @JavascriptInterface
+        public void widgetClear() {
+            if (!pageTrusted) return;
+            com.hisabkhata.app.widgets.WidgetBase.clearAll(MainActivity.this);
+        }
+
+        /** The page asks where a tapped widget wanted to go (empty when nothing is waiting). */
+        @JavascriptInterface
+        public String takeOpen() {
+            if (!pageTrusted) return "";
+            String s = pendingOpen;
+            pendingOpen = null;
+            return s == null ? "" : s;
         }
 
         @JavascriptInterface
