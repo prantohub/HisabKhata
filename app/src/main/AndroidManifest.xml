@@ -51,6 +51,24 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.HisabKhata.Scanner" />
 
+        <activity
+            android:name=".widgets.WidgetConfigActivity"
+            android:exported="true"
+            android:label="@string/w_n_settings"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.HisabKhata.Widgets">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".widgets.WidgetListActivity"
+            android:exported="false"
+            android:label="@string/w_n_list"
+            android:theme="@style/Theme.HisabKhata.Widgets" />
+
         <!-- home screen widgets (figures come from the app; see widgets/WidgetBase.java) -->
         <receiver
             android:name=".widgets.BalanceWidget"

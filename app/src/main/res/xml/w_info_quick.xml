@@ -9,6 +9,8 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:updatePeriodMillis="0"
+    android:configure="com.hisabkhata.app.widgets.WidgetConfigActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional"
     android:initialLayout="@layout/w_root"
     android:previewImage="@mipmap/ic_launcher"
     android:description="@string/w_d_quick" />

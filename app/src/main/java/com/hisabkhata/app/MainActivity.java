@@ -907,6 +907,13 @@ public class MainActivity extends AppCompatActivity {
             com.hisabkhata.app.widgets.WidgetBase.clearAll(MainActivity.this);
         }
 
+        /** Settings → Home Screen Widgets */
+        @JavascriptInterface
+        public void openWidgets() {
+            if (!pageTrusted) return;
+            runOnUiThread(() -> startActivity(new Intent(MainActivity.this, com.hisabkhata.app.widgets.WidgetListActivity.class)));
+        }
+
         /** The page asks where a tapped widget wanted to go (empty when nothing is waiting). */
         @JavascriptInterface
         public String takeOpen() {

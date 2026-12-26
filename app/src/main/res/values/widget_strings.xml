@@ -12,4 +12,6 @@
     <string name="w_n_quick">Quick Actions</string>
     <string name="w_n_month">Monthly Report</string>
     <string name="w_n_cb">Cash &amp; Bank</string>
+    <string name="w_n_settings">Customize widget</string>
+    <string name="w_n_list">Home Screen Widgets</string>
 </resources>

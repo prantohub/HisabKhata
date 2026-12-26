@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.HisabKhata.Widgets" parent="Theme.HisabKhata">
+        <item name="android:windowBackground">@color/w_bg</item>
+    </style>
+</resources>

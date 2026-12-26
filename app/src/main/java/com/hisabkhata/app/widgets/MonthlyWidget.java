@@ -2,8 +2,6 @@ package com.hisabkhata.app.widgets;
 
 import android.content.Context;
 
-import com.hisabkhata.app.R;
-
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -14,6 +12,8 @@ import java.util.Locale;
 public class MonthlyWidget extends WidgetBase {
     @Override String titleKey() { return "t_month"; }
     @Override String openTarget() { return json("acc", "Income Statement"); }
+    @Override String[][] items() { return new String[][]{{"income", "income"}, {"expense", "expense"}, {"profit", "profit"}, {"compare", "i_compare"}, {"chart", "i_chart"}}; }
+    @Override String[] filter() { return new String[]{"mback", "m0", "m1", "m2", "m3", "m4", "m5"}; }
 
     /** 0 = this month, 1 = last month ... 5 */
     private static int back(Context c, int id) { return Math.floorMod(WidgetStore.getInt(c, id, "mback", 0), 6); }
@@ -33,10 +33,10 @@ public class MonthlyWidget extends WidgetBase {
         int n = m.length(), sel = Math.max(0, n - 1 - back(w.c, w.id));
         JSONObject cur = m.optJSONObject(sel), prev = sel > 0 ? m.optJSONObject(sel - 1) : null;
         double inc = cur.optDouble("i", 0), exp = cur.optDouble("e", 0), p = cur.optDouble("p", 0);
-        int g = w.color(R.color.w_green), r = w.color(R.color.w_red);
+        Col g = W.GREEN, r = W.RED, pc = p >= 0 ? g : r;
         String pl = w.t(p >= 0 ? "profit" : "loss");
-        String cmp = null; int cmpColor = 0;
-        if (prev != null && w.shown) {
+        String cmp = null; Col cmpColor = null;
+        if (prev != null && w.shown && w.on("compare")) {
             double pp = prev.optDouble("p", 0);
             if (Math.abs(pp) > 0.5) {
                 double pct = (p - pp) / Math.abs(pp) * 100;
@@ -44,23 +44,24 @@ public class MonthlyWidget extends WidgetBase {
                 cmpColor = pct >= 0 ? g : r;
             }
         }
-        if (w.rows == 1) { w.hero(pl, Math.abs(p), null, 0); return; }
+        if (w.rows == 1) { w.hero(pl, Math.abs(p), null, null); return; }
         if (w.cols == 2) {
-            w.row(w.t("income"), inc, g, g);
-            w.row(w.t("expense"), exp, r, r);
-            w.row(pl, Math.abs(p), 0, p >= 0 ? g : r);
+            if (w.on("income")) w.row(w.t("income"), inc, g, g);
+            if (w.on("expense")) w.row(w.t("expense"), exp, r, r);
+            if (w.on("profit")) w.row(pl, Math.abs(p), null, pc);
             return;
         }
-        if (w.rows >= 3) w.hero(pl, Math.abs(p), cmp, cmpColor);
+        boolean big = w.rows >= 3;
+        if (big && w.on("profit")) w.hero(pl, Math.abs(p), cmp, cmpColor);
         List<W.Tile> l = w.list();
-        l.add(new W.Tile(w.t("income"), inc, g, null, 0, null));
-        l.add(new W.Tile(w.t("expense"), exp, r, null, 0, null));
-        if (w.rows < 3) l.add(new W.Tile(pl, Math.abs(p), p >= 0 ? g : r, cmp, cmpColor, null));
+        if (w.on("income")) l.add(new W.Tile(w.t("income"), inc, g, null, null, null));
+        if (w.on("expense")) l.add(new W.Tile(w.t("expense"), exp, r, null, null, null));
+        if (!big && w.on("profit")) l.add(new W.Tile(pl, Math.abs(p), pc, cmp, cmpColor, null));
         w.tiles(l);
-        if (w.rows >= 3) {
+        if (big && w.on("chart")) {
             String[] lab = new String[n]; double[] a = new double[n], e = new double[n];
             for (int i = 0; i < n; i++) { JSONObject o = m.optJSONObject(i); lab[i] = o.optString("l"); a[i] = o.optDouble("i", 0); e[i] = o.optDouble("e", 0); }
-            w.chart(WidgetChart.months(lab, a, e, sel, w.shown, night(w.c), g, r));
+            w.chart(WidgetChart.months(lab, a, e, sel, w.shown, w.dark, w.color(g), w.color(r)));
         }
     }
 }

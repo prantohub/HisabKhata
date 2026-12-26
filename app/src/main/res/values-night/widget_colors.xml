@@ -14,4 +14,8 @@
     <color name="w_blue">#6EA2FF</color>
     <color name="w_purple">#B18CFF</color>
     <color name="w_orange">#FFA65C</color>
+    <color name="w_acc_red">#FF6B81</color>
+    <color name="w_acc_blue">#6EA2FF</color>
+    <color name="w_acc_green">#3DD68C</color>
+    <color name="w_acc_purple">#B18CFF</color>
 </resources>
