@@ -280,6 +280,10 @@ public abstract class WidgetBase extends AppWidgetProvider {
         W(Context c, int id, int cols, int rows, Class<?> cls, WidgetConfig cfg) {
             this.c = c; this.id = id; this.cols = cols; this.rows = rows; this.cls = cls; this.cfg = cfg;
             root = new RemoteViews(c.getPackageName(), R.layout.w_root);
+            // the launcher re-applies a new update onto the widget already on screen when the layout is the same,
+            // so the old content must be cleared first, or every refresh adds another copy
+            root.removeAllViews(R.id.body);
+            root.setViewVisibility(R.id.head, View.VISIBLE);
             boolean sys = "system".equals(cfg.theme);
             dark = "dark".equals(cfg.theme) || (sys && night(c));
             // Android 12+: colours given as resources follow the phone's light/dark switch by themselves

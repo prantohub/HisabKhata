@@ -31,6 +31,7 @@ final class WidgetText {
         p("rec", "Receivable", "পাওনা");
         p("pay", "Payable", "দেনা");
         p("netdue", "Net", "নিট");
+        p("party", "%d party", "%d জন");
         p("parties", "%d parties", "%d জন");
         p("profit", "Net Profit", "নিট লাভ");
         p("loss", "Net Loss", "নিট ক্ষতি");

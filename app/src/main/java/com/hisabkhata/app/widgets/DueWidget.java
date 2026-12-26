@@ -23,8 +23,8 @@ public class DueWidget extends WidgetBase {
         if (w.rows >= 3 && w.on("net")) w.hero(w.t("netdue") + " (" + w.t("rec") + " − " + w.t("pay") + ")", rec - pay, null, null);
         List<W.Tile> l = w.list();
         String tgt = openTarget();
-        if (w.on("rec")) l.add(new W.Tile(w.t("rec"), rec, g, cnt ? String.format(w.t("parties"), rn) : null, null, tgt));
-        if (w.on("pay")) l.add(new W.Tile(w.t("pay"), pay, r, cnt ? String.format(w.t("parties"), pn) : null, null, tgt));
+        if (w.on("rec")) l.add(new W.Tile(w.t("rec"), rec, g, cnt ? String.format(w.t(rn == 1 ? "party" : "parties"), rn) : null, null, tgt));
+        if (w.on("pay")) l.add(new W.Tile(w.t("pay"), pay, r, cnt ? String.format(w.t(pn == 1 ? "party" : "parties"), pn) : null, null, tgt));
         w.tiles(l);
     }
 }
