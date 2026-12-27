@@ -30,7 +30,7 @@
 <meta name="application-name" content="Hisab Khata">
 <meta name="apple-mobile-web-app-title" content="Hisab Khata">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hisab Khata","alternateName":"হিসাব খাতা","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows, Web","url":"https://hisabbd.pages.dev/","image":"https://hisabbd.pages.dev/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"PrantoHub","email":"dailyhisabkhata@gmail.com"}}</script>
-<meta name="hk-build" content="2026-12-27.03">
+<meta name="hk-build" content="2026-12-27.04">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1790,6 +1790,9 @@ body:has(.lk-pre:not(.lk-go)) .lsw{visibility:hidden}
 .lk-out{position:fixed!important;inset:0;z-index:9400;overflow:hidden!important;pointer-events:none;min-height:0!important}
 .lk-seal{position:fixed;z-index:3;width:190px;height:190px;margin:-95px 0 0 -95px;color:#c4132f}
 .lk-seal svg{width:100%;height:100%;display:block}
+/* a still copy: the page's own entrance effects must not run again in it */
+.lk-out *,.lk-out *::before,.lk-out *::after{animation:none!important;transition:none!important}
+.lk-seal,.lk-out>.login-wrap{will-change:transform,opacity;backface-visibility:hidden}
 @media (min-width:901px){
   #login .login-wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"hero card" "hero foot" "seo seo" "foot2 foot2";gap:0;padding-top:clamp(18px,4vh,44px)}
   .lk-bk{grid-row:1/3;grid-column:1/3}
@@ -10971,7 +10974,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-27.03';
+  var HK_BUILD='2026-12-27.04';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -13163,16 +13166,27 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
       if(lg.hidden||!LX.at||performance.now()-LX.at<900||calm()||document.visibilityState==='hidden')return;
       var r=memo.getBoundingClientRect(),x=r.left+r.width/2,top=Math.max(r.top,0),y=Math.min(window.innerHeight-120,Math.max(130,(top+Math.min(r.bottom,window.innerHeight))/2)),wr=lw.getBoundingClientRect();
       var o=lg.cloneNode(false),c=lw.cloneNode(true),sl=el('div','lk-seal');o.className='lk-out';o.setAttribute('aria-hidden','true');
-      Array.prototype.forEach.call(c.querySelectorAll('input[type=password]'),function(i){i.value=''});Array.prototype.forEach.call(c.querySelectorAll('script'),function(e){e.remove()});
+      Array.prototype.forEach.call(c.querySelectorAll('input[type=password]'),function(i){i.value=''});Array.prototype.forEach.call(c.querySelectorAll('script,.lk-cover,.seo-info'),function(e){e.remove()});
       c.style.cssText='position:absolute;margin:0;left:'+wr.left+'px;top:'+wr.top+'px;width:'+wr.width+'px;transform-origin:'+(x-wr.left)+'px '+(y-wr.top)+'px';
       sl.style.left=x+'px';sl.style.top=y+'px';
-      sl.innerHTML='<svg viewBox="0 0 190 190" fill="none" stroke="currentColor"><circle cx="95" cy="95" r="88" stroke-width="6"/><circle cx="95" cy="95" r="62" stroke-width="2.5"/><path id="lkArc" d="M95 95m-73 0a73 73 0 1 1 146 0a73 73 0 1 1-146 0" stroke="none"/><g fill="currentColor" stroke="none" font-family="Manrope,Arial,sans-serif" font-weight="800"><text font-size="16" letter-spacing="2.2"><textPath href="#lkArc">HISAB KHATA ★ HISAB KHATA ★ HISAB KHATA ★</textPath></text><rect x="26" y="70" width="138" height="50" fill="#fff"/><text x="95" y="107" font-size="33" text-anchor="middle" font-family="Hind Siliguri,Noto Sans Bengali,sans-serif" font-weight="700">স্বাগতম</text></g><rect x="26" y="70" width="138" height="50" stroke-width="4"/></svg>';
-      o.appendChild(c);o.appendChild(sl);document.body.appendChild(o);
-      sl.animate([{opacity:0,transform:'rotate(-22deg) scale(2.7)'},{opacity:.95,transform:'rotate(-14deg) scale(.94)',offset:.8},{opacity:.92,transform:'rotate(-14deg) scale(1)'}],{duration:210,easing:'cubic-bezier(.6,0,.9,.5)',fill:'both'});
-      c.animate([{transform:'none'},{transform:'translate(2px,4px) rotate(.25deg)'},{transform:'translate(-1px,-1px)'},{transform:'none'}],{duration:150,delay:170});
-      var G=580,z={duration:400,delay:G,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'};
-      c.animate([{transform:'none'},{transform:'scale(2.1)'}],z);sl.animate([{transform:'rotate(-14deg) scale(1)'},{transform:'rotate(-14deg) scale(2.1)'}],z);o.animate([{opacity:1},{opacity:1,offset:.25},{opacity:0}],z);
-      setTimeout(function(){o.remove()},G+430);
+      sl.innerHTML='<svg viewBox="0 0 190 190" fill="none" stroke="currentColor"><circle cx="95" cy="95" r="88" stroke-width="6" fill="#fff"/><circle cx="95" cy="95" r="62" stroke-width="2.5"/><path id="lkArc" d="M95 95m-73 0a73 73 0 1 1 146 0a73 73 0 1 1-146 0" stroke="none"/><g fill="currentColor" stroke="none" font-family="Manrope,Arial,sans-serif" font-weight="800"><text font-size="16" textLength="450"><textPath href="#lkArc" textLength="450">HISAB KHATA ★ HISAB KHATA ★ HISAB KHATA ★</textPath></text><rect x="26" y="70" width="138" height="50" fill="#fff"/><text x="95" y="107" font-size="33" text-anchor="middle" font-family="Hind Siliguri,Noto Sans Bengali,sans-serif" font-weight="700">স্বাগতম</text></g><rect x="26" y="70" width="138" height="50" stroke-width="4"/></svg>';
+      sl.style.opacity='0';o.appendChild(c);o.appendChild(sl);document.body.appendChild(o);
+      /* The copy stands still while the books are drawn behind it. The seal falls only when the phone is
+         free again, so opening the dashboard cannot make it stutter. */
+      var gone=false,end=function(){if(!gone){gone=true;o.remove()}},started=false;
+      var play=function(){
+        if(started||gone)return;started=true;
+        requestAnimationFrame(function(){requestAnimationFrame(function(){
+          var tilt='rotate(-14deg) ';
+          var a=sl.animate([{opacity:0,transform:tilt+'scale(1.7)',easing:'cubic-bezier(.5,0,.8,.6)'},{opacity:1,transform:tilt+'scale(.96)',offset:.7,easing:'ease-out'},{opacity:1,transform:tilt+'scale(1)'}],{duration:260,fill:'both'});
+          a.onfinish=function(){setTimeout(function(){
+            var z={duration:360,easing:'cubic-bezier(.4,0,.7,.6)',fill:'both'};
+            c.animate([{transform:'none'},{transform:'scale(1.35)'}],z);sl.animate([{transform:tilt+'scale(1)'},{transform:tilt+'scale(1.35)'}],z);
+            o.animate([{opacity:1},{opacity:0}],z).onfinish=end},320)};
+        })});
+      };
+      setTimeout(function(){window.requestIdleCallback?requestIdleCallback(play,{timeout:500}):setTimeout(play,120)},0);
+      setTimeout(end,3500);
     };
     function show(){
       if(lg.hidden)return;LX.at=performance.now();
