@@ -166,7 +166,7 @@ def page(p):
 <h2>আরও দেখুন</h2>
 <div class="more"><a href="./">Hisab Khata হোম</a>{more}</div>
 </main>
-<footer><div class="w">© Hisab Khata · PrantoHub · <a href="./">hisabbd.pages.dev</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a><br>Developed By Pranto Rahman · Hotline: +880 1568-393380 · dailyhisabkhata@gmail.com</div></footer>
+<footer><div class="w">© Hisab Khata · PrantoHub · <a href="./">hisabbd.pages.dev</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a><br>Developed By PrantoHub · Hotline: +880 1568-393380 · dailyhisabkhata@gmail.com</div></footer>
 </body>
 </html>
 '''
