@@ -30,7 +30,7 @@
 <meta name="application-name" content="Hisab Khata">
 <meta name="apple-mobile-web-app-title" content="Hisab Khata">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hisab Khata","alternateName":"হিসাব খাতা","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows, Web","url":"https://hisabbd.pages.dev/","image":"https://hisabbd.pages.dev/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"PrantoHub","email":"dailyhisabkhata@gmail.com"}}</script>
-<meta name="hk-build" content="2026-12-27.02">
+<meta name="hk-build" content="2026-12-27.03">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1200,11 +1200,12 @@ html.nav-lock,html.nav-lock body{overflow:hidden!important;overscroll-behavior:n
 .d2-dn>.panel>h2{display:none}
 .d2-dn .dn-body{flex-direction:row-reverse;justify-content:center;gap:22px;background:none;padding:6px 0 0}
 .d2-dn .dn-leg{flex-direction:column;align-items:flex-start;gap:12px;font-size:14.5px;color:var(--ink)}
-.d2-dn .dn-leg span{display:flex;align-items:center;gap:8px}
+.d2-dn .dn-leg span{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .d2-dn .dn-leg i{width:14px;height:14px;border-radius:50%}
 .d2-dn .dn-wrap{width:min(56%,200px)}
-.d2-dn .dn-note{position:absolute;bottom:-4px;left:0;right:0}
 .d2-dn .dn-body{position:relative}
+.d2-dn .dn-note{position:static;margin-top:10px;line-height:1.4;padding:0 6px}
+.d2-dn .dn-note:empty{display:none}
 /* recent */
 .d2-ri{display:flex;align-items:center;gap:12px;border-radius:14px;padding:13px 14px;margin-bottom:10px;font-size:15.5px;font-weight:600;transition:transform .3s var(--ease-out,ease)}
 .d2-ri:last-child{margin-bottom:0}
@@ -2675,7 +2676,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     var t1=se('text',{x:100,y:93,class:'dn-c1'});t1.textContent='TOTAL';var t2=se('text',{x:100,y:114,class:'dn-c2'});t2.textContent='৳ 0.00';
     svg.appendChild(t1);svg.appendChild(t2);wrap.appendChild(svg);wrap.appendChild(tip);
     var note=el('div','dn-note','');
-    body.appendChild(leg);body.appendChild(wrap);body.appendChild(note);card.appendChild(body);
+    body.appendChild(leg);body.appendChild(wrap);card.appendChild(body);card.appendChild(note);
     function money(n){return '৳ '+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
     function show(k,ev){
       cats.forEach(function(x){x.seg.classList.toggle('on',x===k);x.chip.classList.toggle('on',x===k)});
@@ -10970,7 +10971,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-27.02';
+  var HK_BUILD='2026-12-27.03';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
