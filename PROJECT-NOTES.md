@@ -49,8 +49,7 @@ An accounting / ERP web app for shops and companies: sales, purchase, returns, s
   - "Continue with Google" button.
   - QR login (browsers).
   - Download buttons for Android and Windows (browsers).
-  - Swinging diagonal panel between Sign in and Register (2026-12-25): styles `.lx-*`, function `lxGo(tab)`, which plays the motion and calls `auTab(tab)` while the panel covers the form. Side by side from 901px wide, a slanted band on top of the card below that. Skipped with reduced motion.
-  - Shopkeeper scene (2026-12-25): he walks in, puts a red ledger down, it grows and opens, and the login form comes out of it while he jumps to his place. Original 3D character, frames in `web/icons/lx-man.webp`, rendered by `tools/lx-man/man.c` and packed by `tools/lx-man/sheet.py`. Plays each time the login page opens (not on the way back from Google), any touch or key skips it. Without the image the page works as before.
+  - Login scene (2026-12-27): a closed red ledger (halkhata) opens and the form is printed on its page as a cash memo; Sign in / Register tears the memo off and prints a new one; `LX.leave()` (from `showApp`) stamps a seal and zooms in. Styles `.lk-*`, object `LX`. Plays each time the login page opens, skipped by a touch or key, with reduced motion, and on the way back from Google. An inline script right after the cover adds `.lk-pre` before the first paint.
 - **Password sign-in:**
   - It works on a device that already opened the books once with Google.
   - The admin password is `hisabkhata.auth`. A staff password is the `hash` field of their user record.
