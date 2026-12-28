@@ -30,7 +30,7 @@
 <meta name="application-name" content="Hisab Khata">
 <meta name="apple-mobile-web-app-title" content="Hisab Khata">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hisab Khata","alternateName":"হিসাব খাতা","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows, Web","url":"https://hisabbd.pages.dev/","image":"https://hisabbd.pages.dev/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"PrantoHub","email":"dailyhisabkhata@gmail.com"}}</script>
-<meta name="hk-build" content="2026-12-27.04">
+<meta name="hk-build" content="2026-12-28.01">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -910,6 +910,17 @@ td{border-color:#f1e7da}
 .cal-day:hover,.sug-item.on,.sug-item:hover{background:#fff0ea}
 .cal-day.today{border-color:var(--gold)}.cal-day.sel{background:var(--kr);color:#fff}
 .cal-wd,.sug-s,.sug-empty{color:var(--muted)}
+/* voucher toolbars: Add is the main button, print / preview / cheque buttons live in one menu */
+.st-tools.vt>.sbtn:first-child{background:#fff;border-color:var(--line);color:var(--ink)}
+.st-tools.vt>.sbtn.vt-add,.cfm-b .sbtn.cfm-del{background:var(--kr);border-color:var(--kr);color:#fff}
+.vt-m{position:relative;display:inline-flex}
+.vt-m>.sbtn{display:inline-flex;align-items:center;gap:7px}
+.vt-m>.sbtn svg{width:12px;height:12px;transition:transform .2s}
+.vt-m>.sbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.vt-l{position:absolute;top:calc(100% + 6px);left:0;z-index:60;min-width:190px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(61,6,16,.22)}
+.vt-l[hidden]{display:none}
+.st-tools .vt-l button{display:block;width:100%;min-height:44px;padding:8px 14px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.st-tools .vt-l button:hover,.st-tools .vt-l button:focus-visible{background:#fff1e6}
 .cfm{border:0;border-top:6px solid var(--kr);border-radius:18px}.cfm h3{color:var(--kr-d)}
 
 /* ---------- HR ---------- */
@@ -2393,6 +2404,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
       pend=btn;
       $('cfmT').textContent=kind==='del'?'Delete data?':'Edit data?';
       $('cfmM').textContent=kind==='del'?'Do you want to delete this data? This cannot be undone.':'Do you want to edit this data?';
+      $('cfmY').classList.toggle('cfm-del',kind==='del');
       ov.hidden=false;$('cfmN').focus();
     }
     $('cfmY').onclick=function(){var b=pend;close();if(!b||!document.body.contains(b))return;cfmAt=Date.now();cfmBypass=true;try{b.click()}finally{cfmBypass=false}};
@@ -4439,12 +4451,13 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     var J={els:{},flat:[],cur:null,sel:-1,rec:-1};
     buildRows(cfg,J.els,'jv_',J.flat);
     var E=J.els;
-    var tb=el('div','st-tools'),navg=null;
+    var tb=el('div','st-tools vt'),navg=null,pm=cfg.tools.filter(vtPrint),pmOn=false;
     cfg.tools.forEach(function(t){
-      if(t==='|'){navg=null;gBody.appendChild(tb);tb=el('div','st-tools');return}
+      if(t==='|'){navg=null;gBody.appendChild(tb);tb=el('div','st-tools vt');return}
+      if(vtPrint(t)){if(!pmOn){pmOn=true;tb.appendChild(vtMenu(pm,act))}return}
       var b;
       if(t==='<'||t==='||'||t==='>'){b=navBtn(t);b.setAttribute('aria-label',t==='<'?'Previous':(t==='>'?'Next':'Latest'));b.title=b.getAttribute('aria-label');b.onclick=function(){step(t==='<'?'prev':(t==='>'?'next':'last'))}}
-      else{b=el('button','sbtn',t);b.onclick=function(){act(t)}}
+      else{b=el('button','sbtn'+(t==='Add'?' vt-add':''),t);b.onclick=function(){act(t)}}
       b.type='button';
       if(b.className.indexOf('navc')===0){if(!navg){navg=el('span','navg');tb.appendChild(navg)}navg.appendChild(b)}else tb.appendChild(b);
     });
@@ -4606,13 +4619,14 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     var cfg=VCFG[key];TS=null;G=null;gLegend.textContent=cfg.title;gBody.textContent='';
     V={cfg:cfg,els:{},flat:[],cur:null,sel:-1,rec:-1,inv:''};
     buildRows(cfg,V.els,'v_',V.flat);fillLists();
-    var tb=el('div','st-tools'),tb2=null;
-    var navg=null;
+    var tb=el('div','st-tools vt'),tb2=null;
+    var navg=null,pm=cfg.tools.filter(vtPrint),pmOn=false;
     navFix(cfg.tools).forEach(function(t){
-      if(t==='|'){navg=null;gBody.appendChild(tb);tb=el('div','st-tools');return}
+      if(t==='|'){navg=null;gBody.appendChild(tb);tb=el('div','st-tools vt');return}
+      if(vtPrint(t)){if(!pmOn){pmOn=true;tb.appendChild(vtMenu(pm,vAct))}return}
       var b;
       if(t==='<'||t==='||'||t==='>'){b=navBtn(t);b.setAttribute('aria-label',t==='<'?'Previous':(t==='>'?'Next':'Latest'));b.title=t==='<'?'Previous':(t==='>'?'Next':'Latest');b.onclick=function(){vStep(t==='<'?'prev':(t==='>'?'next':'last'))}}
-      else{b=el('button','sbtn',t);b.onclick=function(){vAct(t)}}
+      else{b=el('button','sbtn'+(t==='Add'?' vt-add':''),t);b.onclick=function(){vAct(t)}}
       b.type='button';
       if(b.className.indexOf('navc')===0){if(!navg){navg=el('span','navg');tb.appendChild(navg)}navg.appendChild(b)}else tb.appendChild(b);
     });
@@ -7559,6 +7573,24 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
   }
 
   function navFix(t){return t.slice()}
+  /* one "Print" button that opens a list of the given toolbar buttons (used by the voucher screens) */
+  function vtPrint(t){return /(Preview|Print|cheque)$/i.test(t)}
+  function vtMenu(items,run){
+    var w=el('div','vt-m'),b=el('button','sbtn'),l=el('div','vt-l');b.type='button';b.setAttribute('aria-expanded','false');
+    b.appendChild(el('span',null,'Print'));b.insertAdjacentHTML('beforeend','<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    l.hidden=true;
+    function out(e){if(!w.contains(e.target))shut()}
+    function shut(){l.hidden=true;b.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',out,true)}
+    b.onclick=function(){
+      if(!l.hidden){shut();return}
+      l.style.left='0px';l.hidden=false;b.setAttribute('aria-expanded','true');
+      var r=l.getBoundingClientRect(),over=r.right-(document.documentElement.clientWidth-12);if(over>0)l.style.left=-Math.ceil(over)+'px';
+      document.addEventListener('pointerdown',out,true);
+    };
+    w.addEventListener('keydown',function(e){if(e.key==='Escape'&&!l.hidden){e.stopPropagation();shut();b.focus()}});
+    items.forEach(function(t){var i=el('button',null,t);i.type='button';i.onclick=function(){shut();run(t)};l.appendChild(i)});
+    w.appendChild(b);w.appendChild(l);return w;
+  }
   function navBtn(t){
     var b=document.createElement('button');b.className='navc'+(t==='||'?' pz':'');
     b.innerHTML=t==='||'?'<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><rect x="7.2" y="5.5" width="3.4" height="13" rx="1.7" fill="#f1f1f1"/><rect x="13.4" y="5.5" width="3.4" height="13" rx="1.7" fill="#f1f1f1"/></svg>'
@@ -10974,7 +11006,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-27.04';
+  var HK_BUILD='2026-12-28.01';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
