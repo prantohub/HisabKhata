@@ -30,7 +30,7 @@
 <meta name="application-name" content="Hisab Khata">
 <meta name="apple-mobile-web-app-title" content="Hisab Khata">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hisab Khata","alternateName":"হিসাব খাতা","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows, Web","url":"https://hisabbd.pages.dev/","image":"https://hisabbd.pages.dev/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"PrantoHub","email":"dailyhisabkhata@gmail.com"}}</script>
-<meta name="hk-build" content="2026-12-28.01">
+<meta name="hk-build" content="2026-12-28.02">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -921,6 +921,21 @@ td{border-color:#f1e7da}
 .vt-l[hidden]{display:none}
 .st-tools .vt-l button{display:block;width:100%;min-height:44px;padding:8px 14px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-weight:600;text-align:left;cursor:pointer}
 .st-tools .vt-l button:hover,.st-tools .vt-l button:focus-visible{background:#fff1e6}
+/* report list on a phone: name, tick, Preview and Print fit the screen with no sideways scroll (Report SL repeats SL, so it is folded away) */
+@media (max-width:700px){
+  .st-grid.rp-list{max-height:62vh}
+  .rp-list table{table-layout:fixed;width:100%;min-width:0}
+  .rp-list th,.rp-list td{padding:7px 5px!important;overflow-wrap:anywhere}
+  .rp-list th:nth-child(1){width:32px!important}.rp-list th:nth-child(3){width:32px!important}
+  .rp-list th:nth-child(4){width:0!important}.rp-list th:nth-child(5){width:70px!important}.rp-list th:nth-child(6){width:54px!important}
+  .rp-list th:nth-child(4),.rp-list td:nth-child(4){padding:0!important;border-left:0!important;border-right:0!important;font-size:0!important;overflow:hidden}
+  .rp-list .mini{min-height:38px;padding:3px 7px;font-size:12px;white-space:nowrap}
+}
+/* reports that are not built yet */
+.rp-soonh td{background:var(--paper2);color:var(--muted);font-weight:700;padding-top:14px!important}
+.rp-soon td{color:#8b8078;background:#faf8f5}
+.rp-soon td>span:first-child{margin-right:10px}
+.rp-soonb{display:inline-block;margin:2px 0;padding:1px 10px;border:1px dashed #c9bcae;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;color:#7a6f67}
 .cfm{border:0;border-top:6px solid var(--kr);border-radius:18px}.cfm h3{color:var(--kr-d)}
 
 /* ---------- HR ---------- */
@@ -6185,11 +6200,13 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     sortBy(L,function(p){return lc(p.group)+'|'+lc(p.model)});
     return {heads:['Group','Model No/Caption','Unit','Last Purchase Price','Last Sales Price','Stock'],rows:L.map(function(p){return [p.group||'',p.model,p.unit||'',f2(lp[lc(p.model)]||0),f2(ls[lc(p.model)]||0),f2(stockOf(p.model,''))]})};
   }
-  function repAmend(){return function(){return {msg:'Product Wise Stock Amendment needs a stock amendment screen, which is not set up yet.'}}}
+  /* a report that is listed but not built yet: shown greyed at the end of its register as "Coming Soon" */
+  function soonRep(msg){var f=function(){return {msg:msg}};f.soon=true;return f}
+  function repAmend(){return soonRep('Product Wise Stock Amendment needs a stock amendment screen, which is not set up yet.')}
   /* ----- more Accounts Register reports ----- */
   var NOOPEN=false;
   function noTreat(fn){return function(c){NOOPEN=true;try{return fn(c)}finally{NOOPEN=false}}}
-  function notSet(what){return function(){return {msg:what+' is not set up yet (there is no data for it in this app).'}}}
+  function notSet(what){return soonRep(what+' is not set up yet.')}
   var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function monOf(ds){var d=new Date(dkey(ds));return isNaN(d.getTime())||!dkey(ds)?'':MON[d.getMonth()]+' '+d.getFullYear()}
   function monSort(ds){var d=new Date(dkey(ds));return d.getFullYear()*100+d.getMonth()}
@@ -6568,7 +6585,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
       ['Cash Book',9,repCashBook],
       ['Accounts Layer Wise Summary',11,repLayer],
       ['Due List Without Treatment',12,dueX('bills')],
-      ['Bank Interest Calculator',13,function(){return {msg:'Bank Interest Calculator needs bank interest rates, which are not set up yet.'}}],
+      ['Bank Interest Calculator',13,soonRep('Bank Interest Calculator needs bank interest rates, which are not set up yet.')],
       ['Date Wise Sales Received',14,repSalesRec(false)],
       ['Date Wise Sales Received Explicit',15,repSalesRec(true)],
       ['Chart Of Accounts',17,repChart],
@@ -6668,7 +6685,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     }
     (function(){
       var cur=cfg.checked>=0?cfg.reports[cfg.checked]:null;
-      var sorted=cfg.reports.slice().sort(function(x,y){var p=x[0].toLowerCase(),q=y[0].toLowerCase();return p<q?-1:(p>q?1:0)});
+      var sorted=cfg.reports.slice().sort(function(x,y){var a=!!x[2].soon,b=!!y[2].soon;if(a!==b)return a?1:-1;var p=x[0].toLowerCase(),q=y[0].toLowerCase();return p<q?-1:(p>q?1:0)});
       cfg=Object.assign({},cfg,{reports:sorted,checked:cur?sorted.indexOf(cur):-1});
     })();
     TS=null;G=null;gLegend.textContent=cfg.title;gBody.textContent='';
@@ -6765,7 +6782,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     }else if(kind==='trf'){dateRow(true);scopeUi()}
     if(allBox){allBox.checked=kind==='stk';if(kind==='stk')E.from.disabled=E.to.disabled=true}
     var S={checked:cfg.checked};
-    var wrap=el('div','st-grid'),t=el('table'),th=el('thead'),hr=el('tr');
+    var wrap=el('div','st-grid rp-list'),t=el('table'),th=el('thead'),hr=el('tr');
     hr.appendChild(el('th','sl',kind==='acc'?'SL No':'SL'));hr.appendChild(el('th',null,'Caption'));hr.appendChild(el('th','ctr',''));
     hr.appendChild(el('th',null,'Report SL'));hr.appendChild(el('th','ctr','Preview'));hr.appendChild(el('th','ctr','Print'));
     th.appendChild(hr);t.appendChild(th);
@@ -6825,12 +6842,17 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
       tb.textContent='';
       cfg.reports.forEach(function(rp,i){
         var tr=el('tr');
+        if(rp[2].soon&&!(i&&cfg.reports[i-1][2].soon)){var hd=el('tr','rp-soonh'),hc=el('td',null,'Coming Soon');hc.colSpan=6;hd.appendChild(hc);tb.appendChild(hd)}
         tr.appendChild(el('td','sl',String(i+1)));tr.appendChild(el('td',null,rp[0]));
+        if(rp[2].soon){
+          tr.className='rp-soon';var nm=tr.lastChild;nm.textContent='';nm.colSpan=5;nm.appendChild(el('span',null,rp[0]));nm.appendChild(el('span','rp-soonb','Coming Soon'));
+          tb.appendChild(tr);return;
+        }
         var ck=document.createElement('input'),td=el('td','ctr');ck.type='checkbox';ck.checked=S.checked===i;ck.setAttribute('aria-label','Select '+rp[0]);
         ck.onchange=function(){S.checked=ck.checked?i:-1;draw()};
         td.appendChild(ck);tr.appendChild(td);
         tr.appendChild(el('td',null,String(i+1)));
-        tr.appendChild(cellBtn('Print Preview',function(){S.checked=i;draw();run(i)}));
+        tr.appendChild(cellBtn('Preview',function(){S.checked=i;draw();run(i)}));
         tr.appendChild(cellBtn('Print',function(){S.checked=i;draw();run(i,true)}));
         tb.appendChild(tr);
       });
@@ -11006,7 +11028,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-28.01';
+  var HK_BUILD='2026-12-28.02';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -14214,7 +14236,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
 
   /* whole strings (case sensitive) */
   var X={
-    'To':'পর্যন্ত','From':'থেকে','No':'না','Yes':'হ্যাঁ','All':'সব','Add':'যোগ করুন','Edit':'সম্পাদনা','Delete':'মুছুন','Close':'বন্ধ করুন','New':'নতুন','Save':'সংরক্ষণ','Search':'খুঁজুন','Show':'দেখান','Hide':'লুকান','View':'দেখুন','Print':'প্রিন্ট','Clear':'মুছে ফেলুন','Load':'লোড','Send':'পাঠান','Update':'আপডেট','Refresh':'রিফ্রেশ','Import':'ইমপোর্ট','Generate':'তৈরি করুন','Select':'নির্বাচন','Login':'লগইন','Log Out':'লগ আউট','Logout':'লগ আউট','Menu':'মেনু','Main menu':'প্রধান মেনু','Next':'পরবর্তী','Previous':'পূর্ববর্তী','Latest':'সর্বশেষ','‹ Prev':'‹ আগের','Next ›':'পরের ›','Search…':'খুঁজুন…',
+    'To':'পর্যন্ত','From':'থেকে','No':'না','Yes':'হ্যাঁ','All':'সব','Add':'যোগ করুন','Edit':'সম্পাদনা','Delete':'মুছুন','Coming Soon':'শীঘ্রই আসছে','Close':'বন্ধ করুন','New':'নতুন','Save':'সংরক্ষণ','Search':'খুঁজুন','Show':'দেখান','Hide':'লুকান','View':'দেখুন','Print':'প্রিন্ট','Clear':'মুছে ফেলুন','Load':'লোড','Send':'পাঠান','Update':'আপডেট','Refresh':'রিফ্রেশ','Import':'ইমপোর্ট','Generate':'তৈরি করুন','Select':'নির্বাচন','Login':'লগইন','Log Out':'লগ আউট','Logout':'লগ আউট','Menu':'মেনু','Main menu':'প্রধান মেনু','Next':'পরবর্তী','Previous':'পূর্ববর্তী','Latest':'সর্বশেষ','‹ Prev':'‹ আগের','Next ›':'পরের ›','Search…':'খুঁজুন…',
     'Every taka in one':'প্রতিটি টাকা এক','Business ledger for shops and companies':'দোকান ও প্রতিষ্ঠানের ব্যবসায়িক খাতা',
     'Sales, purchase, stock, accounts and HR for every branch, kept in one book and saved in your own Google Drive.':'প্রতিটি শাখার বিক্রয়, ক্রয়, স্টক, হিসাব ও এইচআর — এক খাতায়, আপনার নিজের Google Drive-এ সংরক্ষিত।',
     'Developed By PrantoHub':'ডেভেলপ করেছে PrantoHub','Hotline - +880 1568-393380':'হটলাইন - +880 1568-393380',
