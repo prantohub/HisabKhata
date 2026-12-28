@@ -30,7 +30,7 @@
 <meta name="application-name" content="Hisab Khata">
 <meta name="apple-mobile-web-app-title" content="Hisab Khata">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hisab Khata","alternateName":"হিসাব খাতা","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows, Web","url":"https://hisabbd.pages.dev/","image":"https://hisabbd.pages.dev/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"PrantoHub","email":"dailyhisabkhata@gmail.com"}}</script>
-<meta name="hk-build" content="2026-12-28.02">
+<meta name="hk-build" content="2026-12-28.03">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -931,6 +931,25 @@ td{border-color:#f1e7da}
   .rp-list th:nth-child(4),.rp-list td:nth-child(4){padding:0!important;border-left:0!important;border-right:0!important;font-size:0!important;overflow:hidden}
   .rp-list .mini{min-height:38px;padding:3px 7px;font-size:12px;white-space:nowrap}
 }
+/* due reminder */
+.dr-sum{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;margin:4px 0 12px}
+.dr-sum div{background:#fff1f2;border:1px solid #fbd5da;border-radius:14px;padding:10px 14px}
+.dr-sum span{display:block;font-size:13px;color:var(--muted)}.dr-sum b{font-size:clamp(16px,4.8vw,19px);white-space:nowrap;color:var(--kr-d);font-variant-numeric:tabular-nums}
+.dr-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.dr-bar input,.dr-bar select{min-width:0;height:42px;box-sizing:border-box;font:inherit;font-size:16px;color:var(--ink);background:#fffdf8;border:1.5px solid var(--line);border-radius:10px;padding:0 12px}.dr-bar input{flex:2 1 200px}.dr-bar select{flex:1 1 170px}
+.dr-list{margin-top:4px}
+.dr-ed{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--paper2)}.dr-ed[hidden]{display:none}
+.dr-ed textarea{display:block;width:100%;box-sizing:border-box;margin:6px 0;font:inherit;font-size:16px;line-height:1.5;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+.dr-tg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px;font-size:13px}.dr-tg .mini{min-height:36px}
+.dr-pv{white-space:pre-wrap;background:#dcf8c6;color:#1d2b16;border-radius:12px;padding:10px 12px;margin:6px 0 12px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+.dr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:10px}.dr-list .empty{grid-column:1/-1}
+.dr-c{border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.dr-h{display:flex;justify-content:space-between;gap:12px}.dr-h div{min-width:0;overflow-wrap:anywhere}.dr-h b{display:block;font-size:16px}.dr-h small{color:var(--muted);font-size:13px}
+.dr-h strong{white-space:nowrap;color:var(--kr);font-size:16px;font-variant-numeric:tabular-nums}
+.dr-ls{display:flex;gap:6px;font-size:12.5px;color:var(--muted)}
+.dr-a{display:flex;gap:8px;align-items:center;margin-top:auto}.dr-a .dr-wa,.dr-a .dr-sm{flex:1;min-height:44px;border-radius:10px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.dr-a .dr-wa{background:#128c4a;border:1.5px solid #128c4a;color:#fff}.dr-a .dr-sm{background:#fff;border:1.5px solid #9db8e0;color:#1f55a5}
+.dr-no{flex:1;color:var(--muted);font-size:13.5px}.dr-a .mini{min-height:40px}
+.d2-rem{display:block;margin-top:5px;min-height:34px;padding:4px 14px;border:0;border-radius:99px;background:#9f1239;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 /* reports that are not built yet */
 .rp-soonh td{background:var(--paper2);color:var(--muted);font-weight:700;padding-top:14px!important}
 .rp-soon td{color:#8b8078;background:#faf8f5}
@@ -2350,6 +2369,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
       {t:'Price & History',c:['Serial History']}
     ]},
     {t:'Accounts',c:[
+      'Due Reminder',
       {t:'Accounts Information',c:['General Accounts','Opening Balance','Accounts Sub Ledger Group','Accounts Sub Ledger']},
       {t:'Voucher Entry',c:['Credit Voucher (Receive)','Debit Voucher (Payment)','Journal Voucher']},
       {t:'Voucher Posting',c:['Journal Voucher Posting','Debit Voucher Posting','Credit Voucher Posting']}
@@ -2889,7 +2909,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     var cRc=el('div','d2-card d2-recent');cRc.appendChild(cardHead(I.wallet,'Recent Overview',el('span','d2-chip','All Time')));
     var R={};[['Total Receivable',I.wallet,'r1'],['Total Payable',I.card,'r2'],['Total Assets',I.list,'r3']].forEach(function(r){
       var row=el('div','d2-ri '+r[2]);row.innerHTML='<i>'+sv(r[1])+'</i>';row.appendChild(el('span',null,r[0]));var b=el('b',null,'৳ 0.00');row.appendChild(b);R[r[0]]=b;
-      row.style.cursor='pointer';row.title='Open Accounts Register';row.onclick=function(){openScreen(['Reports','Accounts Register'])};cRc.appendChild(row)});
+      row.style.cursor='pointer';row.title='Open Accounts Register';row.onclick=function(){openScreen(['Reports','Accounts Register'])};if(r[2]==='r1'){var rb=el('button','d2-rem','Send reminders');rb.type='button';rb.onclick=function(e){e.stopPropagation();openScreen(['Accounts','Due Reminder'])};row.children[1].appendChild(rb)}cRc.appendChild(row)});
     mg.appendChild(cRc);
     var cTp=el('div','d2-card d2-top');cTp.appendChild(cardHead(I.star,'Top 10 Customers By Sale'));var tl=el('ol','d2-tl');cTp.appendChild(tl);mg.appendChild(cTp);
     var cTr=el('div','d2-card d2-trend');
@@ -3908,7 +3928,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     'Accounts>Accounts Information>Opening Balance':['ob','open'],
     'Primary Setup>Bank Information>Bank Information':['ob','open'],
     'Primary Setup>Bank Information>Bank Account Information':['bk','cards'],
-    'Accounts>Voucher Entry>Journal Voucher':['jv','jv'],
+    'Accounts>Voucher Entry>Journal Voucher':['jv','jv'],'Accounts>Due Reminder':['dr','due'],
     'Task>Purchase>Purchase':['t','pu'],'Task>Purchase>Purchase Return':['t','pr'],
     'Task>Sales>Sales/Invoice Bill':['t','si'],'Task>Sales>Sales Return':['t','sr'],
     'Task>Sales>Sales Order':['t','so'],'Task>Sales>Sales Bill From Sales Order':['t','sf'],
@@ -3934,6 +3954,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     if(sc[0]==='ob'){openOpening();return}
     if(sc[0]==='bk'){openBankCards();return}
     if(sc[0]==='jv'){openJournal();return}
+    if(sc[0]==='dr'){openDueReminder();return}
     if(sc[0]==='qa'){openQuickApprove();return}
     if(sc[0]==='m')openMaster(MCFG[sc[1]]);else if(sc[0]==='a')openApprove(ACFG[sc[1]]);else if(sc[0]==='c')openControl(sc[1]);else openTx(TXCFG[sc[1]]);
   }
@@ -4047,6 +4068,89 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,function(){fb()});return}
     fb();
     function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()}
+  }
+  /* ----- Accounts › Due Reminder: every party that owes money, with a ready WhatsApp / SMS message -----
+     Balances are worked out exactly like the Due List report (all dates, this branch). Nothing is sent by the
+     app: WhatsApp or the SMS app opens with the message written, and the user taps Send. */
+  var DUE_MSG='প্রিয় {name},\n{date} তারিখ পর্যন্ত আপনার কাছে আমাদের পাওনা ৳{amount}। অনুগ্রহ করে দ্রুত পরিশোধ করুন।\nধন্যবাদ।\n— {shop}',DUE_MSG_KEY='hisabkhata.dueMsg';
+  function dueRecv(){
+    var m={},o=[];
+    function get(n,g){var k=lc(n);if(!m[k]){m[k]={n:n,g:g||'',b:openingOf(n)};o.push(m[k])}return m[k]}
+    mdata('customer').items.forEach(function(c){var p=get(c.name,c.group);p.c=c});
+    entriesFor({}).forEach(function(e){var p=get(e.party,e.group);p.b+=e.dr-e.cr});
+    return o.filter(function(p){return p.b>=0.005}).map(function(p){var c=p.c||{};return {n:p.n,g:p.g,b:r2(p.b),cash:c.ctype==='Cash',has:!!p.c,mob:c.mobile||c.phone||c.mobile2||''}});
+  }
+  function dueTpl(){var t='';try{t=JSON.parse(localStorage.getItem(DUE_MSG_KEY)||'""')}catch(e){}return typeof t==='string'&&t.trim()?t:DUE_MSG}
+  function dueAmt(n){return d2Money(n).replace(/^৳\s*/,'').replace(/\.00$/,'')}
+  function dueText(p,tpl){
+    var cm=mdata('company').items.filter(function(a){return a.active!==false})[0]||{},v={name:p.n,amount:dueAmt(p.b),date:todayStr(),shop:cm.name||''};
+    var t=tpl||dueTpl();if(!v.shop)t=t.split('\n').filter(function(l){return l.replace(/[—\-\s]/g,'')!=='{shop}'}).join('\n');
+    return t.replace(/\{(name|amount|date|shop)\}/g,function(_,k){return v[k]}).trim();
+  }
+  function dueSentKey(){return bk('hisabkhata.dueSent')}
+  function dueSent(){try{var o=JSON.parse(localStorage.getItem(dueSentKey())||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
+  function openDueReminder(){
+    gLegend.textContent='Due Reminder';gBody.textContent='';
+    var phone=!!window.HKAndroid||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent),L=dueRecv();
+    var sum=el('div','dr-sum'),tot=0;L.forEach(function(p){tot+=p.b});
+    var s1=el('div');s1.appendChild(el('span',null,'Total Receivable'));s1.appendChild(el('b',null,d2Money(tot)));
+    var s2=el('div');s2.appendChild(el('span',null,'People'));s2.appendChild(el('b',null,String(L.length)));
+    sum.appendChild(s1);sum.appendChild(s2);gBody.appendChild(sum);
+    var bar=el('div','dr-bar'),q=document.createElement('input'),so=document.createElement('select');
+    q.type='text';q.id='dr_q';q.autocomplete='off';q.placeholder='Search name, mobile or group';q.setAttribute('aria-label','Search customers');
+    so.id='dr_s';so.setAttribute('aria-label','Sort by');[['amt','Highest due first'],['name','Name A to Z'],['old','Not reminded first']].forEach(function(x){var op=document.createElement('option');op.value=x[0];op.textContent=x[1];so.appendChild(op)});
+    bar.appendChild(q);bar.appendChild(so);gBody.appendChild(bar);
+    var tb=el('div','st-tools'),bm=el('button','sbtn','Change message'),bc=el('button','sbtn','Close');bm.type=bc.type='button';bc.onclick=closeGen;tb.appendChild(bm);tb.appendChild(bc);tb.classList.add('vt');gBody.appendChild(tb);
+    /* message editor */
+    var ed=el('div','dr-ed');ed.hidden=true;
+    var lb=el('label','lbl','Message');lb.htmlFor='dr_t';var ta=document.createElement('textarea');ta.id='dr_t';ta.rows=6;ta.maxLength=600;
+    var tg=el('div','dr-tg');tg.appendChild(el('span',null,'Tap to insert:'));
+    [['Name','{name}'],['Amount','{amount}'],['Date','{date}'],['Shop name','{shop}']].forEach(function(x){var b=el('button','mini',x[0]);b.type='button';b.onclick=function(){var a=ta.selectionStart,z=ta.selectionEnd;ta.value=ta.value.slice(0,a)+x[1]+ta.value.slice(z);ta.focus();ta.selectionStart=ta.selectionEnd=a+x[1].length;pv()};tg.appendChild(b)});
+    var pvw=el('div','dr-pv');pvw.setAttribute('data-notr','');
+    var eb=el('div','st-tools'),bs=el('button','sbtn vt-add','Save message'),br=el('button','sbtn','Use default');bs.type=br.type='button';eb.classList.add('vt');eb.appendChild(bs);eb.appendChild(br);
+    [lb,ta,tg,el('div','lbl','Example'),pvw,eb].forEach(function(x){ed.appendChild(x)});gBody.appendChild(ed);
+    function pv(){pvw.textContent=dueText(L[0]||{n:'Customer',b:5000},ta.value||DUE_MSG)}
+    ta.oninput=pv;
+    bm.onclick=function(){ed.hidden=!ed.hidden;bm.setAttribute('aria-expanded',String(!ed.hidden));if(!ed.hidden){ta.value=dueTpl();pv()}};bm.setAttribute('aria-expanded','false');
+    bs.onclick=function(){
+      if(ta.value.indexOf('{amount}')<0){gmsg('Keep Amount in the message, so the customer sees how much is due.','bad');return}
+      try{if(ta.value.trim()===DUE_MSG)localStorage.removeItem(DUE_MSG_KEY);else localStorage.setItem(DUE_MSG_KEY,JSON.stringify(ta.value.trim()))}catch(e){gmsg('Could not save in this browser.','bad');return}
+      ed.hidden=true;bm.setAttribute('aria-expanded','false');gmsg('Message saved.','ok');
+    };
+    br.onclick=function(){ta.value=DUE_MSG;pv()};
+    var msg=el('p','note');msg.id='gMsg';msg.setAttribute('role','status');gBody.appendChild(msg);
+    var list=el('div','dr-list');gBody.appendChild(list);
+    function mark(p){var o=dueSent();o[lc(p.n)]=Date.now();Object.keys(o).forEach(function(k){if(Date.now()-o[k]>400*864e5)delete o[k]});try{localStorage.setItem(dueSentKey(),JSON.stringify(o))}catch(e){}}
+    function send(p,num,how){
+      var t=encodeURIComponent(dueText(p));mark(p);draw();
+      if(how==='sms')location.href='sms:+'+num+(/iPhone|iPad|iPod/i.test(navigator.userAgent)?'&':'?')+'body='+t;
+      else{var u='https://wa.me/'+num+'?text='+t;if(window.HKAndroid)location.href=u;else{var w=null;try{w=window.open(u,'_blank')}catch(e){}if(!w)location.href=u}}
+      gmsg(how==='sms'?'The SMS app is opening. Tap Send there.':'WhatsApp is opening. Tap Send there.','ok');
+    }
+    function draw(){
+      var k=lc(q.value.trim()),sent=dueSent(),A=L.filter(function(p){return !k||[p.n,p.g,p.mob].some(function(x){return lc(x).indexOf(k)>-1})});
+      A.sort(function(a,b){if(so.value==='name')return lc(a.n)<lc(b.n)?-1:1;if(so.value==='old'){var d=(sent[lc(a.n)]||0)-(sent[lc(b.n)]||0);if(d)return d}return b.b-a.b});
+      list.textContent='';
+      if(!A.length){list.appendChild(el('p','empty',L.length?'No one matches this search.':'Nobody owes you money now.'));return}
+      A.forEach(function(p){
+        var c=el('div','dr-c'),h=el('div','dr-h'),l=el('div'),num=waNumber(p.mob.split(/[,;\/]/)[0]);
+        var nm=el('b',null,p.n);nm.setAttribute('data-notr','');l.appendChild(nm);
+        var sb=el('small',null,[p.mob,p.g].filter(Boolean).join(' · '));sb.setAttribute('data-notr','');if(sb.textContent)l.appendChild(sb);
+        h.appendChild(l);h.appendChild(el('strong',null,d2Money(p.b)));c.appendChild(h);
+        var ts=sent[lc(p.n)];if(ts){var x=new Date(ts),ls=el('div','dr-ls');ls.appendChild(el('span',null,'Last reminder'));ls.appendChild(el('span',null,pad(x.getDate(),2)+'/'+pad(x.getMonth()+1,2)+'/'+x.getFullYear()));c.appendChild(ls)}
+        var a=el('div','dr-a');
+        if(num){
+          var w=el('button','dr-wa','WhatsApp');w.type='button';w.onclick=function(){send(p,num,'wa')};a.appendChild(w);
+          if(phone){var sm=el('button','dr-sm','SMS');sm.type='button';sm.onclick=function(){send(p,num,'sms')};a.appendChild(sm)}
+        }else{
+          a.appendChild(el('span','dr-no','No mobile number'));
+          var pth=['Primary Setup','Trader Information',p.cash?'Cash Customer':'Credit Customer'];
+          if(p.has&&canOpen(pth.join('>'))){var ad=el('button','mini','Add number');ad.type='button';ad.onclick=function(){openScreen(pth)};a.appendChild(ad)}
+        }
+        c.appendChild(a);list.appendChild(c);
+      });
+    }
+    q.oninput=draw;so.onchange=draw;draw();
   }
   function openBankCards(){
     gLegend.textContent='Bank Account Information';gBody.textContent='';
@@ -11028,7 +11132,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-28.02';
+  var HK_BUILD='2026-12-28.03';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -14236,7 +14340,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
 
   /* whole strings (case sensitive) */
   var X={
-    'To':'পর্যন্ত','From':'থেকে','No':'না','Yes':'হ্যাঁ','All':'সব','Add':'যোগ করুন','Edit':'সম্পাদনা','Delete':'মুছুন','Coming Soon':'শীঘ্রই আসছে','Close':'বন্ধ করুন','New':'নতুন','Save':'সংরক্ষণ','Search':'খুঁজুন','Show':'দেখান','Hide':'লুকান','View':'দেখুন','Print':'প্রিন্ট','Clear':'মুছে ফেলুন','Load':'লোড','Send':'পাঠান','Update':'আপডেট','Refresh':'রিফ্রেশ','Import':'ইমপোর্ট','Generate':'তৈরি করুন','Select':'নির্বাচন','Login':'লগইন','Log Out':'লগ আউট','Logout':'লগ আউট','Menu':'মেনু','Main menu':'প্রধান মেনু','Next':'পরবর্তী','Previous':'পূর্ববর্তী','Latest':'সর্বশেষ','‹ Prev':'‹ আগের','Next ›':'পরের ›','Search…':'খুঁজুন…',
+    'To':'পর্যন্ত','From':'থেকে','No':'না','Yes':'হ্যাঁ','All':'সব','Add':'যোগ করুন','Edit':'সম্পাদনা','Delete':'মুছুন','Coming Soon':'শীঘ্রই আসছে','The SMS app is opening. Tap Send there.':'SMS অ্যাপ খুলছে। সেখানে Send চাপুন।','No one matches this search.':'এই নামে কাউকে পাওয়া যায়নি।','Due Reminder':'বাকির তাগাদা','Send reminders':'তাগাদা দিন','People':'বাকি আছে (জন)','Highest due first':'বেশি বাকি আগে','Name A to Z':'নাম অনুযায়ী','Not reminded first':'তাগাদা দেওয়া হয়নি আগে','Change message':'মেসেজ বদলান','Tap to insert:':'চাপলে বসবে:','Shop name':'দোকানের নাম','Example':'নমুনা','Save message':'মেসেজ সেভ করুন','Use default':'আগের মেসেজ','Message saved.':'মেসেজ সেভ হয়েছে।','Keep Amount in the message, so the customer sees how much is due.':'মেসেজে টাকার ঘরটা রাখুন, যাতে কাস্টমার কত বাকি দেখতে পায়।','WhatsApp is opening. Tap Send there.':'WhatsApp খুলছে। সেখানে Send চাপুন।','Nobody owes you money now.':'এখন কারও কাছে বাকি নেই।','Last reminder':'শেষ তাগাদা','No mobile number':'মোবাইল নম্বর নেই','Add number':'নম্বর যোগ করুন','Close':'বন্ধ করুন','New':'নতুন','Save':'সংরক্ষণ','Search':'খুঁজুন','Show':'দেখান','Hide':'লুকান','View':'দেখুন','Print':'প্রিন্ট','Clear':'মুছে ফেলুন','Load':'লোড','Send':'পাঠান','Update':'আপডেট','Refresh':'রিফ্রেশ','Import':'ইমপোর্ট','Generate':'তৈরি করুন','Select':'নির্বাচন','Login':'লগইন','Log Out':'লগ আউট','Logout':'লগ আউট','Menu':'মেনু','Main menu':'প্রধান মেনু','Next':'পরবর্তী','Previous':'পূর্ববর্তী','Latest':'সর্বশেষ','‹ Prev':'‹ আগের','Next ›':'পরের ›','Search…':'খুঁজুন…',
     'Every taka in one':'প্রতিটি টাকা এক','Business ledger for shops and companies':'দোকান ও প্রতিষ্ঠানের ব্যবসায়িক খাতা',
     'Sales, purchase, stock, accounts and HR for every branch, kept in one book and saved in your own Google Drive.':'প্রতিটি শাখার বিক্রয়, ক্রয়, স্টক, হিসাব ও এইচআর — এক খাতায়, আপনার নিজের Google Drive-এ সংরক্ষিত।',
     'Developed By PrantoHub':'ডেভেলপ করেছে PrantoHub','Hotline - +880 1568-393380':'হটলাইন - +880 1568-393380',
@@ -14381,7 +14485,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     'current stock':'বর্তমান স্টক','sales return':'বিক্রয় ফেরত','purchase return':'ক্রয় ফেরত','sales invoice':'বিক্রয় ইনভয়েস','purchase invoice':'ক্রয় ইনভয়েস','net sales':'নিট বিক্রয়','net product sales':'নিট পণ্য বিক্রয়',
     'net product purchase':'নিট পণ্য ক্রয়','cash sales':'নগদ বিক্রয়','credit sales':'বাকি বিক্রয়','cash purchase':'নগদ ক্রয়','credit purchase':'বাকি ক্রয়','cash receipt':'নগদ প্রাপ্তি','credit customer':'বাকির কাস্টমার',
     'rma bill':'আরএমএ বিল','product exchange':'পণ্য বদল','item sales':'আইটেম বিক্রয়','product price list':'পণ্যের মূল্য তালিকা','product status':'পণ্যের অবস্থা','product statement':'পণ্য বিবরণী','product ledger':'পণ্য লেজার',
-    'customer due':'কাস্টমারের বকেয়া','customer credit limit':'কাস্টমারের ক্রেডিট সীমা','customer security':'কাস্টমার জামানত','pending sales order':'অপেক্ষমাণ বিক্রয় অর্ডার','sales received':'বিক্রয় আদায়','received cheque':'প্রাপ্ত চেক',
+    'due reminder':'বাকির তাগাদা','customer due':'কাস্টমারের বকেয়া','customer credit limit':'কাস্টমারের ক্রেডিট সীমা','customer security':'কাস্টমার জামানত','pending sales order':'অপেক্ষমাণ বিক্রয় অর্ডার','sales received':'বিক্রয় আদায়','received cheque':'প্রাপ্ত চেক',
     'paid cheque':'প্রদত্ত চেক','waiting for honour':'নগদায়নের অপেক্ষায়','cheque status':'চেকের অবস্থা','cheque register':'চেক রেজিস্টার','receipt payment status':'প্রাপ্তি-প্রদান অবস্থা','general expenses':'সাধারণ খরচ',
     'expenses summary':'খরচের সারাংশ','bank summary':'ব্যাংক সারাংশ','cash and bank summary':'নগদ ও ব্যাংক সারাংশ','bank interest calculator':'ব্যাংক সুদ হিসাবকারী','layer wise summary':'স্তরভিত্তিক সারাংশ',
     'group status':'গ্রুপ অবস্থা','group summary':'গ্রুপ সারাংশ','ledger summary':'লেজার সারাংশ','ledger details':'লেজারের বিস্তারিত','daily statement':'দৈনিক বিবরণী','daily statement details':'দৈনিক বিবরণীর বিস্তারিত',
