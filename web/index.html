@@ -30,7 +30,7 @@
 <meta name="application-name" content="Hisab Khata">
 <meta name="apple-mobile-web-app-title" content="Hisab Khata">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hisab Khata","alternateName":"হিসাব খাতা","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows, Web","url":"https://hisabbd.pages.dev/","image":"https://hisabbd.pages.dev/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"PrantoHub","email":"dailyhisabkhata@gmail.com"}}</script>
-<meta name="hk-build" content="2026-12-28.03">
+<meta name="hk-build" content="2026-12-29.01">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -921,40 +921,25 @@ td{border-color:#f1e7da}
 .vt-l[hidden]{display:none}
 .st-tools .vt-l button{display:block;width:100%;min-height:44px;padding:8px 14px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-weight:600;text-align:left;cursor:pointer}
 .st-tools .vt-l button:hover,.st-tools .vt-l button:focus-visible{background:#fff1e6}
-/* report list on a phone: name, tick, Preview and Print fit the screen with no sideways scroll (Report SL repeats SL, so it is folded away) */
-@media (max-width:700px){
-  .st-grid.rp-list{max-height:62vh}
-  .rp-list table{table-layout:fixed;width:100%;min-width:0}
-  .rp-list th,.rp-list td{padding:7px 5px!important;overflow-wrap:anywhere}
-  .rp-list th:nth-child(1){width:32px!important}.rp-list th:nth-child(3){width:32px!important}
-  .rp-list th:nth-child(4){width:0!important}.rp-list th:nth-child(5){width:70px!important}.rp-list th:nth-child(6){width:54px!important}
-  .rp-list th:nth-child(4),.rp-list td:nth-child(4){padding:0!important;border-left:0!important;border-right:0!important;font-size:0!important;overflow:hidden}
-  .rp-list .mini{min-height:38px;padding:3px 7px;font-size:12px;white-space:nowrap}
-}
-/* due reminder */
-.dr-sum{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;margin:4px 0 12px}
-.dr-sum div{background:#fff1f2;border:1px solid #fbd5da;border-radius:14px;padding:10px 14px}
-.dr-sum span{display:block;font-size:13px;color:var(--muted)}.dr-sum b{font-size:clamp(16px,4.8vw,19px);white-space:nowrap;color:var(--kr-d);font-variant-numeric:tabular-nums}
-.dr-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.dr-bar input,.dr-bar select{min-width:0;height:42px;box-sizing:border-box;font:inherit;font-size:16px;color:var(--ink);background:#fffdf8;border:1.5px solid var(--line);border-radius:10px;padding:0 12px}.dr-bar input{flex:2 1 200px}.dr-bar select{flex:1 1 170px}
-.dr-list{margin-top:4px}
-.dr-ed{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--paper2)}.dr-ed[hidden]{display:none}
-.dr-ed textarea{display:block;width:100%;box-sizing:border-box;margin:6px 0;font:inherit;font-size:16px;line-height:1.5;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
-.dr-tg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px;font-size:13px}.dr-tg .mini{min-height:36px}
-.dr-pv{white-space:pre-wrap;background:#dcf8c6;color:#1d2b16;border-radius:12px;padding:10px 12px;margin:6px 0 12px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
-.dr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:10px}.dr-list .empty{grid-column:1/-1}
-.dr-c{border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-.dr-h{display:flex;justify-content:space-between;gap:12px}.dr-h div{min-width:0;overflow-wrap:anywhere}.dr-h b{display:block;font-size:16px}.dr-h small{color:var(--muted);font-size:13px}
-.dr-h strong{white-space:nowrap;color:var(--kr);font-size:16px;font-variant-numeric:tabular-nums}
-.dr-ls{display:flex;gap:6px;font-size:12.5px;color:var(--muted)}
-.dr-a{display:flex;gap:8px;align-items:center;margin-top:auto}.dr-a .dr-wa,.dr-a .dr-sm{flex:1;min-height:44px;border-radius:10px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
-.dr-a .dr-wa{background:#128c4a;border:1.5px solid #128c4a;color:#fff}.dr-a .dr-sm{background:#fff;border:1.5px solid #9db8e0;color:#1f55a5}
-.dr-no{flex:1;color:var(--muted);font-size:13.5px}.dr-a .mini{min-height:40px}
-.d2-rem{display:block;margin-top:5px;min-height:34px;padding:4px 14px;border:0;border-radius:99px;background:#9f1239;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-/* reports that are not built yet */
-.rp-soonh td{background:var(--paper2);color:var(--muted);font-weight:700;padding-top:14px!important}
-.rp-soon td{color:#8b8078;background:#faf8f5}
-.rp-soon td>span:first-child{margin-right:10px}
-.rp-soonb{display:inline-block;margin:2px 0;padding:1px 10px;border:1px dashed #c9bcae;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;color:#7a6f67}
+/* report registers: one card per report; the chosen card opens its own filter boxes */
+.rp-find{display:block;width:100%;height:44px;box-sizing:border-box;margin:12px 0;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:#fffdf8;border:1.5px solid var(--line);border-radius:12px}
+.rp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:10px;align-items:start}
+.rp-c{border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;min-width:0}.rp-c[hidden],.rp-soonh[hidden],.rp-fr[hidden],.rp-pair[hidden]{display:none}
+.rp-c.on{border-color:var(--kr);background:#fffaf5}
+.rp-h{display:flex;align-items:center;gap:10px;min-height:30px;cursor:pointer}
+.rp-h .rp-n{flex:0 0 auto;min-width:26px;height:26px;line-height:26px;padding:0 4px;border-radius:8px;background:var(--paper2);color:var(--muted);font-size:12.5px;text-align:center;font-variant-numeric:tabular-nums}
+.rp-h .rp-t{flex:1;min-width:0;font-weight:700;font-size:16px;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}
+.rp-h input{flex:0 0 auto;width:22px;height:22px;accent-color:var(--kr)}
+.rp-a{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.rp-a .sbtn{min-height:42px;margin:0;width:100%}
+.rp-a .sbtn.rp-pv,.rp-a .sbtn.rp-pv:hover{background:var(--kr);border-color:var(--kr);color:#fff}
+.rp-f{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.rp-fr{display:flex;flex-direction:column;gap:8px}.rp-fr .rp-pair{display:flex;flex-direction:column;gap:3px;flex:none}
+.rp-fr input{width:100%!important;height:42px;box-sizing:border-box;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px}
+.rp-fn{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.rp-c .note{margin:8px 0 0}.rp-c .note:empty{display:none}
+.rp-soonh{grid-column:1/-1;margin-top:10px;font-weight:700;color:var(--muted)}
+.rp-soon{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;background:#faf8f5;color:#8b8078}
+.rp-soonb{padding:1px 10px;border:1px dashed #c9bcae;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;color:#7a6f67}
 .cfm{border:0;border-top:6px solid var(--kr);border-radius:18px}.cfm h3{color:var(--kr-d)}
 
 /* ---------- HR ---------- */
@@ -6782,6 +6767,8 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     if(u.rep)return u.rep.indexOf(regKey+'>'+cap)>=0;
     return (u.allow||[]).indexOf(regKey)>=0;
   }
+  /* Accounts Register reports that filter by Name / Group Name; the ledgers cannot run without one */
+  var ACC_MUST=[3,33,34,35,36,51,56,58,73,94],ACC_NAME=ACC_MUST.concat([1,7,12,19,29,30,50,57,65,75,76,95]);
   function openReport(cfg){
     if(curUser!=='admin'&&curKey){
       var orig=cfg,rk=curKey,keep=orig.reports.filter(function(r){return repAllowed(rk,r[0])});
@@ -6808,7 +6795,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
       return box;
     }
     function wrapLab(t,id,i){var s=el('span','rp-pair');s.appendChild(lab(t,id));s.appendChild(i);return s}
-    var mode,allBox,scope,sRow,sg,sb,sm,ps,pn,catSel,invW,dateW,dbSel;
+    var mode,allBox,fx={},catSel,invW,dateW,dbSel;
     function dateRow(withAll){
       var r=row();
       if(withAll){
@@ -6827,70 +6814,52 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
       }
       return r;
     }
-    var typeNow='p',scopeC=null;
     function pl(){return kind==='pur'?'Supplier':'Customer'}
-    function repType(i){
-      if(kind!=='pur'&&kind!=='sal')return 'p';
-      var r=cfg.reports[i];return r&&!/product/i.test(r[0])?'c':'p';
+    /* which boxes a report really uses: they open inside its card when it is chosen */
+    function fieldsOf(rp){
+      if(kind==='acc')return ACC_NAME.indexOf(rp[1])>=0?['name','gname']:(rp[1]===6?['name']:[]);
+      if((kind==='pur'||kind==='sal')&&!/product/i.test(rp[0]))return ['pn','ps'];
+      return ['sm','sg','sb'];
     }
-    function scopeUi(){
-      scope=radios('scope',SCOPE5,showScope);
-      var sr=row();sr.appendChild(scope);
-      if(kind==='pur'||kind==='sal'){scopeC=radios('scopec',[['all','All'],['group','Group Wise'],['party','Explicit '+pl()]],showScope);sr.appendChild(scopeC)}
-      sRow=row();
-      sg=wrapLab('Product Group','sg',inp('sg',220));sb=wrapLab('Brand','sb',inp('sb',160));sm=wrapLab('Model No/Caption','sm',inp('sm',220));
-      ps=wrapLab(pl()+' Group','ps',inp('ps',220));pn=wrapLab(pl()+' Name','pn',inp('pn',220));
-      [sg,sb,sm,ps,pn].forEach(function(x){x.hidden=true;sRow.appendChild(x)});
-      E.sg.setAttribute('data-sug','cat');E.sm.setAttribute('data-sug','prod');E.pn.setAttribute('data-sug','cust');E.ps.setAttribute('data-sug','cgroup');
-      E.pn.addEventListener('change',function(){var c=custByName(E.pn.value);if(c&&c.group)E.ps.value=c.group});
-      E.sm.addEventListener('change',function(){var pp=findProduct(E.sm.value.trim(),'');if(pp&&pp.group)E.sg.value=pp.group});
-      showScope();
-    }
-    function showScope(){
-      if(scopeC){scope.hidden=typeNow==='c';scopeC.hidden=typeNow!=='c'}
-      if(typeNow==='c'){
-        var w=scopeC.get();
-        sg.hidden=sb.hidden=sm.hidden=true;ps.hidden=w!=='group';pn.hidden=w!=='party';
-        return;
-      }
-      var v=scope.get();
-      sg.hidden=!(v==='group'||v==='gb');
-      sb.hidden=!(v==='brand'||v==='gb');
-      sm.hidden=v!=='model';
-      ps.hidden=true;pn.hidden=true;
-    }
-    if(kind==='pur'){
-      mode=radios('mode',[['date','Date Wise'],['inv','Invoice Wise']],function(){var inv=mode.get()==='inv';dateW.hidden=inv;invW.hidden=!inv});
-      row().appendChild(mode);
-      var r2_=dateRow(false);
-      invW=wrapLab('Invoice No','inv',inp('inv',220));invW.hidden=true;r2_.appendChild(invW);
-      scopeUi();
-    }else if(kind==='sal'){dateRow(false);scopeUi()}
-    else if(kind==='stk'){
-      dateRow(true);scopeUi();
-      var rc=row();catSel=document.createElement('select');catSel.id='rp_cat';
-      ['All','Finished Product','Raw Material','Service'].forEach(function(o){var op=document.createElement('option');op.textContent=o;catSel.appendChild(op)});
-      rc.appendChild(lab('Category','cat'));rc.appendChild(catSel);
-    }else if(kind==='acc'){
-      dateRow(true);
-      var rg=row();rg.appendChild(lab('Group Name','gname'));rg.appendChild(inp('gname',520));E.gname.setAttribute('data-sug','cgroup');
-      var rn=row();rn.appendChild(lab('Name','name'));rn.appendChild(inp('name',520));E.name.setAttribute('data-sug','cust');
+    function mustOf(rp){return kind==='acc'&&ACC_MUST.indexOf(rp[1])>=0}
+    var fbox=el('div','rp-f'),fnote=el('p','rp-fn'),frow=el('div','rp-fr');
+    function field(id,label,sug){var i=inp(id,220),w=wrapLab(label,id,i);if(sug)i.setAttribute('data-sug',sug);fx[id]=w;w.hidden=true;frow.appendChild(w)}
+    if(kind==='acc'){
+      field('name','Name','cust');field('gname','Group Name','cgroup');
       E.name.addEventListener('change',function(){
         var v=E.name.value.trim();if(!v)return;
         var c=custByName(v);if(c){if(c.group)E.gname.value=c.group;return}
         var m=moneyLedgers()[lc(v)];if(m){E.gname.value=m.bg;return}
         var L=mdata('ledger').items.filter(function(r){return lc(r.name)===lc(v)})[0];if(L)E.gname.value=L.group;
       });
-      var pv=el('button','sbtn','Preview');pv.type='button';rn.appendChild(pv);
-      pv.onclick=function(){var i=S.checked;if(i<0){gmsg('Tick a report first.','bad');return}run(i)};
-    }else if(kind==='trf'){dateRow(true);scopeUi()}
+    }else{
+      if(kind==='pur'||kind==='sal'){
+        field('pn',pl()+' Name','cust');field('ps',pl()+' Group','cgroup');
+        E.pn.addEventListener('change',function(){var c=custByName(E.pn.value);if(c&&c.group)E.ps.value=c.group});
+      }
+      field('sm','Model No/Caption','prod');field('sg','Product Group','cat');field('sb','Brand','');
+      E.sm.addEventListener('change',function(){var pp=findProduct(E.sm.value.trim(),'');if(pp&&pp.group)E.sg.value=pp.group});
+    }
+    fbox.appendChild(frow);fbox.appendChild(fnote);
+    if(kind==='pur'){
+      mode=radios('mode',[['date','Date Wise'],['inv','Invoice Wise']],function(){var inv=mode.get()==='inv';dateW.hidden=inv;invW.hidden=!inv});
+      row().appendChild(mode);
+      var r2_=dateRow(false);
+      invW=wrapLab('Invoice No','inv',inp('inv',220));invW.hidden=true;r2_.appendChild(invW);
+    }else if(kind==='sal'){dateRow(false)}
+    else if(kind==='stk'){
+      dateRow(true);
+      var rc=row();catSel=document.createElement('select');catSel.id='rp_cat';
+      ['All','Finished Product','Raw Material','Service'].forEach(function(o){var op=document.createElement('option');op.textContent=o;catSel.appendChild(op)});
+      rc.appendChild(lab('Category','cat'));rc.appendChild(catSel);
+    }else if(kind==='acc'){
+      dateRow(true);
+    }else if(kind==='trf'){dateRow(true)}
     if(allBox){allBox.checked=kind==='stk';if(kind==='stk')E.from.disabled=E.to.disabled=true}
-    var S={checked:cfg.checked};
-    var wrap=el('div','st-grid rp-list'),t=el('table'),th=el('thead'),hr=el('tr');
-    hr.appendChild(el('th','sl',kind==='acc'?'SL No':'SL'));hr.appendChild(el('th',null,'Caption'));hr.appendChild(el('th','ctr',''));
-    hr.appendChild(el('th',null,'Report SL'));hr.appendChild(el('th','ctr','Preview'));hr.appendChild(el('th','ctr','Print'));
-    th.appendChild(hr);t.appendChild(th);
-    var tb=el('tbody');t.appendChild(tb);wrap.appendChild(t);gBody.appendChild(wrap);
+    var S={checked:-1},cards=[];
+    var fnd=document.createElement('input');fnd.type='text';fnd.id='rp_find';fnd.className='rp-find';fnd.autocomplete='off';fnd.placeholder='Find a report';fnd.setAttribute('aria-label','Find a report');
+    var list=el('div','rp-cards'),none=el('p','empty','No report with this name.');none.hidden=true;
+    gBody.appendChild(fnd);gBody.appendChild(list);gBody.appendChild(none);
     var msg=el('p','note');msg.id='gMsg';msg.setAttribute('role','status');gBody.appendChild(msg);
     var pn2=el('div','st-panel'),ph=el('div','st-panel-h'),hb=el('button','mini','Hide');
     pn2.id='gPanel';pn2.hidden=true;hb.type='button';hb.onclick=txPanelHide;
@@ -6911,14 +6880,15 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
           c.fromT=f;c.toT=u;
         }
       }
-      if(scope){
-        if(typeNow==='c'&&scopeC){
-          var w=scopeC.get();
-          c.sgroup=w==='group'?lc(E.ps.value.trim()):'';c.sname=w==='party'?lc(E.pn.value.trim()):'';
-        }else{var v=scope.get();c.scope=v;c.group=lc(E.sg.value.trim());c.brand=lc(E.sb.value.trim());c.model=lc(E.sm.value.trim())}
+      /* only the boxes shown in the chosen card count */
+      function val(k){return fx[k]&&!fx[k].hidden?lc(E[k].value.trim()):''}
+      if(kind!=='acc'){
+        c.sname=val('pn');c.sgroup=c.sname?'':val('ps');
+        c.model=val('sm');c.group=val('sg');c.brand=val('sb');
+        c.scope=c.model?'model':c.group&&c.brand?'gb':c.group?'group':c.brand?'brand':'all';
       }
       if(catSel&&catSel.selectedIndex>0)c.catType=lc(catSel.value);
-      if(kind==='acc'){c.dateBy=dbSel&&dbSel.selectedIndex===0?'cheque':'voucher';c.gname=lc(E.gname.value.trim());c.name=lc(E.name.value.trim());c.sgroup=c.gname;c.sname=c.name}
+      if(kind==='acc'){c.dateBy=dbSel&&dbSel.selectedIndex===0?'cheque':'voucher';c.gname=val('gname');c.name=val('name');c.sgroup=c.gname;c.sname=c.name}
       return c;
     }
     function period(c){
@@ -6928,7 +6898,9 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     }
     function run(i,auto){
       var c=ctx();if(!c)return;
-      var rp=cfg.reports[i],res=rp[2](c);
+      var rp=cfg.reports[i];
+      if(mustOf(rp)&&!c.name&&!c.gname){gmsg('Enter a Name or a Group Name first.','bad');E.name.focus({preventScroll:true});return}
+      var res=rp[2](c);
       var info=[period(c)];
       if(res&&res.msg){gmsg(res.msg,'bad');return}
       var node;
@@ -6941,27 +6913,41 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
       }else newPage(cfg.title+' - '+rp[0],node,fb);
       gmsg(res?res.rows.length+' row(s).':'No records match these filters.','');
     }
-    function draw(){
-      typeNow=repType(S.checked);if(scope)showScope();
-      tb.textContent='';
-      cfg.reports.forEach(function(rp,i){
-        var tr=el('tr');
-        if(rp[2].soon&&!(i&&cfg.reports[i-1][2].soon)){var hd=el('tr','rp-soonh'),hc=el('td',null,'Coming Soon');hc.colSpan=6;hd.appendChild(hc);tb.appendChild(hd)}
-        tr.appendChild(el('td','sl',String(i+1)));tr.appendChild(el('td',null,rp[0]));
-        if(rp[2].soon){
-          tr.className='rp-soon';var nm=tr.lastChild;nm.textContent='';nm.colSpan=5;nm.appendChild(el('span',null,rp[0]));nm.appendChild(el('span','rp-soonb','Coming Soon'));
-          tb.appendChild(tr);return;
-        }
-        var ck=document.createElement('input'),td=el('td','ctr');ck.type='checkbox';ck.checked=S.checked===i;ck.setAttribute('aria-label','Select '+rp[0]);
-        ck.onchange=function(){S.checked=ck.checked?i:-1;draw()};
-        td.appendChild(ck);tr.appendChild(td);
-        tr.appendChild(el('td',null,String(i+1)));
-        tr.appendChild(cellBtn('Preview',function(){S.checked=i;draw();run(i)}));
-        tr.appendChild(cellBtn('Print',function(){S.checked=i;draw();run(i,true)}));
-        tb.appendChild(tr);
-      });
+    /* open a card (or close all with -1) and keep it where the finger is */
+    function pick(i,focus){
+      if(i===S.checked)return;
+      var top=i>=0?cards[i].c.getBoundingClientRect().top:0,rp=cfg.reports[i];
+      if(S.checked>=0){var o=cards[S.checked];o.c.classList.remove('on');o.k.checked=false}
+      S.checked=i;gmsg('','');
+      if(i<0){if(fbox.parentNode)fbox.parentNode.removeChild(fbox);gBody.insertBefore(msg,pn2);return}
+      var x=cards[i],F=fieldsOf(rp);
+      x.c.classList.add('on');x.k.checked=true;
+      Object.keys(fx).forEach(function(k){fx[k].hidden=F.indexOf(k)<0;if(fx[k].hidden)E[k].value=''});
+      F.forEach(function(k){frow.appendChild(fx[k])});
+      frow.hidden=!F.length;
+      fnote.textContent=!F.length?(NO_DATE(rp)?'No filter is needed for this report.':'Only the date above is needed for this report.'):mustOf(rp)?'Choose a name or a group.':'Leave empty to see everything.';
+      x.c.insertBefore(fbox,x.a);x.c.appendChild(msg);
+      var d=x.c.getBoundingClientRect().top-top;if(Math.abs(d)>1)window.scrollBy(0,d);
+      if(focus&&F.length)E[F[0]].focus({preventScroll:true});
     }
-    draw();
+    function NO_DATE(rp){return kind==='acc'&&[17,18,24,25,52,53].indexOf(rp[1])>=0}
+    function go(i,auto){pick(i);run(i,auto)}
+    cfg.reports.forEach(function(rp,i){
+      var c=el('div','rp-c'),soon=rp[2].soon;
+      if(soon&&!(i&&cfg.reports[i-1][2].soon))list.appendChild(el('div','rp-soonh','Coming Soon'));
+      if(soon){c.className='rp-c rp-soon';c.appendChild(el('span','rp-t',rp[0]));c.appendChild(el('span','rp-soonb','Coming Soon'));list.appendChild(c);cards.push({c:c});return}
+      var h=el('label','rp-h'),k=document.createElement('input');k.type='checkbox';k.setAttribute('aria-label','Select '+rp[0]);
+      h.appendChild(el('span','rp-n',String(i+1)));h.appendChild(el('span','rp-t',rp[0]));h.appendChild(k);
+      k.onchange=function(){pick(k.checked?i:-1)};
+      var a=el('div','rp-a'),b1=el('button','sbtn rp-pv','Preview'),b2=el('button','sbtn','Print');b1.type=b2.type='button';
+      b1.onclick=function(){go(i)};b2.onclick=function(){go(i,true)};
+      a.appendChild(b1);a.appendChild(b2);c.appendChild(h);c.appendChild(a);list.appendChild(c);cards.push({c:c,k:k,a:a});
+    });
+    fnd.oninput=function(){
+      var q=lc(fnd.value.trim()),n=0,sn=0;
+      cards.forEach(function(x,i){var t=x.c.querySelector('.rp-t').textContent,ok=!q||lc(cfg.reports[i][0]).indexOf(q)>=0||lc(t).indexOf(q)>=0;x.c.hidden=!ok;if(ok){n++;if(cfg.reports[i][2].soon)sn++}});
+      var sh=list.querySelector('.rp-soonh');if(sh)sh.hidden=!sn;none.hidden=!!n;
+    };
   }
 
   /* ----- Control Panel: change password, backup ----- */
@@ -11132,7 +11118,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-28.03';
+  var HK_BUILD='2026-12-29.01';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
@@ -14340,7 +14326,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
 
   /* whole strings (case sensitive) */
   var X={
-    'To':'পর্যন্ত','From':'থেকে','No':'না','Yes':'হ্যাঁ','All':'সব','Add':'যোগ করুন','Edit':'সম্পাদনা','Delete':'মুছুন','Coming Soon':'শীঘ্রই আসছে','The SMS app is opening. Tap Send there.':'SMS অ্যাপ খুলছে। সেখানে Send চাপুন।','No one matches this search.':'এই নামে কাউকে পাওয়া যায়নি।','Due Reminder':'বাকির তাগাদা','Send reminders':'তাগাদা দিন','People':'বাকি আছে (জন)','Highest due first':'বেশি বাকি আগে','Name A to Z':'নাম অনুযায়ী','Not reminded first':'তাগাদা দেওয়া হয়নি আগে','Change message':'মেসেজ বদলান','Tap to insert:':'চাপলে বসবে:','Shop name':'দোকানের নাম','Example':'নমুনা','Save message':'মেসেজ সেভ করুন','Use default':'আগের মেসেজ','Message saved.':'মেসেজ সেভ হয়েছে।','Keep Amount in the message, so the customer sees how much is due.':'মেসেজে টাকার ঘরটা রাখুন, যাতে কাস্টমার কত বাকি দেখতে পায়।','WhatsApp is opening. Tap Send there.':'WhatsApp খুলছে। সেখানে Send চাপুন।','Nobody owes you money now.':'এখন কারও কাছে বাকি নেই।','Last reminder':'শেষ তাগাদা','No mobile number':'মোবাইল নম্বর নেই','Add number':'নম্বর যোগ করুন','Close':'বন্ধ করুন','New':'নতুন','Save':'সংরক্ষণ','Search':'খুঁজুন','Show':'দেখান','Hide':'লুকান','View':'দেখুন','Print':'প্রিন্ট','Clear':'মুছে ফেলুন','Load':'লোড','Send':'পাঠান','Update':'আপডেট','Refresh':'রিফ্রেশ','Import':'ইমপোর্ট','Generate':'তৈরি করুন','Select':'নির্বাচন','Login':'লগইন','Log Out':'লগ আউট','Logout':'লগ আউট','Menu':'মেনু','Main menu':'প্রধান মেনু','Next':'পরবর্তী','Previous':'পূর্ববর্তী','Latest':'সর্বশেষ','‹ Prev':'‹ আগের','Next ›':'পরের ›','Search…':'খুঁজুন…',
+    'To':'পর্যন্ত','From':'থেকে','No':'না','Yes':'হ্যাঁ','All':'সব','Add':'যোগ করুন','Edit':'সম্পাদনা','Delete':'মুছুন','Coming Soon':'শীঘ্রই আসছে','Find a report':'রিপোর্ট খুঁজুন','No report with this name.':'এই নামে কোনো রিপোর্ট নেই।','No filter is needed for this report.':'এই রিপোর্টে কিছু বেছে নিতে হবে না।','Only the date above is needed for this report.':'এই রিপোর্টে শুধু ওপরের তারিখ লাগে।','Choose a name or a group.':'নাম বা গ্রুপ বেছে নিন।','Leave empty to see everything.':'খালি রাখলে সব দেখাবে।','The SMS app is opening. Tap Send there.':'SMS অ্যাপ খুলছে। সেখানে Send চাপুন।','No one matches this search.':'এই নামে কাউকে পাওয়া যায়নি।','Due Reminder':'বাকির তাগাদা','Send reminders':'তাগাদা দিন','People':'বাকি আছে (জন)','Highest due first':'বেশি বাকি আগে','Name A to Z':'নাম অনুযায়ী','Not reminded first':'তাগাদা দেওয়া হয়নি আগে','Change message':'মেসেজ বদলান','Tap to insert:':'চাপলে বসবে:','Shop name':'দোকানের নাম','Example':'নমুনা','Save message':'মেসেজ সেভ করুন','Use default':'আগের মেসেজ','Message saved.':'মেসেজ সেভ হয়েছে।','Keep Amount in the message, so the customer sees how much is due.':'মেসেজে টাকার ঘরটা রাখুন, যাতে কাস্টমার কত বাকি দেখতে পায়।','WhatsApp is opening. Tap Send there.':'WhatsApp খুলছে। সেখানে Send চাপুন।','Nobody owes you money now.':'এখন কারও কাছে বাকি নেই।','Last reminder':'শেষ তাগাদা','No mobile number':'মোবাইল নম্বর নেই','Add number':'নম্বর যোগ করুন','Close':'বন্ধ করুন','New':'নতুন','Save':'সংরক্ষণ','Search':'খুঁজুন','Show':'দেখান','Hide':'লুকান','View':'দেখুন','Print':'প্রিন্ট','Clear':'মুছে ফেলুন','Load':'লোড','Send':'পাঠান','Update':'আপডেট','Refresh':'রিফ্রেশ','Import':'ইমপোর্ট','Generate':'তৈরি করুন','Select':'নির্বাচন','Login':'লগইন','Log Out':'লগ আউট','Logout':'লগ আউট','Menu':'মেনু','Main menu':'প্রধান মেনু','Next':'পরবর্তী','Previous':'পূর্ববর্তী','Latest':'সর্বশেষ','‹ Prev':'‹ আগের','Next ›':'পরের ›','Search…':'খুঁজুন…',
     'Every taka in one':'প্রতিটি টাকা এক','Business ledger for shops and companies':'দোকান ও প্রতিষ্ঠানের ব্যবসায়িক খাতা',
     'Sales, purchase, stock, accounts and HR for every branch, kept in one book and saved in your own Google Drive.':'প্রতিটি শাখার বিক্রয়, ক্রয়, স্টক, হিসাব ও এইচআর — এক খাতায়, আপনার নিজের Google Drive-এ সংরক্ষিত।',
     'Developed By PrantoHub':'ডেভেলপ করেছে PrantoHub','Hotline - +880 1568-393380':'হটলাইন - +880 1568-393380',
