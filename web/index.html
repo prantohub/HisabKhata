@@ -30,7 +30,7 @@
 <meta name="application-name" content="Hisab Khata">
 <meta name="apple-mobile-web-app-title" content="Hisab Khata">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hisab Khata","alternateName":"হিসাব খাতা","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows, Web","url":"https://hisabbd.pages.dev/","image":"https://hisabbd.pages.dev/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"PrantoHub","email":"dailyhisabkhata@gmail.com"}}</script>
-<meta name="hk-build" content="2026-12-29.01">
+<meta name="hk-build" content="2026-12-31.01">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -9749,13 +9749,25 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     else if(src==='jvacct'){
       var jg=lc((document.getElementById('jv_group')||{value:''}).value.trim()),seenJ={};
       function addJ(n,g,kind){if(!n||seenJ[lc(n)])return;if(jg&&lc(g||'')!==jg&&lc(fsTop(g||''))!==jg)return;seenJ[lc(n)]=1;out.push({v:n,s:(g||'')+(kind?' · '+kind:'')})}
-      mdata('ledger').items.forEach(function(r){if(r.active===false||r.group==='Cash in Hand'||r.group==='Bank Accounts')return;addJ(r.name,r.group,'Ledger')});
+      /* cash and bank ledgers are listed only when a group is chosen (or the group filter matches them) */
+      mdata('ledger').items.forEach(function(r){
+        if(r.active===false)return;
+        var cb=r.group==='Cash in Hand'||r.group==='Bank Accounts';
+        if(cb&&!jg)return;
+        addJ(r.name,r.group==='Bank Accounts'?bankGroupOf(r):r.group,cb?(r.group==='Cash in Hand'?'Cash':'Bank'):'Ledger');
+      });
       mdata('customer').items.forEach(function(r){if(r.active!==false)addJ(r.name,r.group,r.ctype==='Cash'?'Cash customer':'Party')});
       mdata('subledger').items.forEach(function(r){if(r.active!==false)addJ(r.name,r.group,'Sub ledger')});
     }
     else if(src==='jvgrp'){
-      var seenJG={};function addG(g,k){if(!g||seenJG[lc(g)]||g==='Cash in Hand'||g==='Bank Accounts')return;seenJG[lc(g)]=1;out.push({v:g,s:k})}
-      mdata('ledger').items.forEach(function(r){addG(r.group,'Ledger group')});
+      var seenJG={};function addG(g,k){if(!g||seenJG[lc(g)])return;seenJG[lc(g)]=1;out.push({v:g,s:k})}
+      addG('Cash in Hand','Cash group');
+      bankGroups().forEach(function(g){addG(g,'Bank group')});
+      mdata('ledger').items.forEach(function(r){
+        if(r.group==='Cash in Hand')addG(r.group,'Cash group');
+        else if(r.group==='Bank Accounts')addG(bankGroupOf(r),'Bank group');
+        else addG(r.group,'Ledger group');
+      });
       mdata('customer').items.forEach(function(r){addG(r.group,'Party group')});
       mdata('cgroup').items.forEach(function(g){if(g.active!==false)addG(g.name,'Party group')});
       glGroups().forEach(function(g){addG(g,'Account group')});
@@ -11118,7 +11130,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-29.01';
+  var HK_BUILD='2026-12-31.01';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
