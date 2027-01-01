@@ -30,7 +30,7 @@
 <meta name="application-name" content="Hisab Khata">
 <meta name="apple-mobile-web-app-title" content="Hisab Khata">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hisab Khata","alternateName":"হিসাব খাতা","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows, Web","url":"https://hisabbd.pages.dev/","image":"https://hisabbd.pages.dev/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"PrantoHub","email":"dailyhisabkhata@gmail.com"}}</script>
-<meta name="hk-build" content="2027-01-01.01">
+<meta name="hk-build" content="2027-01-01.02">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1714,6 +1714,8 @@ td.qa-n{font-weight:800;color:#b3122e}
 .dr-h strong{font-size:18px;color:#a3132c;white-space:nowrap}
 .dr-ls{display:flex;gap:6px;align-self:flex-start;font-size:12px;color:#6b5312;background:#fff4d6;border-radius:999px;padding:3px 10px}
 .dr-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto}
+.dr-m{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:13px;font-weight:700}.dr-m select{flex:1;max-width:260px;height:44px;border:1.5px solid #e8dccb;border-radius:12px;background:#fffdf8;color:inherit;font:inherit;font-size:15px;font-weight:400;padding:0 12px}
+.dr-a .dr-pp{flex:1 0 100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;border-radius:12px;background:#fbf6ec;border:1.5px solid #e8dccb;color:#6e0a1c;font:inherit;font-size:15px;font-weight:700;cursor:pointer}.dr-a .dr-pp svg{width:19px;height:19px;flex:none}
 .dr-a .dr-wa,.dr-a .dr-sm{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:12px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .dr-a .dr-wa{flex:2;background:#25d366;border:1px solid #1fbe5a;color:#fff}.dr-a .dr-wa svg{width:22px;height:22px;flex:none}
 .dr-a .dr-sm{flex:1;background:#fff;border:1.5px solid #e8dccb;color:#6e0a1c}.dr-a .dr-sm svg{width:18px;height:18px;flex:none}
@@ -4109,6 +4111,18 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
     q.type='text';q.id='dr_q';q.autocomplete='off';q.placeholder='Search name, mobile or group';q.setAttribute('aria-label','Search customers');
     so.id='dr_s';so.setAttribute('aria-label','Sort by');[['amt','Highest due first'],['name','Name A to Z'],['old','Not reminded first']].forEach(function(x){var op=document.createElement('option');op.value=x[0];op.textContent=x[1];so.appendChild(op)});
     bar.appendChild(q);bar.appendChild(so);gBody.appendChild(bar);
+    var mw=el('label','dr-m'),ms=document.createElement('select'),MN=['January','February','March','April','May','June','July','August','September','October','November','December'],td=new Date();
+    ms.id='dr_m';for(var mi=0;mi<12;mi++){var md=new Date(td.getFullYear(),td.getMonth()-mi,1),mo=document.createElement('option');mo.value=md.getFullYear()+'-'+md.getMonth();mo.textContent=MN[md.getMonth()]+' '+md.getFullYear();ms.appendChild(mo)}
+    mw.appendChild(el('span',null,'Ledger month'));mw.appendChild(ms);gBody.appendChild(mw);
+    /* one party's ledger, 1st to the last day of the chosen month */
+    function ledger(p){
+      var v=ms.value.split('-'),y=+v[0],m=+v[1],k=lc(p.n);
+      var c=baseCtx();c.allDate=false;c.fromT=new Date(y,m,1).getTime();c.toT=new Date(y,m+1,0).getTime();c.name=c.sname=k;c.exact=k;c.party=p.n;c.sgroup='';
+      var res=repLedger(false)(c);if(!res||!res.html){gmsg('No ledger found for this name.','bad');return}
+      var w=null;try{w=window.open('','_blank')}catch(e){}
+      if(w&&w.document){w.document.open();w.document.write(withTrack(res.html(false)));w.document.close()}
+      else{var fr=document.createElement('iframe');fr.style.cssText='width:100%;height:78vh;border:1px solid #999;background:#fff';fr.srcdoc=withTrack(res.html(false));var hold=el('div');hold.appendChild(fr);txPanel('Ledger - '+p.n,hold)}
+    }
     var tb=el('div','st-tools'),bm=el('button','sbtn','Change message'),bc=el('button','sbtn','Close');bm.type=bc.type='button';bc.onclick=closeGen;tb.appendChild(bm);tb.appendChild(bc);tb.classList.add('vt');gBody.appendChild(tb);
     /* message editor */
     var ed=el('div','dr-ed');ed.hidden=true;
@@ -4156,6 +4170,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
           var pth=['Primary Setup','Trader Information',p.cash?'Cash Customer':'Credit Customer'];
           if(p.has&&canOpen(pth.join('>'))){var ad=el('button','mini','Add number');ad.type='button';ad.onclick=function(){openScreen(pth)};a.appendChild(ad)}
         }
+        var pv2=el('button','dr-pp');pv2.type='button';pv2.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg><span>Print Preview</span>';pv2.onclick=function(){ledger(p)};a.appendChild(pv2);
         c.appendChild(a);list.appendChild(c);
       });
     }
@@ -5114,7 +5129,9 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
       +'.gt{display:flex;justify-content:flex-end;gap:0;border:1px solid #999;border-top:0;padding:6px 0 2px}.gt div{text-align:right;padding:0 6px;font-weight:700;font-size:14px}'
       +'.lg tfoot{display:table-row-group}.lg tfoot td{border:0;padding:6px 5px 2px;font-weight:700;font-size:14px;text-align:right}.lg tfoot td.dbl span{display:inline-block;min-width:60px;border-bottom:3px double #111}.lg tfoot tr.cb td{font-size:15px;padding-top:4px}'
       +'.nt{color:#1a237e;font-size:11.5px;margin:6px 0 24px}table.cq{width:100%;border-collapse:collapse;border-top:2px solid #111;border-bottom:2px solid #111}.cq th{text-align:left;padding:5px;border-bottom:2px solid #111}.cq td{padding:3px 5px}'
-      +'.ft{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;color:#777;font-size:12px}@page{size:A4;margin:10mm}@media print{.bar{display:none}body{padding:0}.pg{page-break-after:always;margin:0}}';
+      +'.ft{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;color:#777;font-size:12px}@page{size:A4;margin:10mm}@media print{.bar{display:none}body{padding:0}.pg{page-break-after:always;margin:0}}'
+      /* phones: every column fits the width, on screen only */
+      +'@media screen and (max-width:600px){body{padding:8px;font-size:10px}.co h1{font-size:17px}h2{font-size:17px}.ct{font-size:10px}.ct b{width:42px}.per{font-size:12px}.ac b{width:94px;font-size:11px}.ac strong{font-size:13px}.lg th,.lg td{padding:2px;font-size:9px}.lg td.r,.lg tbody td:first-child,.lg tfoot td{white-space:nowrap}.lg tfoot td,.lg tfoot tr.cb td{font-size:11px;padding:3px 2px}.lg tfoot td.dbl span{min-width:0}.cq th,.cq td{padding:2px;font-size:9px}}';
     return css;
   }
   function ledgerHtml(ps,c,auto,detail){
@@ -5161,6 +5178,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
       if(!a.e.length&&Math.abs(a.open)<0.005)return;
       parties[k]={n:a.n,e:a.e,money:a.bank?'bank':'cash',open0:a.open};ord.push(parties[k]);
     });
+    if(c.exact){ord=ord.filter(function(p){return !p.money&&lc(p.n)===c.exact});if(!ord.length&&c.party)ord=[{n:c.party,e:[]}]}
     if(!ord.length)return null;
     ord.sort(function(a,b){return a.n<b.n?-1:1});
     var rows=[],gd0=0,gc0=0;
@@ -11154,7 +11172,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2027-01-01.01';
+  var HK_BUILD='2027-01-01.02';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
