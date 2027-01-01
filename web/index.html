@@ -30,7 +30,7 @@
 <meta name="application-name" content="Hisab Khata">
 <meta name="apple-mobile-web-app-title" content="Hisab Khata">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hisab Khata","alternateName":"হিসাব খাতা","applicationCategory":"BusinessApplication","operatingSystem":"Android, Windows, Web","url":"https://hisabbd.pages.dev/","image":"https://hisabbd.pages.dev/og-image.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"publisher":{"@type":"Organization","name":"PrantoHub","email":"dailyhisabkhata@gmail.com"}}</script>
-<meta name="hk-build" content="2026-12-31.01">
+<meta name="hk-build" content="2027-01-01.01">
 <!-- Google sign-in: paste your OAuth "Web application" Client ID here (see README). -->
 <!-- QR login relay: Firebase Realtime Database URL (see README). Empty = QR login off. -->
 <!-- Staff Gmail login: Google Picker API key (see README). Empty = staff Gmail login off. -->
@@ -1694,6 +1694,30 @@ td.qa-n{font-weight:800;color:#b3122e}
 .bk-act{display:flex;gap:8px}.bk-act button{flex:1;border:0;border-radius:10px;padding:9px;font-weight:700;cursor:pointer;font-size:14px}
 .bk-act .bk-wa{background:#25d366;color:#fff}.bk-act .bk-cp{background:rgba(255,255,255,.2);color:#fff}
 .sbtn.bk-wa{background:#25d366;color:#fff;border-color:#1da851}
+/* Accounts > Due Reminder */
+.dr-sum{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:4px 0 14px}
+.dr-sum>div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#6e0a1c,#b3122e 70%,#d42b3b);color:#fff;min-width:0}
+.dr-sum>div+div{background:#fbf6ec;color:#2a1a1a;border:1px solid #e8dccb}
+.dr-sum span{font-size:12px;font-weight:600;opacity:.85}.dr-sum b{font-size:22px;line-height:1.25;overflow-wrap:anywhere}
+.dr-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.dr-bar input,.dr-bar select,.dr-ed textarea{box-sizing:border-box;border:1.5px solid #e8dccb;border-radius:12px;background:#fffdf8;color:inherit;font:inherit;font-size:15px;padding:0 12px}
+.dr-bar input,.dr-bar select{height:44px}.dr-bar input{flex:1 1 220px;min-width:0}.dr-bar select{flex:1 1 150px;max-width:100%}
+.dr-ed{margin:10px 0;padding:12px;border:1px solid #e8dccb;border-radius:14px;background:#fbf6ec}.dr-ed[hidden]{display:none}
+.dr-ed textarea{width:100%;padding:10px 12px;margin:4px 0 8px;resize:vertical}
+.dr-tg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;margin-bottom:10px}
+.dr-pv{white-space:pre-wrap;font-size:14px;line-height:1.5;background:#e7ffdb;color:#111;border-radius:4px 14px 14px 14px;padding:10px 12px;margin:4px 0 8px}
+.dr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:6px}
+.dr-list .empty{grid-column:1/-1}
+.dr-c{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid #e8dccb;border-radius:16px;background:#fff;box-shadow:0 4px 14px rgba(61,6,16,.07)}
+.dr-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dr-h>div{display:flex;flex-direction:column;gap:2px;min-width:0}.dr-h b{font-size:16px;overflow-wrap:anywhere}.dr-h small{font-size:12.5px;color:#7a6a66;overflow-wrap:anywhere}
+.dr-h strong{font-size:18px;color:#a3132c;white-space:nowrap}
+.dr-ls{display:flex;gap:6px;align-self:flex-start;font-size:12px;color:#6b5312;background:#fff4d6;border-radius:999px;padding:3px 10px}
+.dr-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto}
+.dr-a .dr-wa,.dr-a .dr-sm{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:12px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.dr-a .dr-wa{flex:2;background:#25d366;border:1px solid #1fbe5a;color:#fff}.dr-a .dr-wa svg{width:22px;height:22px;flex:none}
+.dr-a .dr-sm{flex:1;background:#fff;border:1.5px solid #e8dccb;color:#6e0a1c}.dr-a .dr-sm svg{width:18px;height:18px;flex:none}
+.dr-no{flex:1;font-size:13px;color:#7a6a66}
 .bell-ch{margin:4px 0 2px;font-size:12px;line-height:1.45;background:rgba(0,0,0,.035);border-radius:6px;padding:4px 7px}
 .bell-ch .bell-cf{color:#555}.bell-ch s{color:#b3122e}.bell-ch ins{color:#0a7a3a;text-decoration:none;font-weight:700}.bell-ch .bell-ca{color:#999}.bell-cm{color:#777;font-style:italic}
 .bell-i.click{cursor:pointer}.bell-i.click:hover{background:#fff4f2}
@@ -4125,8 +4149,8 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
         var ts=sent[lc(p.n)];if(ts){var x=new Date(ts),ls=el('div','dr-ls');ls.appendChild(el('span',null,'Last reminder'));ls.appendChild(el('span',null,pad(x.getDate(),2)+'/'+pad(x.getMonth()+1,2)+'/'+x.getFullYear()));c.appendChild(ls)}
         var a=el('div','dr-a');
         if(num){
-          var w=el('button','dr-wa','WhatsApp');w.type='button';w.onclick=function(){send(p,num,'wa')};a.appendChild(w);
-          if(phone){var sm=el('button','dr-sm','SMS');sm.type='button';sm.onclick=function(){send(p,num,'sms')};a.appendChild(sm)}
+          var w=el('button','dr-wa');w.type='button';w.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="2" d="M16 2.9A13 13 0 0 0 4.8 22.5L3 29l6.7-1.8A13 13 0 1 0 16 2.9z"/><path fill="#fff" d="M23.3 19.5c-.4-.2-2.3-1.1-2.6-1.2-.4-.1-.6-.2-.9.2l-1.2 1.5c-.2.3-.4.3-.8.1a10.6 10.6 0 0 1-5.3-4.6c-.4-.7.4-.6 1.1-2.1.1-.3.1-.5 0-.7l-1.2-2.8c-.3-.7-.6-.6-.9-.6h-.7a1.4 1.4 0 0 0-1 .5 4.2 4.2 0 0 0-1.3 3.1 7.3 7.3 0 0 0 1.5 3.9 16.7 16.7 0 0 0 6.4 5.6c2.4 1 3.3 1.1 4.5.9a3.8 3.8 0 0 0 2.5-1.8 3.1 3.1 0 0 0 .2-1.8c-.1-.1-.3-.2-.7-.4z"/></svg><span>WhatsApp</span>';w.onclick=function(){send(p,num,'wa')};a.appendChild(w);
+          if(phone){var sm=el('button','dr-sm');sm.type='button';sm.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span>SMS</span>';sm.onclick=function(){send(p,num,'sms')};a.appendChild(sm)}
         }else{
           a.appendChild(el('span','dr-no','No mobile number'));
           var pth=['Primary Setup','Trader Information',p.cash?'Cash Customer':'Credit Customer'];
@@ -11130,7 +11154,7 @@ html.hk-rm .rv{opacity:1!important;transform:none!important}
   setInterval(function(){if(!document.hidden&&curKey==='HR>HR Dashboard'&&!gPage.hidden&&!$('app').hidden&&HRP.dash){var y=window.scrollY;try{hrDash()}catch(e){}window.scrollTo(0,y)}},6000);
 
   /* ===== Server storage (api.php) ===== */
-  var HK_BUILD='2026-12-31.01';
+  var HK_BUILD='2027-01-01.01';
   /* every device must run the same version: compare with the file on the server and reload when it is newer */
   function checkBuild(){
     if(location.protocol.indexOf('http')!==0)return;
